@@ -13,6 +13,14 @@ class ReleaseTest(unittest.TestCase):
         return {"series":series,"policy":{"intervals":[["2025-03-24","2026-12-20",14]]},"concentration":[{"quarter":"2026-Q3"}]}
     def test_valid(self):
         self.assertTrue(validate(self.fixture(),today=date(2026,12,20)))
+    def test_declared_first_release_fallback(self):
+        data=self.fixture()
+        for key in HISTORICAL: data["series"][key]["points"]=data["series"][key]["points"][:84]
+        data["release"]={"history":{"last":"2023-12-01","distinct_months":84,"workbook":{"status":"unavailable"}}}
+        self.assertTrue(validate(data,today=date(2026,12,20)))
+        with self.assertRaises(ValueError): validate(data,previous=self.fixture(),today=date(2026,12,20))
+        del data["release"]["history"]["workbook"]
+        with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
     def test_no_partial_or_regressing_release(self):
         data=self.fixture();key=next(iter(data["series"]));del data["series"][key]
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
@@ -20,7 +28,7 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
 
 class WorkbookHistoryTest(unittest.TestCase):
-    def fixture(self, missing=False):
+    def fixture(self, missing=False, spaced=False):
         from calendar import month_name
         from io import BytesIO
         from openpyxl import Workbook
@@ -30,6 +38,7 @@ class WorkbookHistoryTest(unittest.TestCase):
                     ("Period","Interbank deposits",None,"Balance of deposits at the end of period, billions of UZS"),
                     (None,"volume,\nbillions of UZS","Weighted average interest rates, percent"),(1,2,3,4)]:
             s.append(row)
+            if spaced: s.append([None])
         for y in range(2020,2027):
             s.append((y,12,12,"x"))
             for m in range(1,7 if y==2026 else 13):
@@ -38,7 +47,7 @@ class WorkbookHistoryTest(unittest.TestCase):
     def test_workbook_coverage_and_rounding(self):
         from decimal import Decimal
         from liquiditywatch.history import read_workbook,workbook_audit
-        rows=read_workbook(self.fixture())
+        rows=read_workbook(self.fixture(spaced=True))
         self.assertEqual(len(rows),78)
         self.assertEqual(max(rows),"2026-06-01")
         prior={2020:{"2020-01-01":tuple(map(Decimal,("100.0","14.12","90.50")))}}
