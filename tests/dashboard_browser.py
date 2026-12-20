@@ -1,0 +1,32 @@
+"""Browser smoke test using synthetic fixture only."""
+import tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from liquiditywatch.dashboard import render
+from test_dashboard import fixture
+
+with tempfile.TemporaryDirectory() as td:
+    db=Path(td)/"test.sqlite"
+    fixture(db)
+    out=Path(td)/"preview.html"
+    render(db,out)
+    with sync_playwright() as p:
+        browser=p.chromium.launch()
+        page=browser.new_page(viewport={"width":1440,"height":900})
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(out.as_uri())
+        for lang in ("en","ru","uz"):
+            page.locator("#lang").select_option(lang)
+            for i in range(4):
+                page.locator("nav button").nth(i).click()
+                for j in range(page.locator("#choices button").count()):
+                    page.locator("#choices button").nth(j).click()
+                    assert page.locator("#plot").evaluate("(c)=>c.width>0 && c.height>0")
+        page.locator("nav button").nth(0).click()
+        assert page.locator("#table tr").count()==3
+        page.set_viewport_size({"width":390,"height":844})
+        page.wait_for_timeout(150)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert not errors, errors
+        browser.close()

@@ -1,0 +1,28 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from liquiditywatch.db import connect
+from liquiditywatch.dashboard import load_data,render
+
+def fixture(path):
+    with connect(path) as db:
+        db.execute("INSERT INTO source(id,url) VALUES('uzonia','https://cbu.uz/')")
+        db.execute("INSERT INTO raw_file(source_id,sha256,fetched_at,path) VALUES('uzonia','test1','2026-01-01','fake')")
+        db.execute("INSERT INTO raw_file(source_id,sha256,fetched_at,path) VALUES('uzonia','test2','2026-01-02','fake')")
+        db.execute("INSERT INTO observation(source_id,period,series,value,raw_id) VALUES('uzonia','2026-01-01','daily:rate','999',1)")
+        db.executemany("INSERT INTO observation(source_id,period,series,value,raw_id) VALUES('uzonia',?,'daily:rate',?,2)",[('2026-01-01','13.1'),('2026-01-02','published_empty')])
+
+class DashboardTest(unittest.TestCase):
+    def test_latest_snapshot_and_blanks(self):
+        with tempfile.TemporaryDirectory() as td:
+            db=Path(td)/"test.sqlite"
+            fixture(db)
+            data=load_data(db)
+            self.assertEqual(data["series"]["uzonia/daily:rate"]["points"],[["2026-01-01",13.1],["2026-01-02",None]])
+            out=Path(td)/"preview.html"
+            render(db,out)
+            s=out.read_text()
+            self.assertIn('"2026-01-02",null',s)
+            self.assertNotIn('"2026-01-01",999',s)
+            self.assertNotIn("/*__LIQUIDITY_DATA__*/null",s)
