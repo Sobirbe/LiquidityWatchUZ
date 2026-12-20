@@ -1,0 +1,58 @@
+name: CBU 2026 bulletin discovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/bulletin-discovery.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Inspect official workbook and identify deposit table
+        run: |
+          python - <<'PY'
+          import hashlib, io, json, re
+          from urllib.parse import urljoin, urlsplit
+          from lxml import html
+          from openpyxl import load_workbook
+          from liquiditywatch.acquire import check_url
+          from liquiditywatch.history import Fetcher
+          page="https://cbu.uz/en/statistics/buleten/4696524/"
+          f=Fetcher()
+          tree=html.fromstring(f.fetch(page))
+          candidates=set()
+          for a in tree.xpath("//a[@href]"):
+              url=urljoin(page,a.get("href"))
+              if urlsplit(url).hostname=="cbu.uz" and urlsplit(url).path.lower().endswith(".xlsx"):
+                  check_url(url)
+                  candidates.add(url)
+          if len(candidates)!=1:
+              raise ValueError(f"Expected unique official XLSX, found {len(candidates)}")
+          url=candidates.pop()
+          payload=f.fetch(url,10_000_000)
+          if not payload.startswith(b"PK"):
+              raise ValueError("Expected XLSX ZIP")
+          wb=load_workbook(io.BytesIO(payload),read_only=True,data_only=True)
+          try:
+              print(json.dumps({"source":url,"sha256":hashlib.sha256(payload).hexdigest(),"sheets":wb.sheetnames},ensure_ascii=False))
+              matched=[]
+              for sheet in wb:
+                  grid=list(sheet.iter_rows(min_row=1,max_row=45,max_col=18,values_only=True))
+                  heading=" ".join([sheet.title]+[str(v) for row in grid[:12] for v in row if v is not None])
+                  if re.search(r"4[. _-]1[. _-]1(?:\D|$)|interbank deposit|interbank money market",heading,re.I):
+                      matched.append(sheet.title)
+                      print(json.dumps({"sheet":sheet.title,"rows":[[str(v) if v is not None else None for v in row] for row in grid if any(v is not None for v in row)]},ensure_ascii=False))
+              if not matched:
+                  raise ValueError("Deposit table not located; inspect listed sheets before import")
+              print(json.dumps({"candidate_sheets":matched,"status":"schema discovery only; no observations imported"}))
+          finally:
+              wb.close()
+          PY
