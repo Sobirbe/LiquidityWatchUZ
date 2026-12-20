@@ -2,10 +2,11 @@
 - Python/SQLite foundation; private local raw archive; code-only public GitHub repo.
 - Four official CBU full-history exports fetched and parsed on 2026-12-20 (Tashkent time). UZONIA 2022-01-05 onward; deposits and aggregate liquidity 2024-01-03 onward; REPO earliest accepted date 2024-01-05 (3–4 Jan conflicts).
 - 50 seeded nonblank value comparisons across four currently displayed CBU tables, separate exports and stored observations: 50/50 matched. This is a recent-page sample, not a random sample across the entire history.
-- 8 local unit tests pass, including schema drift, duplicate quarantine, blanks, and mismatch detection. Earlier GitHub test run #1 passed.
+- 8 local unit tests pass, including schema drift, duplicate quarantine, blanks, and mismatch detection. GitHub test run 50659228131 passed.
 - Daily numeric records: 12,223; 3,939 explicit blank cells. Raw files and database were kept in the execution workspace, not published.
 - QA: 42 UZONIA duplicate warnings; deposit invalid date and 9 other warnings; REPO 2 conflicting dates and 2 empty rows; 9 reserve-deviation dates flagged. Eight matching positive deposit/REPO rows warrant source investigation.
 - Diagnostic reported-cell turnover sums: Q2 2026 169.126 tn vs official 175 (material); Q3 159.9729 vs 160 (close). Neither certified: blank semantics/missing days/possible copies unresolved.
-- Live weekday audit configured; no public raw-data artifact or persistent production DB yet.
+- Live weekday audit run 50659228010 succeeded: 50/50 sampled cells and all four sources; no public raw-data artifact or persistent production DB yet.
 - Historical bulletins 2018 and 2019: table 4.1.1, 36 distinct months Jan 2017–Dec 2019, 108 distinct monthly deposit values (turnover and balances in bn UZS, weighted rate in percent). All 36 overlapping 2018 cells agree between editions. Separate source IDs preserve provenance.
-- Next: verify live CI result, confirm policy-rate export, extend historical bulletins beyond 2019 and other sources, validate sample across historical strata, establish provision/blank convention, reconcile surplus and mismatches, establish authorized persistent storage and release permissions. Phase 1 not closed.
+- Historical backfill now supports 2018–2023 annual editions, automatically locates table 4.1.1, preserves edition conflicts and reports coverage/overlap. Nine local tests passed; the 2020–2023 live run is not verified yet.
+- Next: verify historical workflow result, confirm policy-rate workbook schema, extend beyond 2023 and other sources, validate sample across historical strata, establish provision/blank convention, reconcile surplus and mismatches, establish authorized persistent storage and release permissions. Phase 1 not closed.
