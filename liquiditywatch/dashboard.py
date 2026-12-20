@@ -53,8 +53,11 @@ def load_data(db_path):
     return {"series":result,"policy":{"intervals":policy,"source":policy_source,"disputed":disputed},"concentration":load_concentration()}
 
 def render(db_path,output,template=None):
+    render_data(load_data(db_path),output,template)
+
+def render_data(data,output,template=None):
     template=Path(template) if template else Path(__file__).resolve().parent.parent/"dashboard"/"index.html"
-    payload=json.dumps(load_data(db_path),ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
+    payload=json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
     html=template.read_text()
     token="/*__LIQUIDITY_DATA__*/null"
     if html.count(token)!=1: raise ValueError("Template payload marker missing or repeated")

@@ -18,6 +18,8 @@ ARCHIVES.update({
     2021: ("https://cbu.uz/upload/medialibrary/565/Statistical-bulletin-of-the-Central-bank-2021.pdf", None),
     2022: ("https://cbu.uz/upload/medialibrary/80a/kmj1oboj5b95pwh8bpso8a1zr07j8jxa/Statistical-bulletin-of-CBU-_-2022.pdf", None),
     2023: ("https://cbu.uz/upload/medialibrary/6c5/r4mfaursxaesmariup8yewg1calb1c7v/Statistical-bulletin-of-CBU-_-2023.pdf", None),
+    2024: ("https://cbu.uz/upload/medialibrary/694/14tpl8i53ivrusnr8u4hgd1xkpkfwpxt/Statistical-bulleten-2024_december.pdf", None),
+    2025: ("https://cbu.uz/upload/medialibrary/8ec/hjtnu897m10pkwxj123r51xj6v20r4i3/Statistical-bulletin-of-CB-_-September-2025.pdf", None),
 })
 
 AGENT = "LiquidityWatchUZ (https://github.com/Sobirbe/LiquidityWatchUZ)"

@@ -1,0 +1,115 @@
+"""Build a validated, source-linked release; raw CBU files remain runner-local."""
+import argparse
+from datetime import date,datetime,timezone
+import hashlib
+import json
+import math
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from liquiditywatch.acquire import LISTS
+from liquiditywatch.daily import SOURCES,page_url,import_export,audit_display
+from liquiditywatch.dashboard import load_data,render_data
+from liquiditywatch.history import Fetcher,ARCHIVES
+from liquiditywatch.policy import import_policy
+from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
+from liquiditywatch.diagnostics import diagnose
+
+HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
+def validate(data,previous=None,today=None):
+    today=today or date.today()
+    series=data["series"]
+    expected={source+"/daily:"+name for source,(_,_,names,_) in SOURCES.items() for name in names}
+    if set(series)!=expected|HISTORICAL: raise ValueError("Unexpected or missing release series")
+    for key,s in series.items():
+        dates=[]
+        for day,v in s["points"]:
+            d=date.fromisoformat(day)
+            if d>today or (v is not None and (not isinstance(v,(float,int)) or not math.isfinite(v))):
+                raise ValueError(f"Invalid observation in {key}")
+            dates.append(d)
+        if not dates or dates!=sorted(set(dates)): raise ValueError(f"Invalid date order: {key}")
+        if key in HISTORICAL:
+            if dates[0]!=date(2017,1,1) or dates[-1]<date(2025,9,1) or len(dates)<105:
+                raise ValueError(f"Incomplete monthly history: {key}")
+        elif (today-dates[-1]).days>10 or len(dates)<500:
+            raise ValueError(f"Stale or incomplete daily series: {key}")
+        if previous and key in previous["series"]:
+            old=previous["series"][key]["points"]
+            if dates[-1]<date.fromisoformat(old[-1][0]) or len(dates)<len(old)*0.98:
+                raise ValueError(f"Coverage regressed: {key}")
+    intervals=data["policy"]["intervals"]
+    if not intervals or date.fromisoformat(intervals[-1][1])<today:
+        raise ValueError("Policy coverage not current")
+    for a,b,v in intervals:
+        if a>b or not 0<v<=1000: raise ValueError("Invalid policy interval")
+    if previous and len(data["concentration"])<len(previous["concentration"]):
+        raise ValueError("Quarterly coverage regressed")
+    return True
+
+def read_previous(path):
+    if path is None: return None
+    data=json.loads(path.read_text())
+    if data.get("release",{}).get("schema")!=1: raise ValueError("Unexpected baseline schema")
+    return data
+
+def build(root,output,previous=None,full=False):
+    root=Path(root)
+    baseline=read_previous(previous)
+    fetcher=Fetcher()
+    daily=[]
+    payloads={}
+    for source in SOURCES:
+        base=page_url(source)
+        payload=fetcher.fetch(base+f"?mode=excel&list_id={LISTS[source]}")
+        payloads[source]=payload
+        summary=import_export(root,source,payload)
+        summary["sample_matches"]=audit_display(root,source,fetcher.fetch(base),payload,13 if source in ("uzonia","aggregate_liquidity") else 12)
+        daily.append(summary)
+        print(json.dumps(summary),flush=True)
+    if sum(r["sample_matches"] for r in daily)!=50: raise ValueError("Source sample incomplete")
+    history_dir=root/"bulletins"
+    history_dir.mkdir(parents=True,exist_ok=True)
+    if baseline is None or full:
+        subprocess.run([sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir)],check=True)
+        history=json.loads((root/"history-audit.json").read_text())
+        with sqlite3.connect(root/"observations.sqlite") as db:
+            history["source_hashes"]=[{"source":s,"url":u,"sha256":h} for s,u,h in db.execute("SELECT s.id,s.url,r.sha256 FROM source s JOIN raw_file r ON s.id=r.source_id WHERE s.id LIKE 'bulletin_interbank_%' ORDER BY s.id")]
+    else:
+        history=baseline["release"]["history"]
+    pdf=history_dir/"bulletin-2023.pdf"
+    if not pdf.exists():
+        payload=fetcher.fetch(ARCHIVES[2023][0])
+        if not payload.startswith(b"%PDF-"): raise ValueError("Invalid policy reference PDF")
+        pdf.write_bytes(payload)
+    policy_ref=import_policy(root,pdf,2023)
+    url=locate(fetcher.fetch(PAGE))
+    policy=import_workbook(root,url,fetcher.fetch(url,2_000_000),date.today())
+    data=load_data(root/"observations.sqlite")
+    if baseline is not None and not full:
+        data["series"].update({k:v for k,v in baseline["series"].items() if k in HISTORICAL})
+    meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
+          "history":history,"policy":policy,"policy_reference":policy_ref,
+          "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
+          "concentration_latest":data["concentration"][-1]["quarter"]}
+    data["release"]=meta
+    validate(data,baseline)
+    output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    snapshot=output/"snapshot.json"
+    snapshot.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False))
+    render_data(data,output/"index.html")
+    manifest={"generated_at":meta["generated_at"],"files":{name:hashlib.sha256((output/name).read_bytes()).hexdigest() for name in ("snapshot.json","index.html")},"audit":meta}
+    (output/"release.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
+    (output/".nojekyll").touch()
+    print(json.dumps({"release":meta["generated_at"],"series":len(data["series"]),"historic_months":history["distinct_months"],"policy_conflicts":len(policy["conflict_periods"]),"sample_matches":50}),flush=True)
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--previous",type=Path)
+    p.add_argument("--full",action="store_true")
+    a=p.parse_args()
+    with tempfile.TemporaryDirectory(prefix="liquiditywatch-private-") as work:
+        build(Path(work),a.output,a.previous,a.full)

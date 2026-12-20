@@ -1,0 +1,113 @@
+name: LiquidityWatch release
+on:
+  workflow_dispatch:
+    inputs:
+      full_history:
+        description: Reacquire annual and partial-year historical bulletins
+        type: boolean
+        default: false
+  push:
+    paths:
+      - 'liquiditywatch/release.py'
+      - '.github/workflows/release.yml'
+  schedule:
+    - cron: '45 13 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: liquiditywatch-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Build candidate from last successful release
+        env:
+          FULL_HISTORY: ${{ inputs.full_history }}
+        run: |
+          set -euo pipefail
+          args=()
+          code=0
+          git ls-remote --exit-code origin refs/heads/public-data >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth=1 origin refs/heads/public-data
+            git show FETCH_HEAD:snapshot.json > "$RUNNER_TEMP/previous.json"
+            args+=(--previous "$RUNNER_TEMP/previous.json")
+          elif [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+          if [ "$FULL_HISTORY" = true ]; then args+=(--full); fi
+          python -m liquiditywatch.release --output "$RUNNER_TEMP/release" "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-dashboard
+          path: |
+            ${{ runner.temp }}/release/index.html
+            ${{ runner.temp }}/release/snapshot.json
+            ${{ runner.temp }}/release/release.json
+            ${{ runner.temp }}/release/.nojekyll
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
+  persist:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-dashboard
+          path: ${{ runner.temp }}/release
+      - name: Persist only verified normalized output
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          python - <<'PY'
+          import hashlib,json,pathlib
+          manifest=json.loads(pathlib.Path("release.json").read_text())
+          for name in ("snapshot.json","index.html"):
+              assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest()==manifest["files"][name]
+          assert {x.name for x in pathlib.Path(".").iterdir()}=={"snapshot.json","index.html","release.json",".nojekyll"}
+          PY
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "LiquidityWatch release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          code=0
+          git ls-remote --exit-code origin refs/heads/public-data >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch origin refs/heads/public-data:refs/heads/public-data
+            git switch public-data
+          elif [ "$code" = 2 ]; then
+            git switch --orphan public-data
+          else
+            exit "$code"
+          fi
+          cp "$RUNNER_TEMP/release/"{index.html,snapshot.json,release.json,.nojekyll} .
+          git add -- index.html snapshot.json release.json .nojekyll
+          git commit -m "Validated dashboard snapshot $(date -u +%F)" || git diff --cached --quiet
+          git push origin HEAD:refs/heads/public-data
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/release
+  deploy:
+    needs: persist
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
