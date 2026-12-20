@@ -1,0 +1,30 @@
+import sqlite3
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS source (
+ id TEXT PRIMARY KEY, url TEXT NOT NULL, unit TEXT, definition TEXT
+);
+CREATE TABLE IF NOT EXISTS raw_file (
+ id INTEGER PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
+ sha256 TEXT NOT NULL, fetched_at TEXT NOT NULL, path TEXT NOT NULL,
+ UNIQUE(source_id, sha256)
+);
+CREATE TABLE IF NOT EXISTS observation (
+ id INTEGER PRIMARY KEY, source_id TEXT NOT NULL REFERENCES source(id),
+ period TEXT NOT NULL, series TEXT NOT NULL, value TEXT NOT NULL,
+ raw_id INTEGER NOT NULL REFERENCES raw_file(id),
+ UNIQUE(source_id, period, series, raw_id)
+);
+CREATE TABLE IF NOT EXISTS qa_result (
+ id INTEGER PRIMARY KEY, raw_id INTEGER REFERENCES raw_file(id),
+ severity TEXT NOT NULL, detail TEXT NOT NULL
+);
+"""
+def connect(path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute("PRAGMA foreign_keys=ON")
+    db.executescript(SCHEMA)
+    return db
