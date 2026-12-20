@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-12-20T19:02:52.678348+00:00",
+  "files": {
+    "snapshot.json": "e18842766a339b9ba3d983a58c22f8b4888cd215fc85efde61908851de35e569",
+    "index.html": "712e1cba5740661a11ac348f41d3dea8833e229fdf4b6aad476b96d85f5c9a19"
+  },
+  "audit": {
+    "schema": 1,
+    "generated_at": "2026-12-20T19:02:52.678348+00:00",
+    "daily": [
+      {
+        "source": "uzonia",
+        "sha256": "1efa4c7d960107270aee3456167c1b69841856f46ff806a9666e300c9d1fa37c",
+        "dates": 1235,
+        "first": "2022-01-05",
+        "last": "2026-12-17",
+        "issues": 42,
+        "quarantines": 0,
+        "sample_matches": 13
+      },
+      {
+        "source": "interbank_deposits",
+        "sha256": "2971868533cd581728eaeaac3b7f76c80017da259332ca6c5c9730d663d12da1",
+        "dates": 733,
+        "first": "2024-01-03",
+        "last": "2026-12-17",
+        "issues": 10,
+        "quarantines": 1,
+        "sample_matches": 12
+      },
+      {
+        "source": "interbank_repo",
+        "sha256": "fdb3046bd0bb4d9a696c074f7310d2e95d634e799f1380b702b65bf1fe6d169d",
+        "dates": 729,
+        "first": "2024-01-05",
+        "last": "2026-12-17",
+        "issues": 4,
+        "quarantines": 2,
+        "sample_matches": 12
+      },
+      {
+        "source": "aggregate_liquidity",
+        "sha256": "f21b573ceb5d3d5873e69fedb3b0f9565e4ccfe16c7bde697d21092d6a3baf16",
+        "dates": 726,
+        "first": "2024-01-03",
+        "last": "2026-12-17",
+        "issues": 9,
+        "quarantines": 9,
+        "sample_matches": 13
+      }
+    ],
+    "history": {
+      "first": "2017-01-01",
+      "last": "2026-06-01",
+      "distinct_months": 114,
+      "distinct_cells": 342,
+      "overlap_match_cells": 144,
+      "overlap_conflict_cells": 0,
+      "conflicts": [],
+      "missing_months": [],
+      "workbook": {
+        "first": "2020-01-01",
+        "last": "2026-06-01",
+        "months": 78,
+        "rounding_compatible_cells": 144,
+        "conflict_cells": 0,
+        "conflicts": [],
+        "new_months": 30,
+        "url": "https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx",
+        "sha256": "e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6",
+        "comparison": "Half unit at older printed precision; material differences quarantined"
+      },
+      "source_hashes": [
+        {
+          "source": "bulletin_interbank_2018",
+          "url": "https://cbu.uz/upload/medialibrary/1ae/Statistical-bulletin-of-the-Central-bank-of-Uzbekistan-_-2018-year.pdf#page=32",
+          "sha256": "48d8ca62d2c391835a1d3ea06f8bc220b54f8fb2588e2f8016071238968cdcb8"
+        },
+        {
+          "source": "bulletin_interbank_2019",
+          "url": "https://cbu.uz/upload/medialibrary/c0b/Statistical-bulletin-of-the-Central-bank-_-January_December-2019.pdf#page=40",
+          "sha256": "0327ba4466e5475e0a3126c1c033f7edf0b37cd8fd33803d5e1998bdb0beec67"
+        },
+        {
+          "source": "bulletin_interbank_2020",
+          "url": "https://cbu.uz/upload/medialibrary/de1/Statistical-bulletin-of-the-Central-bank-_-January_December-2020.pdf#page=44",
+          "sha256": "894240e3b05cea1d79eb2d7174e318edb1c16956108f056b324887babcb6914e"
+        },
+        {
+          "source": "bulletin_interbank_2021",
+          "url": "https://cbu.uz/upload/medialibrary/565/Statistical-bulletin-of-the-Central-bank-2021.pdf#page=65",
+          "sha256": "b8e91cf777cfd0cb18284dea1ae362851ede3e1ef4276d30a306fa94005ba0cc"
+        },
+        {
+          "source": "bulletin_interbank_2022",
+          "url": "https://cbu.uz/upload/medialibrary/80a/kmj1oboj5b95pwh8bpso8a1zr07j8jxa/Statistical-bulletin-of-CBU-_-2022.pdf#page=42",
+          "sha256": "9dcc62b8a317fedd35817f0307341c1572fe95c4428404c17c96990c09cc881e"
+        },
+        {
+          "source": "bulletin_interbank_2023",
+          "url": "https://cbu.uz/upload/medialibrary/6c5/r4mfaursxaesmariup8yewg1calb1c7v/Statistical-bulletin-of-CBU-_-2023.pdf#page=37",
+          "sha256": "36359014f16bd1e6e50b9e2a8f2117149346632f98e7c50634f8a04e9bc080ba"
+        },
+        {
+          "source": "bulletin_interbank_workbook_2026",
+          "url": "https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx",
+          "sha256": "e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6"
+        }
+      ]
+    },
+    "policy": {
+      "url": "https://cbu.uz/upload/medialibrary/479/szj8z2sr5oanndna0npgsw6r0xcyi67u/asosiy_stavka.xlsx",
+      "sha256": "683f28b467e9760457aba921f13096a634cef5b91baea1b7879b7a9b955209b6",
+      "first": "1994-05-02",
+      "last": "2026-12-20",
+      "intervals": 34,
+      "gaps": [],
+      "sheet_matches": 4,
+      "bulletin_day_matches": 10441,
+      "conflict_periods": [
+        [
+          "1996-12-02",
+          "1996-12-31",
+          null,
+          "48"
+        ],
+        [
+          "1997-01-01",
+          "1997-10-31",
+          "39.6",
+          "40"
+        ],
+        [
+          "2000-05-01",
+          "2000-05-31",
+          "28.8",
+          "29"
+        ],
+        [
+          "2000-06-01",
+          "2000-06-30",
+          "27.6",
+          "28"
+        ]
+      ],
+      "conflict_policy": "quarantine disputed dates from dashboard",
+      "current_rate": "14",
+      "current_since": "2025-03-24"
+    },
+    "policy_reference": {
+      "edition": 2023,
+      "page": 29,
+      "intervals": 32,
+      "first": "1994-05-02",
+      "last": "2023-12-31",
+      "gaps": [
+        [
+          "1996-12-02",
+          "1996-12-31"
+        ]
+      ],
+      "sha256": "36359014f16bd1e6e50b9e2a8f2117149346632f98e7c50634f8a04e9bc080ba"
+    },
+    "diagnostics": {
+      "identical_positive_market_rows": [
+        "2025-06-24",
+        "2025-06-25",
+        "2025-08-20",
+        "2025-08-21",
+        "2026-02-26",
+        "2026-06-11",
+        "2026-06-18",
+        "2026-06-23"
+      ],
+      "turnover_diagnostics": [
+        {
+          "quarter": "2026-Q2",
+          "reported_cell_sum_trillion_uzs": "169.126",
+          "official": 175,
+          "difference": "-5.874",
+          "relative_pct": "3.356571428571428571428571429",
+          "status": "material",
+          "validated": false,
+          "reason": "Blank semantics, missing days, and possible copied rows not resolved",
+          "suspect_days": [
+            "2026-06-11",
+            "2026-06-18",
+            "2026-06-23"
+          ]
+        },
+        {
+          "quarter": "2026-Q3",
+          "reported_cell_sum_trillion_uzs": "159.9729",
+          "official": 160,
+          "difference": "-0.0271",
+          "relative_pct": "0.016937500",
+          "status": "match",
+          "validated": false,
+          "reason": "Blank semantics, missing days, and possible copied rows not resolved",
+          "suspect_days": []
+        }
+      ],
+      "surplus_diagnostics": [
+        {
+          "quarter": "2026-Q2",
+          "conditional_proxy_trillion_uzs": "74.56711538461538461538461538",
+          "official": "74.4",
+          "difference": "0.16711538461538461538461538",
+          "relative_pct": "0.2246174524400330851943755108",
+          "status": "match",
+          "eligible_days": 52,
+          "blank_provision_days": 50,
+          "validated": false,
+          "reason": "Blank-as-zero assumption, quarantined dates and official averaging convention not verified"
+        },
+        {
+          "quarter": "2026-Q3",
+          "conditional_proxy_trillion_uzs": "87.4221875",
+          "official": "87.3",
+          "difference": "0.1221875",
+          "relative_pct": "0.1399627720504009163802978236",
+          "status": "match",
+          "eligible_days": 64,
+          "blank_provision_days": 63,
+          "validated": false,
+          "reason": "Blank-as-zero assumption, quarantined dates and official averaging convention not verified"
+        }
+      ],
+      "turnover_components": [
+        {
+          "source": "deposits",
+          "quarter": "2026-Q3",
+          "reported_cell_sum_trillion_uzs": "43.199",
+          "official": "43.2",
+          "difference": "-0.001",
+          "relative_pct": "0.002314814814814814814814814815",
+          "status": "match",
+          "validated": false
+        },
+        {
+          "source": "repo",
+          "quarter": "2026-Q3",
+          "reported_cell_sum_trillion_uzs": "116.7739",
+          "official": "117",
+          "difference": "-0.2261",
+          "relative_pct": "0.1932478632478632478632478632",
+          "status": "match",
+          "validated": false
+        }
+      ]
+    },
+    "source": "Central Bank of Uzbekistan",
+    "concentration_latest": "2026-Q3"
+  }
+}
