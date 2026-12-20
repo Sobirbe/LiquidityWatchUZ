@@ -32,3 +32,14 @@ class PolicyTest(unittest.TestCase):
         wb["policy rate"]["B2"]=15
         out=io.BytesIO();wb.save(out)
         with self.assertRaises(ValueError): read_intervals(out.getvalue(),date(2026,12,20))
+
+    def test_disputed_dates_are_explicit(self):
+        import sqlite3
+        from decimal import Decimal
+        from liquiditywatch.policy_workbook import compare_bulletin
+        db=sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE policy_interval(source_id,start_date,end_date,rate_percent,raw_id)")
+        db.execute("INSERT INTO policy_interval VALUES('bulletin_policy_2023','2023-01-01','2023-01-03','14',1)")
+        days,conflicts=compare_bulletin(db,[(date(2023,1,1),date(2023,1,1),Decimal(14)),(date(2023,1,2),date(2023,1,3),Decimal(15))])
+        self.assertEqual(days,1)
+        self.assertEqual(conflicts,[('2023-01-02','2023-01-03','14','15')])

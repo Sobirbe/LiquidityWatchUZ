@@ -5,6 +5,8 @@ from decimal import Decimal
 import json
 from pathlib import Path
 import sqlite3
+from datetime import date,timedelta
+from liquiditywatch.concentration import load_concentration
 
 def load_data(db_path):
     db_path=Path(db_path).resolve()
@@ -33,12 +35,22 @@ def load_data(db_path):
             result["historical/"+name]={"source":"https://cbu.uz/en/statistics/","conflicts":sorted(conflicts),
                 "points":[[d,float(next(iter(vs))) if len(vs)==1 and None not in vs else None] for d,vs in sorted(points.items())]}
         policy=[]
+        disputed=[]
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='policy_interval'").fetchone():
             latest=db.execute("SELECT source_id,max(end_date) FROM policy_interval GROUP BY source_id ORDER BY max(end_date) DESC,source_id DESC LIMIT 1").fetchone()[0]
             policy=[[a,b,float(Decimal(v))] for a,b,v in db.execute("SELECT start_date,end_date,rate_percent FROM policy_interval WHERE source_id=? AND raw_id=(SELECT max(raw_id) FROM policy_interval WHERE source_id=?) ORDER BY start_date",(latest,latest))]
             policy_source=db.execute("SELECT url FROM source WHERE id=?",(latest,)).fetchone()[0]
+            if latest=="policy_rate_workbook" and db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='policy_conflict'").fetchone():
+                disputed=db.execute("SELECT start_date,end_date,bulletin_rate,workbook_rate FROM policy_conflict WHERE raw_id=(SELECT max(raw_id) FROM policy_interval WHERE source_id=?) ORDER BY start_date",(latest,)).fetchall()
+                for a,b,_,_ in disputed:
+                    clean=[]
+                    for start,end,v in policy:
+                        if end<a or start>b: clean.append([start,end,v]);continue
+                        if start<a: clean.append([start,str(date.fromisoformat(a)-timedelta(days=1)),v])
+                        if end>b: clean.append([str(date.fromisoformat(b)+timedelta(days=1)),end,v])
+                    policy=clean
         else: policy_source=None
-    return {"series":result,"policy":{"intervals":policy,"source":policy_source}}
+    return {"series":result,"policy":{"intervals":policy,"source":policy_source,"disputed":disputed},"concentration":load_concentration()}
 
 def render(db_path,output,template=None):
     template=Path(template) if template else Path(__file__).resolve().parent.parent/"dashboard"/"index.html"

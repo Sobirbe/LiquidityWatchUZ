@@ -23,6 +23,11 @@ with tempfile.TemporaryDirectory() as td:
                 for j in range(page.locator("#choices button").count()):
                     page.locator("#choices button").nth(j).click()
                     assert page.locator("#plot").evaluate("(c)=>c.width>0 && c.height>0")
+        page.locator("nav button").nth(4).click()
+        assert page.locator("#rings .donut").count()==2
+        assert page.locator("#rings").inner_text().find("66%")>=0
+        page.locator("#range").select_option("2026-Q1")
+        assert "81%" in page.locator("#rings").inner_text()
         page.locator("nav button").nth(0).click()
         assert page.locator("#table tr").count()==3
         page.set_viewport_size({"width":390,"height":844})

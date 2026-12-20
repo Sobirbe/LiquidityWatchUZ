@@ -82,10 +82,29 @@ def compare_bulletin(db,rows):
     old=db.execute("SELECT start_date,end_date,rate_percent FROM policy_interval WHERE source_id='bulletin_policy_2023' AND raw_id=(SELECT max(raw_id) FROM policy_interval WHERE source_id='bulletin_policy_2023') ORDER BY start_date").fetchall()
     if not old: raise ValueError("2023 bulletin not available")
     cutoff=date(2023,12,31)
-    current=[(str(a),str(min(b,cutoff)),v) for a,b,v in rows if a<=cutoff]
-    expected=[(a,b,Decimal(v)) for a,b,v in old]
-    if current!=expected: raise ValueError("Workbook disagrees with 2023 bulletin")
-    return len(expected)
+    def expanded(intervals):
+        result={}
+        for a,b,v in intervals:
+            d=a
+            while d<=min(b,cutoff):
+                result[d]=v
+                d+=timedelta(days=1)
+        return result
+    current=expanded(rows)
+    expected=expanded([(date.fromisoformat(a),date.fromisoformat(b),Decimal(v)) for a,b,v in old])
+    conflicts=[]
+    matches=0
+    for d in sorted(current.keys()|expected.keys()):
+        a,b=expected.get(d),current.get(d)
+        if a==b:
+            matches+=1
+            continue
+        vals=(str(a) if a is not None else None,str(b) if b is not None else None)
+        if conflicts and conflicts[-1][1]+timedelta(days=1)==d and conflicts[-1][2:]==vals:
+            conflicts[-1]=(conflicts[-1][0],d,*vals)
+        else:
+            conflicts.append((d,d,*vals))
+    return matches,[(str(a),str(b),v1,v2) for a,b,v1,v2 in conflicts]
 
 def import_workbook(root,url,payload,as_of):
     rows,gaps=read_intervals(payload,as_of)
@@ -96,15 +115,18 @@ def import_workbook(root,url,payload,as_of):
     target.parent.mkdir(parents=True,exist_ok=True)
     if not target.exists(): target.write_bytes(payload)
     with connect(root/"observations.sqlite") as db:
-        compared=compare_bulletin(db,rows)
+        compared,conflicts=compare_bulletin(db,rows)
         db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES(?,?,?)",(source,url,"Policy/refinancing intervals from current CBU workbook; open end capped at retrieval date"))
         db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES(?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(target)))
         rid=db.execute("SELECT id FROM raw_file WHERE source_id=? AND sha256=?",(source,digest)).fetchone()[0]
         db.execute("CREATE TABLE IF NOT EXISTS policy_workbook_audit(raw_id INTEGER NOT NULL REFERENCES raw_file(id), observed_through TEXT NOT NULL, url TEXT NOT NULL, PRIMARY KEY(raw_id,observed_through))")
         db.execute("INSERT OR IGNORE INTO policy_workbook_audit VALUES(?,?,?)",(rid,str(as_of),url))
+        db.execute("CREATE TABLE IF NOT EXISTS policy_conflict(raw_id INTEGER NOT NULL REFERENCES raw_file(id), start_date TEXT NOT NULL, end_date TEXT NOT NULL, bulletin_rate TEXT, workbook_rate TEXT, PRIMARY KEY(raw_id,start_date))")
+        db.execute("DELETE FROM policy_conflict WHERE raw_id=?",(rid,))
+        db.executemany("INSERT INTO policy_conflict VALUES(?,?,?,?,?)",[(rid,*row) for row in conflicts])
         db.execute("UPDATE source SET url=? WHERE id=?",(url,source))
         db.executemany("INSERT OR REPLACE INTO policy_interval VALUES(?,?,?,?,?)",[(source,str(a),str(b),str(v),rid) for a,b,v in rows])
-    return {"url":url,"sha256":digest,"first":str(rows[0][0]),"last":str(rows[-1][1]),"intervals":len(rows),"gaps":gaps,"sheet_matches":4,"bulletin_interval_matches":compared,"current_rate":str(rows[-1][2]),"current_since":str(rows[-1][0])}
+    return {"url":url,"sha256":digest,"first":str(rows[0][0]),"last":str(rows[-1][1]),"intervals":len(rows),"gaps":gaps,"sheet_matches":4,"bulletin_day_matches":compared,"conflict_periods":conflicts,"conflict_policy":"quarantine disputed dates from dashboard","current_rate":str(rows[-1][2]),"current_since":str(rows[-1][0])}
 
 def main():
     p=argparse.ArgumentParser()
