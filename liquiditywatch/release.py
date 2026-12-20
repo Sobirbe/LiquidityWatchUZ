@@ -32,8 +32,15 @@ def validate(data,previous=None,today=None):
             dates.append(d)
         if not dates or dates!=sorted(set(dates)): raise ValueError(f"Invalid date order: {key}")
         if key in HISTORICAL:
-            if dates[0]!=date(2017,1,1) or dates[-1]<date(2026,6,1) or len(dates)<114:
+            if dates[0]!=date(2017,1,1) or dates[-1]<date(2023,12,1):
                 raise ValueError(f"Incomplete monthly history: {key}")
+            months=[date(y,m,1) for y in range(2017,dates[-1].year+1) for m in range(1,13) if date(y,m,1)<=dates[-1]]
+            if dates!=months: raise ValueError(f"Missing monthly dates: {key}")
+            history=data.get("release",{}).get("history",{})
+            if history and (history["last"]!=dates[-1].isoformat() or history["distinct_months"]!=len(dates)):
+                raise ValueError(f"History manifest mismatch: {key}")
+            if dates[-1]<date(2026,6,1) and history.get("workbook",{}).get("status")!="unavailable":
+                raise ValueError(f"Undeclared workbook coverage gap: {key}")
         elif (today-dates[-1]).days>10 or len(dates)<500:
             raise ValueError(f"Stale or incomplete daily series: {key}")
         if previous and key in previous["series"]:
@@ -72,8 +79,11 @@ def build(root,output,previous=None,full=False):
     if sum(r["sample_matches"] for r in daily)!=50: raise ValueError("Source sample incomplete")
     history_dir=root/"bulletins"
     history_dir.mkdir(parents=True,exist_ok=True)
-    if baseline is None or full:
-        subprocess.run([sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"],check=True)
+    need_history=baseline is None or full or baseline["release"]["history"]["last"]<"2026-06-01"
+    if need_history:
+        args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"]
+        if not full: args.append("--allow-workbook-unavailable")
+        subprocess.run(args,check=True)
         history=json.loads((root/"history-audit.json").read_text())
         with sqlite3.connect(root/"observations.sqlite") as db:
             history["source_hashes"]=[{"source":s,"url":u,"sha256":h} for s,u,h in db.execute("SELECT s.id,s.url,r.sha256 FROM source s JOIN raw_file r ON s.id=r.source_id WHERE s.id LIKE 'bulletin_interbank_%' ORDER BY s.id")]
@@ -88,7 +98,7 @@ def build(root,output,previous=None,full=False):
     url=locate(fetcher.fetch(PAGE))
     policy=import_workbook(root,url,fetcher.fetch(url,2_000_000),date.today())
     data=load_data(root/"observations.sqlite")
-    if baseline is not None and not full:
+    if baseline is not None and not need_history:
         data["series"].update({k:v for k,v in baseline["series"].items() if k in HISTORICAL})
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "history":history,"policy":policy,"policy_reference":policy_ref,
