@@ -7,7 +7,7 @@ class ReleaseTest(unittest.TestCase):
     def fixture(self):
         today=date(2026,12,20)
         points=[[(today-timedelta(days=i)).isoformat(),1] for i in reversed(range(500))]
-        months=[[f"{y}-{m:02d}-01",1] for y in range(2017,2026) for m in range(1,10 if y==2025 else 13)]
+        months=[[f"{y}-{m:02d}-01",1] for y in range(2017,2027) for m in range(1,7 if y==2026 else 13)]
         series={s+"/daily:"+n:{"points":points.copy()} for s,(_,_,names,_) in SOURCES.items() for n in names}
         series.update({k:{"points":months.copy()} for k in HISTORICAL})
         return {"series":series,"policy":{"intervals":[["2025-03-24","2026-12-20",14]]},"concentration":[{"quarter":"2026-Q3"}]}
@@ -18,3 +18,35 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
         data=self.fixture();data["series"][key]["points"][-1][0]="2026-12-19"
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
+
+class WorkbookHistoryTest(unittest.TestCase):
+    def fixture(self, missing=False):
+        from calendar import month_name
+        from io import BytesIO
+        from openpyxl import Workbook
+        wb=Workbook();s=wb.active;s.title="4.1.1"
+        for row in [("IV. FINANCIAL MARKETS",),("4.1. Interbank money market",),(None,None,None,"Table 4.1.1"),
+                    ("Interbank deposit operations in national currency",),
+                    ("Period","Interbank deposits",None,"Balance of deposits at the end of period, billions of UZS"),
+                    (None,"volume,\nbillions of UZS","Weighted average interest rates, percent"),(1,2,3,4)]:
+            s.append(row)
+        for y in range(2020,2027):
+            s.append((y,12,12,"x"))
+            for m in range(1,7 if y==2026 else 13):
+                s.append((month_name[m],None if missing and y==2026 and m==6 else 100.04,14.123,90.01))
+        buf=BytesIO();wb.save(buf);return buf.getvalue()
+    def test_workbook_coverage_and_rounding(self):
+        from decimal import Decimal
+        from liquiditywatch.history import read_workbook,workbook_audit
+        rows=read_workbook(self.fixture())
+        self.assertEqual(len(rows),78)
+        self.assertEqual(max(rows),"2026-06-01")
+        prior={2020:{"2020-01-01":tuple(map(Decimal,("100.0","14.12","90.50")))}}
+        audit,insert=workbook_audit(prior,rows)
+        self.assertEqual(audit["rounding_compatible_cells"],2)
+        self.assertEqual(audit["conflict_cells"],1)
+        self.assertEqual(audit["new_months"],77)
+        self.assertEqual(len(insert),77*3+1)
+    def test_workbook_missing_value_rejected(self):
+        from liquiditywatch.history import read_workbook
+        with self.assertRaises(ValueError): read_workbook(self.fixture(missing=True))
