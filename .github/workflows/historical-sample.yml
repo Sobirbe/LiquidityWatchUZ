@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'liquiditywatch/historical_pages.py'
+      - 'liquiditywatch/history.py'
       - '.github/workflows/historical-sample.yml'
 permissions:
   contents: read

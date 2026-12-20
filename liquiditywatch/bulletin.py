@@ -32,8 +32,10 @@ def parse(text,year):
             if any(not v.is_finite() or v<0 for v in values) or key in rows:
                 raise ValueError("Invalid or duplicate monthly record")
             rows[key]=values
-    if len(rows)!=24:
-        raise ValueError(f"Expected 24 monthly rows, found {len(rows)}")
+    years=(year,) if year==2022 else (year-1,year)
+    expected={f"{y}-{m:02d}-01" for y in years for m in range(1,13)}
+    if set(rows)!=expected:
+        raise ValueError(f"Expected {len(expected)} monthly rows, found {len(rows)}; incomplete or unexpected dates")
     return rows
 
 def import_bulletin(root,pdf,year):

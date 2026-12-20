@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import time
 from urllib.request import Request, build_opener
+from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.acquire import SafeRedirect, check_url
 from liquiditywatch.bulletin import ARCHIVES, import_bulletin, SERIES, parse
@@ -31,9 +32,16 @@ class Fetcher:
         check_url(url)
         if not self.robots.can_fetch(AGENT,url):
             raise PermissionError("CBU robots.txt disallows source")
-        time.sleep(3)
-        with self.opener.open(Request(url,headers={"User-Agent":AGENT}),timeout=90) as r:
-            payload=r.read(limit+1)
+        for attempt in range(3):
+            time.sleep((3,15,30)[attempt])
+            try:
+                with self.opener.open(Request(url,headers={"User-Agent":AGENT}),timeout=90) as r:
+                    payload=r.read(limit+1)
+                break
+            except HTTPError as exc:
+                if exc.code not in (500,502,503,504) or attempt==2: raise
+            except (URLError,TimeoutError,ConnectionError):
+                if attempt==2: raise
         if not payload or len(payload)>limit: raise ValueError("Invalid response size")
         return payload
 

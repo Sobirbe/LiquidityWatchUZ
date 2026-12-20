@@ -1,0 +1,23 @@
+name: CBU policy rate audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'liquiditywatch/policy.py'
+      - 'liquiditywatch/policy_workbook.py'
+      - '.github/workflows/policy-audit.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python -m liquiditywatch.policy 2023
+      - run: python -m liquiditywatch.policy_workbook
