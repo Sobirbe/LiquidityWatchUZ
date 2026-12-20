@@ -32,7 +32,7 @@ def validate(data,previous=None,today=None):
             dates.append(d)
         if not dates or dates!=sorted(set(dates)): raise ValueError(f"Invalid date order: {key}")
         if key in HISTORICAL:
-            if dates[0]!=date(2017,1,1) or dates[-1]<date(2025,9,1) or len(dates)<105:
+            if dates[0]!=date(2017,1,1) or dates[-1]<date(2026,6,1) or len(dates)<114:
                 raise ValueError(f"Incomplete monthly history: {key}")
         elif (today-dates[-1]).days>10 or len(dates)<500:
             raise ValueError(f"Stale or incomplete daily series: {key}")
@@ -73,7 +73,7 @@ def build(root,output,previous=None,full=False):
     history_dir=root/"bulletins"
     history_dir.mkdir(parents=True,exist_ok=True)
     if baseline is None or full:
-        subprocess.run([sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir)],check=True)
+        subprocess.run([sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"],check=True)
         history=json.loads((root/"history-audit.json").read_text())
         with sqlite3.connect(root/"observations.sqlite") as db:
             history["source_hashes"]=[{"source":s,"url":u,"sha256":h} for s,u,h in db.execute("SELECT s.id,s.url,r.sha256 FROM source s JOIN raw_file r ON s.id=r.source_id WHERE s.id LIKE 'bulletin_interbank_%' ORDER BY s.id")]
