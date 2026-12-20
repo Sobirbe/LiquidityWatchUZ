@@ -1,0 +1,64 @@
+"""Extract monthly interbank deposit indicators from CBU English statistical bulletin table 4.1.1."""
+import argparse
+from calendar import month_name
+from datetime import datetime, timezone
+from decimal import Decimal
+import hashlib
+from pathlib import Path
+import re
+import subprocess
+from liquiditywatch.db import connect
+
+ARCHIVES={
+  2018:("https://cbu.uz/upload/medialibrary/1ae/Statistical-bulletin-of-the-Central-bank-of-Uzbekistan-_-2018-year.pdf",32),
+  2019:("https://cbu.uz/upload/medialibrary/c0b/Statistical-bulletin-of-the-Central-bank-_-January_December-2019.pdf",40)
+}
+SERIES=("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")
+
+def parse(text,year):
+    if "Table 4.1.1" not in text or "Interbank deposit operations" not in text:
+        raise ValueError("Unexpected bulletin table")
+    rows={}
+    current=None
+    for line in text.splitlines():
+        words=re.split(r"\s{2,}",line.strip())
+        if words and words[0] in (str(year-1),str(year)):
+            current=int(words[0])
+        elif words and words[0] in month_name[1:]:
+            if current is None or len(words)!=4:
+                raise ValueError("Unexpected month row")
+            key=f"{current}-{list(month_name).index(words[0]):02d}-01"
+            values=tuple(Decimal(v.replace(" ","").replace(",",".")) for v in words[1:])
+            if any(not v.is_finite() or v<0 for v in values) or key in rows:
+                raise ValueError("Invalid or duplicate monthly record")
+            rows[key]=values
+    if len(rows)!=24:
+        raise ValueError(f"Expected 24 monthly rows, found {len(rows)}")
+    return rows
+
+def import_bulletin(root,pdf,year):
+    url,page=ARCHIVES[year]
+    text=subprocess.check_output(["pdftotext","-f",str(page),"-l",str(page),"-layout",str(pdf),"-"],text=True)
+    rows=parse(text,year)
+    payload=Path(pdf).read_bytes()
+    digest=hashlib.sha256(payload).hexdigest()
+    root=Path(root)
+    source=f"bulletin_interbank_{year}"
+    path=root/"raw"/source/digest
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if not path.exists(): path.write_bytes(payload)
+    with connect(root/"observations.sqlite") as db:
+        db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES (?,?,?)",(source,url+f"#page={page}","Table 4.1.1, monthly deposits in national currency"))
+        db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES (?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(path)))
+        rid=db.execute("SELECT id FROM raw_file WHERE source_id=? AND sha256=?",(source,digest)).fetchone()[0]
+        db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES (?,?,?,?,?)",[(source,k,"monthly:"+name,str(v),rid) for k,values in rows.items() for name,v in zip(SERIES,values)])
+    return rows
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("year",type=int,choices=ARCHIVES)
+    p.add_argument("pdf",type=Path)
+    p.add_argument("--root",default="data")
+    args=p.parse_args()
+    rows=import_bulletin(args.root,args.pdf,args.year)
+    print(f"{len(rows)} months, {len(rows)*3} values: {min(rows)} to {max(rows)}")
