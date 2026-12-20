@@ -106,7 +106,7 @@ def read_workbook(payload):
     wb=load_workbook(io.BytesIO(payload),read_only=True,data_only=True)
     try:
         sheet=wb["4.1.1"]
-        rows=iter(sheet.iter_rows(min_col=1,max_col=4,values_only=True))
+        rows=(row for row in sheet.iter_rows(min_col=1,max_col=4,values_only=True) if any(v is not None and str(v).strip() for v in row))
         header=[next(rows) for _ in range(7)]
         def norm(v): return " ".join(str(v or "").lower().split())
         if (norm(header[2][3])!="table 4.1.1" or
@@ -189,6 +189,7 @@ def main():
     p.add_argument("--pdf-dir",type=Path,default=Path("data/bulletins"))
     p.add_argument("--years",type=int,nargs="+",default=list(ARCHIVES),choices=list(ARCHIVES))
     p.add_argument("--workbook",action="store_true",help="Extend history with verified H1 2026 workbook")
+    p.add_argument("--allow-workbook-unavailable",action="store_true",help="Allow only validated earlier PDFs if supplemental workbook fails")
     a=p.parse_args()
     a.pdf_dir.mkdir(parents=True,exist_ok=True)
     fetcher=None
@@ -208,12 +209,17 @@ def main():
     result=reconcile_editions(editions)
     if a.workbook:
         if fetcher is None: fetcher=Fetcher()
-        rows,audit=import_bulletin_workbook(a.root,fetcher,editions)
-        months=set(rows)|{m for records in editions.values() for m in records}
-        expected={f"{y}-{m:02d}-01" for y in range(2017,2027) for m in range(1,7 if y==2026 else 13)}
-        result.update({"first":min(months),"last":max(months),"distinct_months":len(months),
-                       "distinct_cells":len(months)*len(SERIES),"missing_months":sorted(expected-months),
-                       "workbook":audit})
+        try:
+            rows,audit=import_bulletin_workbook(a.root,fetcher,editions)
+        except (ValueError,ArithmeticError,URLError,TimeoutError,ConnectionError) as exc:
+            if not a.allow_workbook_unavailable: raise
+            result["workbook"]={"status":"unavailable","reason":str(exc),"page":WORKBOOK_PAGE}
+        else:
+            months=set(rows)|{m for records in editions.values() for m in records}
+            expected={f"{y}-{m:02d}-01" for y in range(2017,2027) for m in range(1,7 if y==2026 else 13)}
+            result.update({"first":min(months),"last":max(months),"distinct_months":len(months),
+                           "distinct_cells":len(months)*len(SERIES),"missing_months":sorted(expected-months),
+                           "workbook":audit})
     print(json.dumps(result),flush=True)
     if result["missing_months"]: raise ValueError("Unexpected history gaps")
     # Conflicts retained by edition, not silently resolved.
