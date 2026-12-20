@@ -1,0 +1,81 @@
+name: Publish tested dashboard from verified snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['dashboard/index.html', '.github/workflows/dashboard-release.yml']
+concurrency:
+  group: liquiditywatch-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch --depth=1 origin refs/heads/public-data
+          mkdir dist
+          git show FETCH_HEAD:snapshot.json > dist/snapshot.json
+          git show FETCH_HEAD:release.json > dist/release.json
+          pip install playwright
+          python -m playwright install chromium
+      - name: Render and verify comparison controls
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          from liquiditywatch.dashboard import render_data
+          root=Path("dist")
+          snapshot=root/"snapshot.json"
+          manifest=root/"release.json"
+          m=json.loads(manifest.read_text())
+          assert hashlib.sha256(snapshot.read_bytes()).hexdigest()==m["files"]["snapshot.json"]
+          render_data(json.loads(snapshot.read_text()),root/"index.html")
+          m["files"]["index.html"]=hashlib.sha256((root/"index.html").read_bytes()).hexdigest()
+          manifest.write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          from playwright.sync_api import sync_playwright
+          import json
+          with sync_playwright() as w:
+           b=w.chromium.launch()
+           p=b.new_page()
+           p.on("pageerror",lambda e: print("ERROR",e))
+           p.set_default_timeout(2000)
+           p.goto(Path('dist/index.html').resolve().as_uri())
+           for width,lang in [(1240,'uz'),(390,'en'),(390,'ru')]:
+            p.set_viewport_size(dict(width=width,height=850))
+            p.select_option('#lang',lang)
+            p.locator('#nav button').nth(3).click()
+            p.locator('#choices button').last.click()
+            for i in range(9):
+             p.select_option('#explore select',str(i))
+             assert p.locator('#explore canvas').count()==2,i
+            assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+            assert p.evaluate('describePeriod([["a",1],["b",null],["c",3]])')==[2,2,2,1]
+            print(width,lang,p.evaluate('document.documentElement.scrollWidth'),p.evaluate('describePeriod([["a",1],["b",null],["c",3]])'))
+            p.locator('#explore input[type=date]').first.fill("2022-01-01")
+            p.locator('#explore input[type=date]').first.press("Tab")
+            p.locator('#explore input[type=checkbox]').click()
+            for ext in ['CSV','PNG']:
+             with p.expect_download() as ev:p.get_by_text(ext,exact=True).first.click()
+             print(ev.value.suggested_filename)
+            p.locator('#backExplore').click()
+            p.locator('#nav button').last.click()
+           b.close()
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
