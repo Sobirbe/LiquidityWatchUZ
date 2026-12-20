@@ -1,0 +1,23 @@
+name: CBU historical sample
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'liquiditywatch/historical_pages.py'
+      - '.github/workflows/historical-sample.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cbu-historical-sample
+  cancel-in-progress: false
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m liquiditywatch.historical_pages
