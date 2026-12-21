@@ -48,13 +48,21 @@ jobs:
             p.select_option('#lang',lang)
             p.locator('#nav button').nth(3).click()
             p.locator('#choices button').last.click()
+            p.select_option('#explore select','0')
+            p.locator('#explore .overlay').first.click()
+            assert p.locator('#explore .overlay[aria-pressed=true]').count()==1
+            assert p.locator('#explore canvas').count()==2
+            assert p.locator('#explore .decision').count()>=1
+            assert p.locator('#explore .decision').first.get_attribute("href").startswith("https://cbu.uz/")
+            assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+            p.locator('#explore .overlay').first.click()
             for i in range(9):
              p.select_option('#explore select',str(i))
              assert p.locator('#explore canvas').count()==2,i
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
             assert p.evaluate('describePeriod([["a",1],["b",null],["c",3]])')==[2,2,2,1]
             print(width,lang,p.evaluate('document.documentElement.scrollWidth'),p.evaluate('describePeriod([["a",1],["b",null],["c",3]])'))
-            p.locator('#explore input[type=date]').first.fill("2022-01-01")
+            p.locator('#explore input[type=date]').first.fill("1994-06-01")
             p.locator('#explore input[type=date]').first.press("Tab")
             p.locator('#explore input[type=checkbox]').click()
             for ext in ['CSV','PNG']:
