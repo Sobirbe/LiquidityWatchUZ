@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['dashboard/index.html', '.github/workflows/dashboard-release.yml']
+    paths: ['dashboard/index.html', 'dashboard/research-input.json', 'liquiditywatch/dashboard.py', '.github/workflows/dashboard-release.yml']
 concurrency:
   group: liquiditywatch-release
   cancel-in-progress: false
@@ -52,6 +52,41 @@ jobs:
             assert len(p.locator('#freshness').inner_text())>40
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             p.evaluate('render()')
+            p.locator('#nav button').nth(7).click()
+            p.evaluate('researchPair=0;researchDates=[];researchLag=0;renderResearch()')
+            p.select_option('#researchPair','0')
+            assert p.locator('#researchChart').is_visible()
+            assert p.locator('#research table').first.locator('tr').count()==14
+            assert p.evaluate("RESEARCH_INPUT.remittances.rows.length")>=93
+            assert p.evaluate("shiftMonth('2020-01',-1)")=='2019-12'
+            assert p.evaluate("""() => {const m=new Map([['2020-01',{value:100}],['2021-01',{value:120}],['2021-02',{value:130}]]);const t=researchTransform(m,'yoy');return [Math.round(t.get('2021-01').value),t.has('2021-02')]}""")==[20,False]
+            assert p.evaluate("""() => {const m=researchPolicy([['2020-02-01','2020-02-28',16]],'source');return m.size}""")==0
+            assert p.evaluate("""() => {const a=new Map(researchMonths('2020-01','2022-01').map((m,i)=>[m,{value:i}]));const b=new Map([...a].map(([m,v])=>[shiftMonth(m,1),{value:2*v.value}]));const rows=researchAligned(a,b,'2020-01','2022-01',1);return [researchPearson(rows).n,researchPearson(rows).r,researchPearson(rows.slice(0,11)).r,rows.at(-1).paired]}""")==[24,1,None,False]
+            for pair in ('0','1','2'):
+             p.select_option('#researchPair',pair)
+             p.select_option('#researchLag','0')
+             assert p.locator('#researchChart').is_visible()
+             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+             assert p.evaluate("""() => {const [a,b,mode]=researchSpecs[researchPair],base=researchBase(DATA,RESEARCH_INPUT);return researchPearson(researchAligned(researchTransform(base[a],mode),researchTransform(base[b],mode),...researchDates,0)).n}""")>=12
+             p.select_option('#researchLag','3')
+             with p.expect_download() as compare:
+              p.locator('#research .researchControls button').first.click()
+             import csv
+             matches=list(csv.DictReader(open(compare.value.path(),encoding='utf-8')))
+             assert matches and all(r['lag_months']=='3' and r['x_source'] and r['y_source'] and r['x_raw_unit'] and r['y_raw_unit'] for r in matches)
+             assert all(p.evaluate("(m)=>shiftMonth(m,3)",r['x_month'])==r['y_month'] for r in matches)
+             with p.expect_download() as correlations:
+              p.locator('#research .researchControls button').last.click()
+             scans=list(csv.DictReader(open(correlations.value.path(),encoding='utf-8')))
+             assert len(scans)==13
+             assert int(scans[9]['n'])==len(matches)
+             assert all(not r['pearson_r'] for r in scans if int(r['n'])<12)
+             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+            p.select_option('#researchPair','0')
+            p.select_option('#researchLag','0')
+            p.locator('#researchTo').fill(p.locator('#researchFrom').input_value())
+            p.locator('#researchTo').press('Tab')
+            assert p.locator('#research .kpi strong').first.inner_text()=='—'
             p.locator('#nav button').nth(6).click()
             p.locator('#methods > .reportTools button').first.click()
             assert p.locator('#catalogKey option').count()==24
