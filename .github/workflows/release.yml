@@ -7,6 +7,7 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
     paths:
       - 'liquiditywatch/release.py'
       - '.github/workflows/release.yml'
@@ -39,12 +40,30 @@ jobs:
           if [ "$code" = 0 ]; then
             git fetch --depth=1 origin refs/heads/public-data
             git show FETCH_HEAD:snapshot.json > "$RUNNER_TEMP/previous.json"
+            git show FETCH_HEAD:release.json > "$RUNNER_TEMP/previous-release.json"
+            python - <<'PY'
+          import os,json,hashlib,pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          expected=json.loads((root/"previous-release.json").read_text())["files"]["snapshot.json"]
+          if hashlib.sha256((root/"previous.json").read_bytes()).hexdigest()!=expected:
+              raise ValueError("Baseline snapshot hash mismatch; do not reuse corrupt history")
+          PY
             args+=(--previous "$RUNNER_TEMP/previous.json")
           elif [ "$code" != 2 ]; then
             exit "$code"
           fi
           if [ "$FULL_HISTORY" = true ]; then args+=(--full); fi
           python -m liquiditywatch.release --output "$RUNNER_TEMP/release" "${args[@]}"
+      - name: Verify candidate package before persistence
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os,json
+          from liquiditywatch.public_monitor import check_bundle
+          root=Path(os.environ["RUNNER_TEMP"])/"release"
+          manifest=(root/"release.json").read_bytes()
+          print(json.dumps(check_bundle(manifest,(root/"snapshot.json").read_bytes(),(root/"index.html").read_bytes(),json.loads(manifest)),indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: verified-dashboard
