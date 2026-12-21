@@ -46,6 +46,22 @@ jobs:
            for width,lang in [(1240,'uz'),(390,'en'),(390,'ru')]:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
+            p.locator('#nav button').nth(1).click()
+            p.locator('#choices button').last.click()
+            p.select_option('#marketQuarter','2026-Q3')
+            assert p.locator('#marketView .marketTrack').count()==8
+            assert '66%' in p.locator('#marketView').inner_text()
+            assert p.evaluate("marketSum([null,null])") is None
+            assert p.evaluate("marketSum([0,null])")==0
+            p.select_option('#marketQuarter','2026-Q2')
+            assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+            with p.expect_download() as market:
+             p.locator('#marketView').get_by_text('CSV',exact=True).click()
+            import csv
+            volumes=list(csv.DictReader(open(market.value.path())))
+            assert len(volumes)==8
+            assert abs(sum(float(v['share_of_reported_pct'] or 0) for v in volumes)-100)<1e-6
+            assert abs(sum(float(v['reported_bn_uzs'] or 0) for v in volumes)/1000-p.evaluate("Number(DATA.release.diagnostics.turnover_diagnostics.find(v=>v.quarter==='2026-Q2').reported_cell_sum_trillion_uzs)"))<1e-6
             p.locator('#nav button').nth(2).click()
             p.locator('#choices button').last.click()
             assert p.locator('#flow [data-component]').count()==5
