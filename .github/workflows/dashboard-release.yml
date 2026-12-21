@@ -46,6 +46,21 @@ jobs:
            for width,lang in [(1240,'uz'),(390,'en'),(390,'ru')]:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
+            p.locator('#nav button').nth(2).click()
+            p.locator('#choices button').last.click()
+            assert p.locator('#flow [data-component]').count()==5
+            p.select_option('#flowDate','2026-12-17')
+            p.locator('#flow [data-component="4"]').click()
+            assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(22324)")
+            p.locator('#flow [data-component="3"]').click()
+            assert p.locator('#flowStats td').first.inner_text()=='—'
+            p.select_option('#flowDate','2026-12-16')
+            assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(494)")
+            assert p.evaluate('liqSummary([[1,0],[2,0]])')==[0,0,50,2]
+            assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+            with p.expect_download() as flowfile:
+             p.locator('#flow').get_by_text('CSV',exact=True).click()
+            assert open(flowfile.value.path()).read().splitlines()[-1].startswith('2026-12-16,')
             p.locator('#nav button').nth(3).click()
             p.locator('#choices button').last.click()
             p.select_option('#explore select','0')
