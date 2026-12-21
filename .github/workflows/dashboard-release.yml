@@ -56,6 +56,16 @@ jobs:
             assert p.locator('#explore .decision').first.get_attribute("href").startswith("https://cbu.uz/")
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
             p.locator('#explore .overlay').first.click()
+            for mode in (1,2,3,4,0):
+             p.locator('.modes button').nth(mode).click()
+             if mode==4:
+              assert p.locator('.heat table').count()==2
+              assert p.evaluate("document.documentElement.scrollWidth")<=width+1
+             else:
+              assert p.locator('#explore canvas:visible').count()==2
+            assert p.evaluate("derived([[1,1],[2,2],[3,5],[4,null],[5,3]],2,2).map(r=>r[1])")==[None,None,1,None,None]
+            assert p.evaluate("derived([[1,2],[2,2]],3,2)[0][1]")==50
+            assert p.evaluate("monthlyCells([['2025-01-01',0],['2025-01-02',null],['2025-01-03',4]])")==[['2025-01',2,2]]
             for i in range(9):
              p.select_option('#explore select',str(i))
              assert p.locator('#explore canvas').count()==2,i
