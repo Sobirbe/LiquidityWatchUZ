@@ -43,9 +43,14 @@ jobs:
            p.on("pageerror",lambda e: print("ERROR",e))
            p.set_default_timeout(2000)
            p.goto(Path('dist/index.html').resolve().as_uri())
-           for width,lang in [(1240,'uz'),(390,'en'),(390,'ru')]:
+           for width,lang in [(1240,'uz'),(390,'en'),(390,'ru'),(390,'uz-Cyrl'),(390,'uz-Latn')]:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
+            assert p.evaluate("document.documentElement.lang")==lang
+            assert p.evaluate("localStorage.getItem('lw-language')")==lang
+            if lang in ('uz-Cyrl','uz-Latn'):
+             assert ('Умумий шарҳ' if lang=='uz-Cyrl' else 'Umumiy şarh') in p.locator('#nav').inner_text()
+             assert ('Ўзбекистон' if lang=='uz-Cyrl' else 'Özbekiston') in p.locator('#subtitle').inner_text()
             assert p.evaluate("""() => {const m={generated_at:'2026-12-20T19:00:00Z',daily:Array.from({length:4},()=>({last:'2026-12-17'}))}; return [releaseHealth(m,Date.parse('2026-12-21')),releaseHealth(m,Date.parse('2026-12-26')),releaseHealth({...m,generated_at:'2026-12-29T19:00:00Z'},Date.parse('2026-12-30')),releaseHealth(null)]}""")==['current','stale','stale','unknown']
             p.evaluate("""() => {const clock=Date.now;Date.now=()=>Date.parse(DATA.release.generated_at)+6*86400000;try{render()}finally{Date.now=clock}}""")
             assert p.locator('#freshness').is_visible()
