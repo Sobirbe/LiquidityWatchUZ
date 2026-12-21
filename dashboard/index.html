@@ -11,7 +11,7 @@ main{max-width:1420px;margin:auto;padding:22px 26px 18px}.heading{display:flex;j
 .panels{display:grid;grid-template-columns:minmax(0,2fr) minmax(275px,1fr);gap:20px}.panel{background:#fff;border:1px solid var(--line);padding:18px 17px;min-width:0}.chart-wrap{height:clamp(230px,38vh,390px);position:relative;margin-top:12px}.chart-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;display:inline-block}.tablewrap{max-height:clamp(230px,38vh,390px);overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;padding:7px 4px;border-bottom:1px solid #eee}th{background:#fff;position:sticky;top:0;color:var(--muted)}td:first-child,th:first-child{text-align:left}footer{margin-top:16px;border-top:1px solid var(--line);padding:12px 0;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--teal)}.empty{padding:20px;background:#fff3d5;font-size:14px}.choice{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.choice button{background:#fff;border:1px solid var(--line);padding:5px 10px;cursor:pointer}.choice button[aria-pressed=true]{background:var(--navy);color:#fff}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
 @media(max-width:800px){main{padding:15px}.brand{font-size:23px}header{padding:12px}.heading{align-items:flex-start;flex-wrap:wrap}h1{font-size:27px}nav button{padding:12px 14px}.kpis{gap:8px;grid-template-columns:repeat(3,1fr)}.kpi{padding:9px 7px}.kpi strong{font-size:23px}.panels{grid-template-columns:1fr}.panel{padding:12px}.chart-wrap{height:280px}.tablewrap{max-height:230px}}@media(max-width:420px){.kpis{grid-template-columns:1fr}.kpi strong{font-size:25px}}
 [hidden]{display:none!important}.rings-panel{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}.rings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}.ring-card{text-align:center;border-right:1px solid var(--line);padding:5px 10px}.ring-card:last-child{border:0}.donut{width:min(100%,190px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:17px auto;background:conic-gradient(var(--ring) calc(var(--share)*1%),#e4e7e4 0)}.donut:before{content:"";grid-area:1/1;width:72%;height:72%;background:#fff;border-radius:50%}.donut strong{grid-area:1/1;z-index:1;font:700 36px Georgia,serif;letter-spacing:-1px}.delta{font-size:15px;font-weight:bold;color:var(--navy)}.ring-note{margin:12px 0 0;font-size:13px;color:var(--muted)}.concentration-table tr.active td{background:#f8eeee;color:var(--red);font-weight:700}.mini-bar{height:6px;width:100%;background:#e4e7e4;margin-top:3px}.mini-bar i{height:100%;display:block}.ring-key{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.ring-key span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;background:#e4e7e4}.ring-key span:first-child:before{background:#b12234}.ring-key span:nth-child(2):before{background:#087a79}@media(max-width:800px){.rings-panel{grid-template-columns:1fr}.donut strong{font-size:26px}.rings{gap:7px}.ring-card{padding:3px 5px}}
-#explore label,#explore button,#backExplore{display:inline-block;margin:5px;padding:6px;font:14px Arial}#explore button,#backExplore{border:1px solid #a5afb2;background:white;color:#184256;cursor:pointer}#explore input,#explore select{max-width:100%;padding:5px}.twins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:12px 0}.twins canvas{width:100%;height:230px}.twins th{text-align:left;position:static}.twins h2{margin-top:12px}#explore p{font:14px/1.5 Arial;color:#455661}[hidden]{display:none!important}#explore button[aria-pressed=true]{background:#184256;color:white}.decision{display:block;font:13px Arial;color:#81551a;margin:8px 0}#explore button{max-width:96%;white-space:normal}</style></head><body>
+#explore label,#explore button,#backExplore{display:inline-block;margin:5px;padding:6px;font:14px Arial}#explore button,#backExplore{border:1px solid #a5afb2;background:white;color:#184256;cursor:pointer}#explore input,#explore select{max-width:100%;padding:5px}.twins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:12px 0}.twins canvas{width:100%;height:230px}.twins th{text-align:left;position:static}.twins h2{margin-top:12px}#explore p{font:14px/1.5 Arial;color:#455661}[hidden]{display:none!important}#explore button[aria-pressed=true]{background:#184256;color:white}.decision{display:block;font:13px Arial;color:#81551a;margin:8px 0}#explore button{max-width:96%;white-space:normal}.heat{overflow:auto;max-height:390px}.heat td,.heat th{padding:8px!important;font-size:12px}.heat th:first-child{position:sticky;left:0;background:white}.twins .panel{min-width:0}.modes{border-top:1px solid #bccacb;margin-top:8px;padding-top:6px}</style></head><body>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><label><span class="sr">Language</span><select id="lang"><option value="uz">O‘zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
 <nav id="nav" role="tablist" aria-label="Sections"></nav><main><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
 <div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span></footer></main>
@@ -69,6 +69,41 @@ const decisions=[
 ["2022-03-17","↑ 17%","https://cbu.uz/en/press_center/releases/614459/"],
 ["2024-07-25","↓ 13.5%","https://cbu.uz/en/press_center/releases/1801328/"],
 ["2025-03-20","↑ 14%","https://cbu.uz/en/monetary-policy/publications/press-releases/2249386/"]];
+let analysisMode=0,windowIndex=0;
+const analysisText={
+uz:["Qiymat","Sirg‘aluvchi o‘rtacha","O‘zgarishlar volatilligi","Tarixiy persentil","Oylik xarita","Kuzatuvlar","Birinchi ko‘rsatkich, asl birliklarda. To‘liq oynalar. Volatillik — ketma-ket farqlarning standart og‘ishi. Persentil butun tarixga nisbatan, teng qiymatlar yarim vaznda.","Oylik o‘rtacha · och rangdan to‘q ranggacha · bo‘sh katakda ma’lumot yo‘q"],
+en:["Levels","Rolling mean","Change volatility","Historical percentile","Monthly heatmap","Observations","First indicator in original units. Complete windows only. Volatility is the population SD of consecutive changes. Percentiles use the full history with half weight for ties.","Monthly mean · light to dark from low to high · blank means unavailable"],
+ru:["Уровни","Скользящее среднее","Волатильность изменений","Исторический процентиль","Карта по месяцам","Наблюдения","Первый показатель в исходных единицах. Только полные окна. Волатильность — стандартное отклонение последовательных разностей с делителем N. Процентиль по всей истории с половинным весом совпадений.","Среднее за месяц · от светлого к тёмному по возрастанию · пусто при отсутствии данных"]};
+function derived(rows,mode,n){
+ const sorted=rows.map(r=>r[1]).filter(Number.isFinite).sort((a,b)=>a-b),rank=new Map();
+ for(let i=0,j;i<sorted.length;i=j){j=i+1;while(j<sorted.length&&sorted[j]===sorted[i])j++;rank.set(sorted[i],50*(i+j)/sorted.length)}
+ let q=[],prev=null;
+ return rows.map(([d,v])=>{
+ if(!Number.isFinite(v)){q=[];prev=null;return [d,null]}
+ if(mode===3)return [d,rank.get(v)];
+ if(mode===1||prev!==null)q.push(mode===1?v:v-prev);
+ prev=v;if(q.length>n)q.shift();
+ if(q.length<n)return [d,null];
+ const mean=q.reduce((a,b)=>a+b,0)/n;
+ return [d,mode===1?mean:Math.sqrt(q.reduce((a,b)=>a+(b-mean)**2,0)/n)]
+ })
+}
+function monthlyCells(rows){
+ const cells=new Map();
+ for(const [d,v] of rows)if(Number.isFinite(v)){const k=d.slice(0,7),a=cells.get(k)||[0,0];a[0]+=v;a[1]++;cells.set(k,a)}
+ return [...cells].map(([k,[sum,n]])=>[k,sum/n,n])
+}
+function heat(box,cells,lo,hi){
+ const wrap=el("div",undefined,"heat"),table=el("table"),head=el("tr");head.append(el("th",""));
+ for(let m=1;m<=12;m++)head.append(el("th",String(m)));table.append(head);
+ const map=new Map(cells.map(([d,v,n])=>[d,[v,n]]));
+ for(const y of [...new Set(cells.map(r=>r[0].slice(0,4)))].reverse()){
+ const tr=el("tr");tr.append(el("th",y));
+ for(let m=1;m<=12;m++){const key=y+"-"+String(m).padStart(2,"0"),a=map.get(key),td=el("td",a?fmt(a[0]):"—");
+ if(a){const f=hi===lo ? 0.5 :(a[0]-lo)/(hi-lo);td.style.background="hsl(177 55% "+(95-72*f)+"%)";td.style.color=f>.66?"white":"#102832";td.title=key+" · n="+a[1]}tr.append(td)}
+ table.append(tr)}
+ wrap.tabIndex=0;wrap.append(table);box.append(wrap)
+}
 function comparePeriods(){
  const x=explorerLabels[lang],out=E("explore");out.replaceChildren();
  const list=[series("uzonia/daily:rate","rates","%"),...["turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs"].map((k,i)=>series("historical/monthly:"+k,["turnover","weighted","balance"][i],i===1?"%":t("unit"))),...["correspondent","absorption","provision","reserve_deviation"].map((k,i)=>series("aggregate_liquidity/daily:"+k,["corr","abs","prov","deviation"][i],t("unit"))),policySeries()[0]];
@@ -88,10 +123,17 @@ function comparePeriods(){
  for(const k of group.filter(k=>k!==metric)){
  const btn=el("button",(overlay===k?"✓ ":"+ ")+list[k].label);btn.className="overlay";btn.setAttribute("aria-pressed",overlay===k);btn.onclick=()=>{overlay=overlay===k?-1:k;comparePeriods()};tools.append(btn)}
  const ev=el("button",words[1]+(eventsOn?" ✓":""));ev.setAttribute("aria-pressed",eventsOn);ev.onclick=()=>{eventsOn=!eventsOn;comparePeriods()};tools.append(ev);
- const other=overlay<0?null:list[overlay],lookup=new Map(other?.points||[]);
+ const other=analysisMode||overlay<0?null:list[overlay],lookup=new Map(other?.points||[]);
  if(other)out.append(el("p",words[2]));
  E("coverage").textContent=min+" — "+max+" · "+x[monthly?11:12]+" · "+item.unit;
  E("source").href=item.source||"https://cbu.uz/";E("source").textContent=t("source");releaseFooter();
+ const atext=analysisText[lang],windows=monthly?[3,6,12]:[7,30,90],n=windows[windowIndex];
+ const modes=el("div",undefined,"modes");out.append(modes);
+ atext.slice(0,5).forEach((name,k)=>{const b=el("button",name);b.setAttribute("aria-pressed",analysisMode===k);b.onclick=()=>{analysisMode=k;comparePeriods()};modes.append(b)});
+ if(analysisMode===1||analysisMode===2){const w=el("select");w.setAttribute("aria-label",atext[5]);windows.forEach((v,k)=>w.add(new Option(v+" · "+atext[5],k,false,k===windowIndex)));w.onchange=()=>{windowIndex=+w.value;comparePeriods()};modes.append(w)}
+ const analytic=analysisMode>0;
+ if(analytic){tools.hidden=true;toggle.hidden=true;out.append(el("p",analysisMode===4?atext[7]:atext[6]))}
+ const calculated=analytic&&analysisMode!==4?derived(rows,analysisMode,n):rows;
  const grid=el("div",undefined,"twins");out.append(grid);
  const panels=[];
  for(const i of [0,2]){
@@ -103,25 +145,27 @@ function comparePeriods(){
  const lab=el("label",x[2+j-i]+" ");lab.append(input);fields.append(lab)}
  const reset=el("button",x[9]);reset.onclick=()=>{bounds[i]=min;bounds[i+1]=max;comparePeriods()};fields.append(reset);
  if(!bounds[i]||!bounds[i+1]||bounds[i]>bounds[i+1]||bounds[i]<min||bounds[i+1]>max){box.append(el("p",x[10]));continue}
- const raw=rows.filter(([d])=>d>=bounds[i]&&d<=bounds[i+1]).map(([d,v])=>[d,other&&!Number.isFinite(lookup.get(d))?null:v]),valid=raw.filter(r=>Number.isFinite(r[1]));
+ const raw=calculated.filter(([d])=>d>=bounds[i]&&d<=bounds[i+1]).map(([d,v])=>[d,other&&!Number.isFinite(lookup.get(d))?null:v]),valid=raw.filter(r=>Number.isFinite(r[1]));
  if(!valid.length){box.append(el("p",t("nodata")));continue}
- const base=valid[0][1];const secondBase=lookup.get(valid[0][0]);if(indexed&&(base<=0||(other&&secondBase<=0))){box.append(el("p",x[8]+" · "+t("nodata")));continue}
- const points=raw.map(([d,v])=>[d,indexed&&v!=null?100*v/base:v]);
- const title=item.label+" · "+(indexed?x[8]:item.unit);box.append(el("h2",title));
+ const useIndex=!analytic&&idx.checked;
+ const base=valid[0][1];const secondBase=lookup.get(valid[0][0]);if(useIndex&&(base<=0||(other&&secondBase<=0))){box.append(el("p",x[8]+" · "+t("nodata")));continue}
+ const points=raw.map(([d,v])=>[d,useIndex&&v!=null?100*v/base:v]);
+ const unit=analysisMode===3?"%":analysisMode===2&&item.unit==="%"?t("pp"):item.unit;const title=item.label+" · "+(analytic?atext[analysisMode]+" · ":"")+(useIndex?x[8]:unit);box.append(el("h2",title));
  const canvas=el("canvas");canvas.setAttribute("role","img");canvas.setAttribute("aria-label",title+" "+valid[0][0]+" — "+valid.at(-1)[0]);box.append(canvas);
  const lines=[{points}];
  if(other){
- lines.push({points:raw.map(([d,v])=>[d,v==null?null:indexed?100*lookup.get(d)/secondBase:lookup.get(d)])});
+ lines.push({points:raw.map(([d,v])=>[d,v==null?null:useIndex?100*lookup.get(d)/secondBase:lookup.get(d)])});
  const legend=el("div");[item,other].forEach((s,k)=>{const link=el("a","━ "+s.label);link.style.color=colors[k];link.style.marginRight="14px";link.href=s.source;link.target="_blank";link.rel="noopener";legend.append(link)});box.append(legend)}
- const marks=eventsOn?decisions.filter(([d])=>d>=valid[0][0]&&d<=valid.at(-1)[0]):[];
+ const marks=!analytic&&eventsOn?decisions.filter(([d])=>d>=valid[0][0]&&d<=valid.at(-1)[0]):[];
  for(const [date,rate,url] of marks){const link=el("a",date+" · "+t("policy")+" "+rate);link.className="decision";link.href=url;link.target="_blank";link.rel="noopener";box.append(link)}
- const stats=el("table");describePeriod(points).forEach((v,k)=>{const tr=el("tr");tr.append(el("th",x[4+k]),el("td",fmt(v)+(k===2&&v!=null&&!indexed&&item.unit==="%"?" "+t("pp"):"")));stats.append(tr)});box.append(stats);
- const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,"+item.label+" ("+item.unit+"),index_100,source"+(other?",overlay,overlay_index_100,overlay_source":""),...raw.map(([d,v])=>[d,v??"",v!=null&&base>0?100*v/base:"",item.source,...(other?[v==null?"":lookup.get(d),v!=null&&secondBase>0?100*lookup.get(d)/secondBase:"",other.source]:[])].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- const png=el("button","PNG");png.onclick=()=>{const a=el("a");a.href=canvas.toDataURL();a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".png";a.click()};box.append(csv,png);panels.push({canvas,lines,marks})
+ const stats=el("table");describePeriod(points).forEach((v,k)=>{const tr=el("tr");tr.append(el("th",x[4+k]),el("td",fmt(v)+(k===2&&v!=null&&!useIndex&&unit==="%"&&analysisMode!==3?" "+t("pp"):"")));stats.append(tr)});box.append(stats);
+ const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([[analytic?"date,metric_"+metric+"_mode_"+analysisMode+"_window_"+(analysisMode===3?0:n)+",source":"date,"+item.label+" ("+item.unit+"),index_100,source"+(other?",overlay,overlay_index_100,overlay_source":""),...raw.map(([d,v])=>analytic?[d,v??"",item.source].join(","):[d,v??"",v!=null&&base>0?100*v/base:"",item.source,...(other?[v==null?"":lookup.get(d),v!=null&&secondBase>0?100*lookup.get(d)/secondBase:"",other.source]:[])].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ const png=el("button","PNG");png.onclick=()=>{const a=el("a");a.href=canvas.toDataURL();a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".png";a.click()};box.append(csv,png);if(analysisMode===4){canvas.hidden=true;png.hidden=true;stats.hidden=true;const cells=monthlyCells(raw);panels.push({box,cells,lines});csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["month,mean,count,source",...cells.map(r=>[...r,item.source].join(","))].join("\n")],{type:"text/csv"}));a.download="monthly-"+metric+"-"+bounds[i]+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}else panels.push({canvas,lines,marks})
  }
+ if(analysisMode===4){const vals=panels.flatMap(p=>p.cells.map(r=>r[1]));for(const p of panels)heat(p.box,p.cells,Math.min(...vals),Math.max(...vals));return}
  const scale=panels.flatMap(p=>p.lines.flatMap(l=>l.points.map(r=>r[1]).filter(Number.isFinite)));
  for(const panel of panels)draw(panel.lines,panel.canvas,scale,panel.marks);
- out.append(el("p",x[13]))
+ if(!analytic)out.append(el("p",x[13]))
 }
 function policySeries(){let p=DATA?.policy;let points=[];const intervals=p?.intervals||[];intervals.forEach(([a,b,v],i)=>{let d=new Date(a+"T00:00:00Z"),end=Date.parse(b);while(+d<=end){points.push([d.toISOString().slice(0,10),v]);d.setUTCDate(d.getUTCDate()+1)}const next=d.toISOString().slice(0,10);if(intervals[i+1]&&intervals[i+1][0]>next)points.push([next,null])});return [{label:t("policy"),unit:"%",points,source:p?.source}]}
 function options(){return tab===0?["rates","index"]:tab===1?["deposit","repo"]:tab===2?["balances","deviation"]:["historical","weighted","policy","compare"]}
@@ -129,7 +173,7 @@ function selected(){const unit=t("unit");if(tab===0)return choice===1?[series("u
 function latest(s){for(let i=s.points.length-1;i>=0;i--)if(s.points[i][1]!=null)return s.points[i];return [null,null]}
 function el(tag,text,className){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(className)x.className=className;return x}
 function render(){E("backExplore")?.remove();document.documentElement.lang=lang;E("subtitle").textContent=t("sub");E("eyebrow").textContent=t("private");E("title").textContent=t("titles")[tab];E("periodLabel").textContent=t("period");E("tableTitle").textContent=t("table");E("note").textContent=t("note");
-E("nav").replaceChildren(...t("tabs").map((x,i)=>{let b=el("button",x);b.role="tab";b.setAttribute("aria-selected",i===tab);b.onclick=()=>{tab=i;choice=0;range=i===3?"all":"90";render()};return b}));
+E("nav").replaceChildren(...t("tabs").map((x,i)=>{let b=el("button",x);b.role="tab";b.setAttribute("aria-selected",i===tab);b.onclick=()=>{tab=i;analysisMode=0;choice=0;range=i===3?"all":"90";render()};return b}));
 const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=comparing;E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4;if(tab===4){renderRings();return}
 if(tab===3&&choice===2&&DATA?.policy?.disputed?.length)E("note").textContent=t("note")+" "+t("conflict");
 E("choices").replaceChildren(...options().map((k,i)=>{let b=el("button",t(k));b.setAttribute("aria-pressed",i===choice);b.onclick=()=>{choice=i;range=tab===3?"all":"90";render()};return b}));E("chartTitle").textContent=t(options()[choice]);
