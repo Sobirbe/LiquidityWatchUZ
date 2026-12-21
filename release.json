@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-21T07:06:03.593161+00:00",
+  "generated_at": "2026-12-21T21:57:15.502943+00:00",
   "files": {
-    "snapshot.json": "78fa96782d0214336e9011ffca6e647d826d13e2de7b63cd03bef6eb441891bb",
-    "index.html": "f854f53523de42146787738ca2341f708168156042b5bebc5496fe7e75a09165"
+    "snapshot.json": "4dbaed28da11b1c730b5c5219d764dfe0f4ddeaed431c5d0b89e2c1cdb319409",
+    "index.html": "0eb6b7ea9091f3715875d82ecddd446a769148c702d22126365b852a7c276675"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-21T07:06:03.593161+00:00",
+    "generated_at": "2026-12-21T21:57:15.502943+00:00",
     "daily": [
       {
         "source": "uzonia",
