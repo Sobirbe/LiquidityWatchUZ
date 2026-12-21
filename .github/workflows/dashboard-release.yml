@@ -80,6 +80,23 @@ jobs:
              print(ev.value.suggested_filename)
             p.locator('#backExplore').click()
             p.locator('#nav button').last.click()
+            assert p.locator('#transmission canvas:visible').count()==2
+            p.select_option('#decisionDate','0')
+            for days in ['7','30','90','180']:
+             p.select_option('#afterDays',days)
+             assert p.locator('#transmission tr').count()==3
+            assert '2022-06-09' in p.locator('#transmission').inner_text()
+            assert p.evaluate('document.documentElement.scrollWidth')<=width+1
+            assert p.evaluate("alignedRates([['a',13],['b',10]],[['a','a',14]]).map(r=>r[3])")==[-1,None]
+            assert p.evaluate("streak([[0,0,0,-1],[0,0,0,1],[0,0,0,2]])")==2
+            with p.expect_download() as file:
+             p.locator('#transmission button').click()
+            import csv
+            rows=list(csv.DictReader(open(file.value.path())))
+            assert len([r for r in rows if r['announcement']=='1'])==1
+            for row in rows:
+             if row['spread_pp']:
+              assert abs(float(row['uzonia_pct'])-float(row['effective_policy_pct'])-float(row['spread_pp']))<1e-7
            b.close()
           PY
       - uses: actions/upload-pages-artifact@v3
