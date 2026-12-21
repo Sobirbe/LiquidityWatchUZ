@@ -47,6 +47,7 @@ jobs:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
             p.locator('#nav button').nth(6).click()
+            p.locator('#methods > .reportTools button').first.click()
             assert p.locator('#catalogKey option').count()==24
             assert p.locator('#methods .methodFacts strong').count()==6
             p.select_option('#catalogKey','historical/monthly:weighted_rate_percent')
