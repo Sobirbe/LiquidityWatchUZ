@@ -1,0 +1,676 @@
+{
+  "schema": 1,
+  "remittances": {
+    "project": "RemitWatch UZ",
+    "project_url": "https://remitwatch-uz.fly.dev/",
+    "repository": "Sobirbe/remitwatch-uz",
+    "data_path": "data/remittances_series.json",
+    "data_blob_sha": "8aaf019c06d29de52b5005ad5e6d3b3f431f676d",
+    "source_registry_path": "cbu.json",
+    "source_registry_blob_sha": "e7427fd906ca8d359b4660f405047251f7df86d0",
+    "unit": "USD million",
+    "frequency": "monthly",
+    "indicator": "CBU reported inward cross-border transfers to Uzbekistan",
+    "sources": {
+      "A": "https://cbu.uz/upload/medialibrary/ed1/12r81oxoepus78cga9u3t92hmqnomc1b/MPR_I_chorak_2026.pdf#page=43",
+      "C": "https://cbu.uz/upload/iblock/8f2/ix2vtkm61c2hr0ge96mzojjemcrx4awi/_SHar_-1-iyul-2025-publikatsiya.pdf",
+      "D": "https://cbu.uz/upload/iblock/fa2/bosg9g712b0257ovp9z2t937n063neyh/ZHismoniy-sharkh-2024.pdf",
+      "E": "https://cbu.uz/upload/iblock/bf5/Prezentatsiya.pdf#page=12",
+      "F": "https://cbu.uz/upload/iblock/7a3/3rypry501481ny6j72uwbjk1bn29ztaw/Matbuot-anzhumani-_-26-yanvar.pdf#page=6",
+      "G": "https://cbu.uz/upload/iblock/cb1/c3n2zf27wl3tegjnj1na6tcc59cr6joy/Matbuot-anjumani_taqdimot_04.10.2026.pdf#page=8"
+    },
+    "rows": [
+      {
+        "period": "2019-01",
+        "usd_million": 312,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-02",
+        "usd_million": 367,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-03",
+        "usd_million": 385,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-04",
+        "usd_million": 429,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-05",
+        "usd_million": 542,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-06",
+        "usd_million": 558,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-07",
+        "usd_million": 658,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-08",
+        "usd_million": 614,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-09",
+        "usd_million": 591,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-10",
+        "usd_million": 575,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-11",
+        "usd_million": 492,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2019-12",
+        "usd_million": 487,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-01",
+        "usd_million": 400,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-02",
+        "usd_million": 385,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-03",
+        "usd_million": 296,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-04",
+        "usd_million": 250,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-05",
+        "usd_million": 485,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-06",
+        "usd_million": 621,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-07",
+        "usd_million": 597,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-08",
+        "usd_million": 608,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-09",
+        "usd_million": 638,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-10",
+        "usd_million": 603,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-11",
+        "usd_million": 555,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2020-12",
+        "usd_million": 587,
+        "source": "E",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-01",
+        "usd_million": 427,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-02",
+        "usd_million": 464,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-03",
+        "usd_million": 525,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-04",
+        "usd_million": 577,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-05",
+        "usd_million": 616,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-06",
+        "usd_million": 720,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-07",
+        "usd_million": 736,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-08",
+        "usd_million": 852,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-09",
+        "usd_million": 827,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-10",
+        "usd_million": 829,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-11",
+        "usd_million": 756,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2021-12",
+        "usd_million": 742,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-01",
+        "usd_million": 506,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-02",
+        "usd_million": 574,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-03",
+        "usd_million": 386,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-04",
+        "usd_million": 1076,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-05",
+        "usd_million": 1648,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-06",
+        "usd_million": 2344,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-07",
+        "usd_million": 2108,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-08",
+        "usd_million": 2127,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-09",
+        "usd_million": 1845,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-10",
+        "usd_million": 1655,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-11",
+        "usd_million": 1605,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2022-12",
+        "usd_million": 1056,
+        "source": "F",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-01",
+        "usd_million": 793,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-02",
+        "usd_million": 695,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-03",
+        "usd_million": 819,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-04",
+        "usd_million": 775,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-05",
+        "usd_million": 1038,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-06",
+        "usd_million": 1037,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-07",
+        "usd_million": 1071,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-08",
+        "usd_million": 1076,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-09",
+        "usd_million": 1055,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-10",
+        "usd_million": 1060,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-11",
+        "usd_million": 1045,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2023-12",
+        "usd_million": 963,
+        "source": "D",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-01",
+        "usd_million": 805,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-02",
+        "usd_million": 738,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-03",
+        "usd_million": 963,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-04",
+        "usd_million": 1164,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-05",
+        "usd_million": 1395,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-06",
+        "usd_million": 1392,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-07",
+        "usd_million": 1785,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-08",
+        "usd_million": 1555,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-09",
+        "usd_million": 1466,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-10",
+        "usd_million": 1361,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-11",
+        "usd_million": 1155,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2024-12",
+        "usd_million": 1072,
+        "source": "C",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-01",
+        "usd_million": 1060,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-02",
+        "usd_million": 1078,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-03",
+        "usd_million": 1218,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-04",
+        "usd_million": 1432,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-05",
+        "usd_million": 1642,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-06",
+        "usd_million": 1785,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-07",
+        "usd_million": 1973,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-08",
+        "usd_million": 1907,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-09",
+        "usd_million": 1836,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-10",
+        "usd_million": 1862,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-11",
+        "usd_million": 1498,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2025-12",
+        "usd_million": 1656,
+        "source": "A",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-01",
+        "usd_million": 1228,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-02",
+        "usd_million": 1226,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-03",
+        "usd_million": 1337,
+        "source": "G",
+        "status": "revised",
+        "release_date": null
+      },
+      {
+        "period": "2026-04",
+        "usd_million": 1585,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-05",
+        "usd_million": 1718,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-06",
+        "usd_million": 2191,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-07",
+        "usd_million": 2144,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-08",
+        "usd_million": 1817,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      },
+      {
+        "period": "2026-09",
+        "usd_million": 1924,
+        "source": "G",
+        "status": "unspecified",
+        "release_date": null
+      }
+    ]
+  }
+}
