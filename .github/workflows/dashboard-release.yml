@@ -69,13 +69,13 @@ jobs:
              assert p.evaluate("document.documentElement.scrollWidth")<=width+1
              assert p.evaluate("""() => {const [a,b,mode]=researchSpecs[researchPair],base=researchBase(DATA,RESEARCH_INPUT);return researchPearson(researchAligned(researchTransform(base[a],mode),researchTransform(base[b],mode),...researchDates,0)).n}""")>=12
              p.select_option('#researchLag','3')
-             with p.expect_download() as compare:
+             with p.expect_download(timeout=10000) as compare:
               p.locator('#research .researchControls button').first.click()
              import csv
              matches=list(csv.DictReader(open(compare.value.path(),encoding='utf-8')))
              assert matches and all(r['lag_months']=='3' and r['x_source'] and r['y_source'] and r['x_raw_unit'] and r['y_raw_unit'] for r in matches)
              assert all(p.evaluate("(m)=>shiftMonth(m,3)",r['x_month'])==r['y_month'] for r in matches)
-             with p.expect_download() as correlations:
+             with p.expect_download(timeout=10000) as correlations:
               p.locator('#research .researchControls button').last.click()
              scans=list(csv.DictReader(open(correlations.value.path(),encoding='utf-8')))
              assert len(scans)==13
@@ -94,7 +94,7 @@ jobs:
             p.select_option('#catalogKey','historical/monthly:weighted_rate_percent')
             assert p.locator('#methods .methodLinks').last.locator('a').count()>=6
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
-            with p.expect_download() as all_data:
+            with p.expect_download(timeout=10000) as all_data:
              p.locator('#methods article button').last.click()
             import csv
             records=list(csv.DictReader(open(all_data.value.path(),encoding='utf-8')))
@@ -120,7 +120,7 @@ jobs:
              assert p.locator('#reportTable tr').count()==11
              assert p.evaluate("document.documentElement.scrollWidth")<=width+1
              assert p.locator('#reports canvas').count()==int(kind>0)
-             with p.expect_download() as report:
+             with p.expect_download(timeout=10000) as report:
               p.locator('#reports').get_by_text('CSV',exact=True).click()
              import csv
              records=list(csv.DictReader(open(report.value.path())))
@@ -143,7 +143,7 @@ jobs:
             assert p.evaluate("marketSum([0,null])")==0
             p.select_option('#marketQuarter','2026-Q2')
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
-            with p.expect_download() as market:
+            with p.expect_download(timeout=10000) as market:
              p.locator('#marketView').get_by_text('CSV',exact=True).click()
             import csv
             volumes=list(csv.DictReader(open(market.value.path())))
@@ -162,7 +162,7 @@ jobs:
             assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(494)")
             assert p.evaluate('liqSummary([[1,0],[2,0]])')==[0,0,50,2]
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
-            with p.expect_download() as flowfile:
+            with p.expect_download(timeout=10000) as flowfile:
              p.locator('#flow').get_by_text('CSV',exact=True).click()
             assert open(flowfile.value.path()).read().splitlines()[-1].startswith('2026-12-16,')
             p.locator('#nav button').nth(3).click()
@@ -195,7 +195,7 @@ jobs:
             p.locator('#explore input[type=date]').first.press("Tab")
             p.locator('#explore input[type=checkbox]').click()
             for ext in ['CSV','PNG']:
-             with p.expect_download() as ev:p.get_by_text(ext,exact=True).first.click()
+             with p.expect_download(timeout=10000) as ev:p.get_by_text(ext,exact=True).first.click()
              print(ev.value.suggested_filename)
             p.locator('#backExplore').click()
             p.locator('#nav button').last.click()
@@ -208,7 +208,7 @@ jobs:
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             assert p.evaluate("alignedRates([['a',13],['b',10]],[['a','a',14]]).map(r=>r[3])")==[-1,None]
             assert p.evaluate("streak([[0,0,0,-1],[0,0,0,1],[0,0,0,2]])")==2
-            with p.expect_download() as file:
+            with p.expect_download(timeout=10000) as file:
              p.locator('#transmission button').click()
             import csv
             rows=list(csv.DictReader(open(file.value.path())))
