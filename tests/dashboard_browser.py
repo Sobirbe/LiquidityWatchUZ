@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as td:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(out.as_uri())
-        for lang in ("en","ru","uz"):
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang)
             for i in range(4):
                 page.locator("nav button").nth(i).click()
