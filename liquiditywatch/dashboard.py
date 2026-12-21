@@ -55,12 +55,53 @@ def load_data(db_path):
 def render(db_path,output,template=None):
     render_data(load_data(db_path),output,template)
 
+
+def read_research_input(path):
+    """Validate the reviewed, pinned RemitWatch subset; never fetch at render time."""
+    from urllib.parse import urlsplit
+    import re
+    packet=json.loads(Path(path).read_text(encoding="utf-8"))
+    if packet.get("schema")!=1:
+        raise ValueError("Unexpected research input schema")
+    rem=packet["remittances"]
+    if rem["unit"]!="USD million" or rem["frequency"]!="monthly":
+        raise ValueError("Incompatible remittance units or frequency")
+    for key in ("data_blob_sha","source_registry_blob_sha"):
+        if not re.fullmatch(r"[0-9a-f]{40}",rem[key]):
+            raise ValueError("Missing pinned RemitWatch blob identity")
+    for url in rem["sources"].values():
+        parsed=urlsplit(url)
+        if parsed.scheme!="https" or parsed.hostname!="cbu.uz":
+            raise ValueError("Research source must be an official CBU URL")
+    periods=[]
+    for row in rem["rows"]:
+        period=row["period"]
+        if not re.fullmatch(r"\d{4}-\d{2}",period):
+            raise ValueError("Invalid remittance month")
+        date.fromisoformat(period+"-01")
+        if type(row["usd_million"]) is not int or row["usd_million"]<=0 or row["source"] not in rem["sources"]:
+            raise ValueError("Invalid remittance value or source")
+        if not isinstance(row.get("status"),str) or not row["status"]:
+            raise ValueError("Missing observation status")
+        if row.get("release_date") is not None:
+            date.fromisoformat(row["release_date"])
+        periods.append(period)
+    if not periods or periods!=sorted(set(periods)):
+        raise ValueError("Remittance dates must be ordered and unique")
+    return packet
+
 def render_data(data,output,template=None):
     template=Path(template) if template else Path(__file__).resolve().parent.parent/"dashboard"/"index.html"
     payload=json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
     html=template.read_text()
     token="/*__LIQUIDITY_DATA__*/null"
     if html.count(token)!=1: raise ValueError("Template payload marker missing or repeated")
+    research_token="/*__RESEARCH_DATA__*/null"
+    if research_token in html:
+        if html.count(research_token)!=1: raise ValueError("Repeated research marker")
+        packet=read_research_input(Path(__file__).resolve().parent.parent/"dashboard"/"research-input.json")
+        research_payload=json.dumps(packet,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<","\\u003c")
+        html=html.replace(research_token,research_payload)
     output=Path(output)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(html.replace(token,payload))
