@@ -4,7 +4,7 @@ Independent monetary policy and banking liquidity observatory for Uzbekistan.
 
 **Public dashboard:** https://sobirbe.github.io/LiquidityWatchUZ/
 
-The trilingual (Uzbek Latin, English, Russian) dashboard combines historical data exploration, policy-rate transmission, banking liquidity, interbank market structure, reports and a reproducible data catalogue. Figures come from publicly available Central Bank of Uzbekistan releases. This is an independent research project, not an official CBU publication.
+The trilingual (Uzbek Latin, English, Russian) dashboard combines historical data exploration, policy-rate transmission, banking liquidity, interbank market structure, reports, a reproducible data catalogue and a compact Research & Analysis section. Figures come from publicly available Central Bank of Uzbekistan releases. This is an independent research project, not an official CBU publication.
 
 ## Data and reproducibility
 
@@ -12,6 +12,12 @@ The trilingual (Uzbek Latin, English, Russian) dashboard combines historical dat
 - The `public-data` branch stores the last verified normalized snapshot and `release.json` audit manifest. The live site's `index.html` is independently hash-checked against its own deployment manifest; the live snapshot must match the persisted snapshot.
 - Historical coverage varies by indicator. The catalogue shows actual ranges and CSV downloads; missing or disputed values are never filled with zero. Concentration is sourced from quarterly reviews, not reconstructed bilateral transactions. Monthly data link to the source bulletin collection rather than exact per-observation editions.
 - Statistical reports and transmission comparisons are descriptive drafts, not causal estimates or official policy recommendations. See the methodology centre for limitations and sources.
+
+## Research & Analysis
+
+The research section compares monthly changes in effective policy rates and published interbank deposit rates, plus year-on-year changes in national inward transfers and interbank deposit turnover or correspondent-account balances. It uses exact calendar-month pairs, ±6 month lags, and Pearson correlations only for at least 12 matched transformed observations with nonzero variation. Both dates must lie in the selected analysis window. Results are descriptive, not causal or significance-tested.
+
+`dashboard/research-input.json` is an independent, reviewed snapshot of RemitWatch's 93 national monthly inward-transfer observations (2019-01–2026-09), with original CBU links, observation status, release dates where known, and pinned Git blob identities. No live connection or automatic synchronization is required; future RemitWatch revisions must be imported and reviewed explicitly. Monthly balance means require at least 15 available daily observations and exclude the latest recorded month; policy-rate monthly means require coverage of every calendar day. CSV exports preserve exact matched dates, raw units, transformation bases, source references and vintage identifiers. Inflation, lending, money supply and fiscal series remain deferred pending verified historical data.
 
 ## Operations
 
