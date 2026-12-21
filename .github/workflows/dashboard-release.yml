@@ -46,6 +46,32 @@ jobs:
            for width,lang in [(1240,'uz'),(390,'en'),(390,'ru')]:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
+            p.locator('#nav button').nth(6).click()
+            assert p.locator('#catalogKey option').count()==24
+            assert p.locator('#methods .methodFacts strong').count()==6
+            p.select_option('#catalogKey','historical/monthly:weighted_rate_percent')
+            assert p.locator('#methods .methodLinks').last.locator('a').count()>=6
+            assert p.evaluate('document.documentElement.scrollWidth')<=width+1
+            with p.expect_download() as all_data:
+             p.locator('#methods article button').last.click()
+            import csv
+            records=list(csv.DictReader(open(all_data.value.path(),encoding='utf-8')))
+            assert len(records)==p.evaluate('catalog(DATA).reduce((a,s)=>a+s.rows.length,0)')
+            assert len(set(r['indicator'] for r in records))==24
+            blank=next(r for r in records if r['indicator']=='aggregate_liquidity/daily:provision' and r['period']=='2026-12-17')
+            assert blank['value']=='' and blank['status']=='missing_or_withheld'
+            monthly=next(r for r in records if r['frequency']=='monthly')
+            assert monthly['source_scope']=='collection' and monthly['source'].startswith('https://cbu.uz/')
+            assert sum(r['status']=='disputed' for r in records)==p.evaluate('DATA.policy.disputed.length')
+            assert all(r['value']=='' for r in records if r['status']=='disputed')
+            assert all(r['source'] and r['snapshot_utc'] for r in records)
+            p.locator('#methods > .reportTools button').nth(1).click()
+            assert p.locator('#methods article h3').count()==6
+            p.locator('#methods > .reportTools button').nth(2).click()
+            assert p.locator('#methods article table').count()==3
+            assert '169.126' in p.locator('#methods article table').first.inner_text()
+            assert p.locator('#methods article table').nth(1).locator('tr').nth(1).locator('td').nth(1).inner_text()=='48'
+            assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             p.locator('#nav button').nth(5).click()
             for kind in range(3):
              p.locator('.reportTools button').nth(kind).click()
