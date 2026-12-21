@@ -43,7 +43,8 @@ jobs:
            p.on("pageerror",lambda e: print("ERROR",e))
            p.set_default_timeout(2000)
            p.goto(Path('dist/index.html').resolve().as_uri())
-           for width,lang in [(1240,'uz'),(390,'en'),(390,'ru'),(390,'uz-Cyrl'),(390,'uz-Latn')]:
+           assert p.locator('#lang option').all_text_contents()==['Ўзбекча','Özbekça','English','Русский']
+           for width,lang in [(1240,'uz-Latn'),(390,'en'),(390,'ru'),(390,'uz-Cyrl'),(390,'uz-Latn')]:
             p.set_viewport_size(dict(width=width,height=850))
             p.select_option('#lang',lang)
             assert p.evaluate("document.documentElement.lang")==lang
