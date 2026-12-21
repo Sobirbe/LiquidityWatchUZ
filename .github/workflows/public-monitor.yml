@@ -1,0 +1,46 @@
+name: Public dashboard health check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'liquiditywatch/public_monitor.py'
+      - 'tests/test_public_monitor.py'
+      - '.github/workflows/public-monitor.yml'
+  schedule:
+    - cron: '45 16 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test delivery and freshness checks
+        run: python -m unittest discover -s tests -p test_public_monitor.py -v
+      - name: Verify live Pages files against persisted public snapshot
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/public-data
+          git show FETCH_HEAD:snapshot.json > "$RUNNER_TEMP/snapshot.json"
+          git show FETCH_HEAD:release.json > "$RUNNER_TEMP/expected.json"
+          python - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          import os,json
+          root=Path(os.environ["RUNNER_TEMP"])
+          expected=json.loads((root/"expected.json").read_text())
+          if sha256((root/"snapshot.json").read_bytes()).hexdigest()!=expected["files"]["snapshot.json"]:
+              raise ValueError("Persisted public-data snapshot hash mismatch")
+          PY
+          python -m liquiditywatch.public_monitor --expected "$RUNNER_TEMP/expected.json" | tee "$RUNNER_TEMP/health.txt"
+          {
+            echo '### Public dashboard verification'
+            echo 'Live file integrity, persisted snapshot identity and freshness thresholds verified.'
+            echo 'This check does not determine whether the Central Bank has published newer observations.'
+            echo
+            echo '~~~~json'
+            cat "$RUNNER_TEMP/health.txt"
+            echo '~~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
