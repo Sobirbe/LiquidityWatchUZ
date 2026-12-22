@@ -1,49 +1,49 @@
 {
-  "generated_at": "2026-12-21T21:57:15.502943+00:00",
+  "generated_at": "2026-12-22T20:05:29.361854+00:00",
   "files": {
-    "snapshot.json": "4dbaed28da11b1c730b5c5219d764dfe0f4ddeaed431c5d0b89e2c1cdb319409",
-    "index.html": "0eb6b7ea9091f3715875d82ecddd446a769148c702d22126365b852a7c276675"
+    "snapshot.json": "a6b39f866d80c80983fb1370cbe8d8c0dcd2583e1dd2022ea650f692cb07be52",
+    "index.html": "fa685fa107a506a2402623ab1624a961bf6fad227ccc0b94bfa16e1c6fdb22f1"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-21T21:57:15.502943+00:00",
+    "generated_at": "2026-12-22T20:05:29.361854+00:00",
     "daily": [
       {
         "source": "uzonia",
-        "sha256": "730b9b1f6c9fd76e479f6fd841a420c0b8223f29f326723408ab2fd37131e33f",
-        "dates": 1236,
+        "sha256": "5069386fa60689a186eb79e9c530b1c519f5a7fc24f50a7ae213f0a74759309d",
+        "dates": 1237,
         "first": "2022-01-05",
-        "last": "2026-12-18",
+        "last": "2026-12-21",
         "issues": 42,
         "quarantines": 0,
         "sample_matches": 13
       },
       {
         "source": "interbank_deposits",
-        "sha256": "88b1024d59f300918deb13ee0c6e2b84fa0d800fc8c5289ee0b2b502f6bc64e7",
-        "dates": 734,
+        "sha256": "b8c39e08b43760643cdbd8eaacd28a50b94de1b02b1cf4fade879cf396e23e03",
+        "dates": 735,
         "first": "2024-01-03",
-        "last": "2026-12-18",
+        "last": "2026-12-21",
         "issues": 10,
         "quarantines": 1,
         "sample_matches": 12
       },
       {
         "source": "interbank_repo",
-        "sha256": "123a72b33df0926bf2d47756a9441440488e580f2a193ddc83b440e07e6e0cf5",
-        "dates": 730,
+        "sha256": "7018730be83b67e42b47388221cc25c395338c3964eb410d3c6b04107a547667",
+        "dates": 731,
         "first": "2024-01-05",
-        "last": "2026-12-18",
+        "last": "2026-12-21",
         "issues": 4,
         "quarantines": 2,
         "sample_matches": 12
       },
       {
         "source": "aggregate_liquidity",
-        "sha256": "dfb66cd858ebcb3f7a410b98382e0fb4d4dfe9f667bd3c7b3daeaa5922f2d902",
-        "dates": 727,
+        "sha256": "7a515dd55e84b8b5f676852de7c85d6425c2442401f8e8dbc187e56d94f80871",
+        "dates": 728,
         "first": "2024-01-03",
-        "last": "2026-12-18",
+        "last": "2026-12-21",
         "issues": 9,
         "quarantines": 9,
         "sample_matches": 13
@@ -112,7 +112,7 @@
       "url": "https://cbu.uz/upload/medialibrary/479/szj8z2sr5oanndna0npgsw6r0xcyi67u/asosiy_stavka.xlsx",
       "sha256": "683f28b467e9760457aba921f13096a634cef5b91baea1b7879b7a9b955209b6",
       "first": "1994-05-02",
-      "last": "2026-12-21",
+      "last": "2026-12-22",
       "intervals": 34,
       "gaps": [],
       "sheet_matches": 4,
