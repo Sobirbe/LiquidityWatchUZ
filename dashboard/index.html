@@ -70,10 +70,31 @@ html,body{overflow-x:clip}canvas,img,table{max-width:100%}
 nav{justify-content:space-between;overflow-x:visible}
 nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)}
 @media(max-width:800px){nav{overflow-x:auto;justify-content:flex-start}body{font-size:16px}}
+
+/* Dynamic interactive charts (better than CBU UZONIA graph) */
+.dyn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.dyn .dyn-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px;background:#fff;max-width:100%}
+.dyn .dyn-chip i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.dyn .dyn-chip:has(input:not(:checked)){opacity:.45}
+.dyn .dyn-chip input{margin:0;accent-color:#214b6d}
+.dyn button{background:#fff;border:1px solid var(--line);padding:6px 12px;cursor:pointer;font-size:14px}
+.dyn button[aria-pressed=true]{background:#214b6d;color:#fff;border-color:#214b6d}
+.dyn label.dyn-date{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
+.dyn input[type=date]{padding:5px 7px;border:1px solid var(--line);background:#fff;font-size:14px;max-width:160px}
+.dyn .dyn-note{flex-basis:100%;font-size:13px;color:var(--muted)}
+.dyn-wrap{position:relative}
+.dyn-wrap canvas{width:100%;display:block;touch-action:pan-y}
+.dyn-tip{position:absolute;pointer-events:none;background:#172333;color:#fff;border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.5;z-index:5;max-width:min(320px,90%);box-shadow:0 6px 18px #17233333;white-space:normal}
+.dyn-tip b{display:block;margin-bottom:2px}
+.dyn-tip span{display:flex;justify-content:space-between;gap:14px}
+.dyn-tip i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px}
+.dyn-panel{margin-top:16px}
+.dyn-panel h2{text-align:center}
+@media(max-width:800px){.dyn input[type=date]{max-width:140px}.dyn .dyn-chip{font-size:13px;padding:4px 9px}}
 </style></head><body>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><nav id="nav" role="tablist" aria-label="Sections"></nav><label><span class="sr">Language</span><select id="lang"><option value="uz-Cyrl" lang="uz-Cyrl">Ўзбекча</option><option value="uz-Latn" lang="uz-Latn">Özbekça</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
 <main><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
-<p id="freshness" role="status" hidden></p><div id="landing" hidden></div><div id="subnav" hidden></div><div id="research" hidden></div><div id="methods" hidden></div><div id="reports" hidden></div><div id="marketView" hidden></div><div id="flow" hidden></div><div id="transmission" hidden></div><div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span></footer></main>
+<p id="freshness" role="status" hidden></p><div id="landing" hidden></div><div id="subnav" hidden></div><div id="research" hidden></div><div id="methods" hidden></div><div id="reports" hidden></div><div id="marketView" hidden></div><div id="flow" hidden></div><div id="transmission" hidden></div><div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div id="dynControls"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span></footer></main>
 <script>
 "use strict";
 const DATA=/*__LIQUIDITY_DATA__*/null;
@@ -117,6 +138,7 @@ function releaseFooter(){
 }
 let quarter=null;
 function renderRings(){
+ E("ringPanel").querySelector(".dyn-panel")?.remove();
  const rows=DATA?.concentration||[];
  E("coverage").textContent=rows.length?rows[0].quarter+" — "+rows.at(-1).quarter:t("nodata");
  E("ringTitle").textContent=t("concentrationSub");E("ringHistoryTitle").textContent=t("ringHistory");
@@ -133,6 +155,12 @@ function renderRings(){
  }));
  const head=el("tr");[t("period"),t("borrow"),t("lend")].forEach(x=>head.append(el("th",x)));
  E("ringHistory").replaceChildren(head,...[...rows].reverse().map(r=>{const tr=el("tr");if(r.quarter===quarter)tr.className="active";tr.append(el("td",r.quarter));for(const [k,color] of [["borrow_top3","#b12234"],["lend_top3","#087a79"]]){const td=el("td",fmt(r[k])+"%"),bar=el("div",undefined,"mini-bar"),fill=el("i");fill.style.width=r[k]+"%";fill.style.background=color;bar.append(fill);td.append(bar);tr.append(td)}return tr}));
+ const dynPanel=el("section",undefined,"panel dyn-panel");dynPanel.style.gridColumn="1/-1";
+ dynPanel.append(el("h2",t("concentrationTitle")));E("ringPanel").append(dynPanel);
+ const qEnd=q=>{const[y,n]=q.split("-Q");return y+"-"+String(+n*3).padStart(2,"0")+"-"+(n==="1"||n==="4"?"31":"30")};
+ dynChart(dynPanel,{id:"concentration",title:t("concentrationTitle"),filename:"LiquidityWatch-concentration",presets:false,height:260,series:[
+  {label:t("borrow"),unit:"%",key:"borrow",source:rows[0].source,points:rows.map(r=>[qEnd(r.quarter),r.borrow_top3,r.quarter])},
+  {label:t("lend"),unit:"%",key:"lend",source:rows[0].source,points:rows.map(r=>[qEnd(r.quarter),r.lend_top3,r.quarter])}]});
  E("source").textContent=t("source")+" · "+quarter;E("source").href=cur.source;releaseFooter();
 }
 const colors=["#24577f","#168071","#a23c50","#ac741e","#725a99"];let lang="uz",tab=0,choice=0,range="90";
@@ -297,14 +325,22 @@ function renderTransmission(){
  controls.append(link(t("policy"),DATA.policy.source));if(event)controls.append(link(w[15]+" ↗",event[2]));root.append(controls);
  const view=rows.filter(r=>r[0]>=start&&r[0]<=end),paired=view.filter(r=>r[3]!=null);
  if(!paired.length){root.append(el("p",t("nodata")));return}
+ const tState=dynState["transmission"]||(dynState["transmission"]={off:new Set()});
+ const toggles=el("div",undefined,"dyn");toggles.dataset.dynChart="transmission";
+ for(const[k,label]of[["uzonia","UZONIA"],["policy",t("policy")],["spread",w[2]]]){const chip=el("label",undefined,"dyn-chip"),cb=el("input");cb.type="checkbox";cb.checked=!tState.off.has(k);cb.dataset.series=k;
+  cb.onchange=()=>{cb.checked?tState.off.delete(k):tState.off.add(k);renderTransmission()};chip.append(cb,el("span",label));toggles.append(chip)}
+ root.append(toggles);
  const grid=el("div",undefined,"twins");root.append(grid);
  const marks=decisions.filter(([d])=>d>=view[0][0]&&d<=view.at(-1)[0]);
  for(const k of [1,3]){
  const box=el("section",undefined,"panel"),title=k===1?"UZONIA (%)":w[2]+" ("+pp+")",canvas=el("canvas");
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",title+" "+start+" — "+end);
  box.append(el("h2",title),canvas);grid.append(box);
- const line=j=>({points:view.map(r=>[r[0],j?r[j]:0])});
- draw([line(k),line(k===1?2:0)],canvas,null,marks);
+ const line=(j,label,color,dash)=>({points:view.map(r=>[r[0],j?r[j]:0]),label,color,dash,unit:k===1?"%":pp});
+ const chartSeries=k===1?[line(1,"UZONIA",dynColors[0]),line(2,t("policy"),"#983649",true)]:[line(3,w[2],dynColors[0]),line(0,"0 "+pp,dynColors[1],true)];
+ const keys=k===1?["uzonia","policy"]:["spread","zero"];
+ draw(chartSeries.filter((x,i)=>!tState.off.has(keys[i])),canvas,null,marks);
+ if(k===1){const png=el("a",(dynText[lang]||dynText.uz).png);png.href="#";png.onclick=e=>{e.preventDefault();dynDownload("transmission-"+start+"-"+end+".png",canvas.toDataURL("image/png"))};box.append(png)}
  const legend=el("div");[title,k===1?t("policy"):"0 "+pp].forEach((v,i)=>{const a=el("span","━ "+v+"  ");a.style.color=colors[i];legend.append(a)});box.append(legend)}
  const table=el("table"),wrap=el("div",undefined,"heat");
  function add(vals,tag="td"){const tr=el("tr");vals.forEach(v=>tr.append(el(tag,v)));table.append(tr)}
@@ -356,7 +392,10 @@ function circulation(){
  [liquidityDate,w[7]+(pos?" ("+dates[pos-1]+")":""),w[8],w[14]].forEach((name,k)=>{const tr=el("tr");tr.append(el("th",name),el("td",fmt(summary[k])+(k===2&&summary[k]!=null?"%":"")));table.append(tr)});detail.append(table,el("p",w[13]),el("h2",w[9]));
  const cells=monthlyCells(history[component]),values=cells.map(r=>r[1]);
  if(cells.length)heat(detail,cells,Math.min(...values),Math.max(...values));else detail.append(el("p",t("nodata")));
- const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,correspondent_bn_uzs,reserve_deviation_bn_uzs,absorption_bn_uzs,provision_bn_uzs,implied_target_bn_uzs,source",...days.map((d,i)=>[d,...history.map(h=>h[i][1]),src[0].source].join(","))].join("\n")],{type:"text/csv"}));a.download="liquidity-"+liquidityDate+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};detail.append(csv)
+ const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,correspondent_bn_uzs,reserve_deviation_bn_uzs,absorption_bn_uzs,provision_bn_uzs,implied_target_bn_uzs,source",...days.map((d,i)=>[d,...history.map(h=>h[i][1]),src[0].source].join(","))].join("\n")],{type:"text/csv"}));a.download="liquidity-"+liquidityDate+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};detail.append(csv);
+ const dynPanel=el("div",undefined,"dyn-panel");dynPanel.append(el("h2",(dynText[lang]||dynText.uz).chart+" · "+t("unit")));detail.append(dynPanel);
+ const fst=dynState["flow"];if(fst)fst.off.delete("flow-"+component);
+ dynChart(dynPanel,{id:"flow",title:(dynText[lang]||dynText.uz).chart,filename:"LiquidityWatch-liquidity-flow",height:260,series:history.map((pts,i)=>({label:names[i],unit:t("unit"),key:"flow-"+i,source:src[0].source,points:pts,defaultOff:i!==component&&i!==0}))});
 }
 let marketQuarter="";
 const marketWords={
@@ -401,7 +440,12 @@ function marketView(){
  root.append(source(t("repo"),sources[1][0].source));
  const csv=el("button","CSV");csv.onclick=()=>{const a=el("a"),lines=["quarter,instrument,maturity,reported_bn_uzs,share_of_reported_pct,numeric_cells,blank_cells,source"];
  sums.forEach((group,i)=>group.forEach((v,j)=>{const col=rows[i][j],n=col.filter(r=>Number.isFinite(r[1])).length;lines.push([q,i?"repo":"deposit",names[j],v,pct(v),n,col.length-n,sources[i][j].source].join(","))}));
- a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="market-"+q+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};root.append(csv)
+ a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="market-"+q+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};root.append(csv);
+ const dynPanel=el("section",undefined,"panel dyn-panel");dynPanel.append(el("h2",w[12]+" · "+t("unit")));root.append(dynPanel);
+ const totalSeries=(group,label,key)=>{const maps=group.map(x=>new Map(x?.points||[]));return{label,unit:t("unit"),key,source:group[0]?.source,points:dates.map(d=>[d,marketSum(maps.map(m=>m.get(d)??null))])}};
+ dynChart(dynPanel,{id:"market-daily",title:w[12],filename:"LiquidityWatch-market-daily",height:300,series:[
+  totalSeries(sources[0],t("deposit")+" · "+w[2],"dep-total"),totalSeries(sources[1],t("repo")+" · "+w[2],"repo-total"),
+  ...sources.flatMap((group,gi)=>group.map((x,i)=>({label:t(gi?"repo":"deposit")+" · "+labels[i],unit:t("unit"),key:(gi?"repo":"dep")+":"+names[i],source:x?.source,points:x?.points||[],defaultOff:true})))]});
 }
 let reportKind=0,reportDate="";
 const reportText={
@@ -516,6 +560,12 @@ function methods(){
  for(const [label,value] of [[w.count,list.length],[w.period,start?start.period+" — "+(end.end||end.period):"—"],[w.frequency,w[s.frequency]],[w.unit,s.unit==="bn UZS"?t("unit"):s.unit==="index"?(lang==="uz-Cyrl"?"индекс":lang.startsWith("uz")?"indeks":lang==="ru"?"индекс":"index"):s.unit],[w.available,valid.length],[w.missing,s.rows.length-valid.length]]){
  const card=el("div");card.append(el("small",label),el("strong",typeof value==="number"?fmt(value):value));facts.append(card)
  }panel.append(facts);
+ const catPanel=el("div",undefined,"dyn-panel");panel.append(catPanel);
+ const catPoints=s.key==="policy"?policySeries()[0].points:s.rows.map(r=>{
+  if(s.frequency==="quarterly"){const[y,n]=r.period.split("-Q");return[y+"-"+String(+n*3).padStart(2,"0")+"-"+(n==="1"||n==="4"?"31":"30"),r.value,r.period]}
+  if(s.frequency==="monthly")return[r.period.length===7?r.period+"-01":r.period,r.value,r.period.slice(0,7)];
+  return[r.period,r.value]});
+ dynChart(catPanel,{id:"catalog-"+s.key,title:s.label,filename:"LiquidityWatch-"+s.key.replace(/[^a-z0-9_-]/gi,"-"),height:260,series:[{label:s.label,unit:s.unit==="bn UZS"?t("unit"):s.unit,key:s.key,source:s.rows[0]?.source,points:catPoints}]});
  const links=el("div",undefined,"methodLinks");panel.append(links);const sources=[...new Set(s.rows.map(r=>r.source).filter(Boolean))];sources.forEach((url,i)=>link(t("source")+(sources.length>1?" · "+(i+1):""),url,links));
  if(s.frequency==="monthly"){note(w.collectionNote);panel.append(el("h3",w.collection));const editions=el("div",undefined,"methodLinks");panel.append(editions);refs.forEach(r=>link((r.source.includes("workbook")?w.workbook:w.bulletin)+" "+r.source.slice(-4),r.url,editions))}
  if(s.frequency==="interval")note(w.policyNote);if(s.frequency==="quarterly")note(w.concentrationNote);
@@ -631,7 +681,16 @@ function renderResearch(){
  chart.append(el("h2",w.aligned),el("p",w[mode]+" · "+w.chartDate,"researchNote"));
  const leg=el("div",undefined,"legend");[spec[0],spec[1]].forEach((key,i)=>{const item=el("span"),swatch=el("i");swatch.style.background=colors[i];item.append(swatch,el("span",(i?"Y: ":"X: ")+w.names[key]));leg.append(item)});chart.append(leg);
  const canvas=el("canvas");canvas.id="researchChart";canvas.setAttribute("role","img");canvas.setAttribute("aria-label",w.pairs[researchPair]+" · "+w[mode]);chart.append(canvas);
- if(pairs.length)draw([["x"],["y"]].map(([k])=>({points:rows.map(r=>[r.xMonth+"-01",r.paired?r[k].value:null])})),canvas);else chart.append(el("p",w.noData));
+ const rState=dynState["research"]||(dynState["research"]={off:new Set()});
+ const rSeries=["x","y"].map((k,i)=>({label:(i?"Y: ":"X: ")+w.names[spec[i]],unit,points:rows.map(r=>[r.xMonth+"-01",r.paired?r[k].value:null,r.xMonth])}));
+ if(pairs.length)draw(rSeries.filter((x,i)=>!rState.off.has("xy"[i])),canvas);else chart.append(el("p",w.noData));
+ const rTools=el("div",undefined,"dyn");rTools.dataset.dynChart="research";
+ ["x","y"].forEach((k,i)=>{const chip=el("label",undefined,"dyn-chip"),cb=el("input");cb.type="checkbox";cb.checked=!rState.off.has(k);cb.dataset.series=k;
+  cb.onchange=()=>{cb.checked?rState.off.delete(k):rState.off.add(k);renderResearch()};const sw=el("i");sw.style.background=dynColors[i];chip.append(cb,sw,el("span",rSeries[i].label));rTools.append(chip)});
+ const rCsv=el("button",(dynText[lang]||dynText.uz).csv);rCsv.type="button";rCsv.onclick=()=>{const f=rSeries.filter((x,i)=>!rState.off.has("xy"[i])),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  dynDownload("LiquidityWatch-research-chart-"+a+"-"+b+".csv",["month,"+f.map(x=>q(x.label+" ("+unit+")")).join(","),...rows.filter(r=>r.paired).map(r=>[r.xMonth,...f.map(x=>x.points.find(p=>p[2]===r.xMonth)?.[1]??"")].join(","))].join("\n"))};rTools.append(rCsv);
+ const rPng=el("button",(dynText[lang]||dynText.uz).png);rPng.type="button";rPng.onclick=()=>dynDownload("LiquidityWatch-research-chart-"+a+"-"+b+".png",canvas.toDataURL("image/png"));rTools.append(rPng);
+ chart.append(rTools);
  function table(parent,headers,values){const wrap=el("div",undefined,"reportWrap"),tbl=el("table"),head=el("tr");headers.forEach(v=>head.append(el("th",v)));tbl.append(head);values.forEach(row=>{const tr=el("tr");row.forEach(v=>tr.append(el("td",v==null?"—":String(v))));tbl.append(tr)});wrap.append(tbl);parent.append(wrap);return tbl}
  lagPanel.append(el("h2",w.lagTable));
  const tt=table(lagPanel,[w.lag,w.pearson,w.n],scans.map(([k,v])=>[(k>0?"+":"")+k,v.r===null?"—":v.r.toFixed(3),v.n]));
@@ -673,6 +732,57 @@ let curGroup=0;
 function groupOf(){if(GROUPS[curGroup].tabs.includes(tab))return curGroup;curGroup=GROUPS.findIndex(g=>g.tabs.includes(tab));return curGroup}
 function goTab(i){tab=i;analysisMode=0;choice=0;range=i===3?"all":"90";render()}
 
+const dynText={
+uz:{chart:"Dinamik grafik",from:"Boshlanish",to:"Tugash",all:"Barchasi",csv:"Grafik CSV",png:"Grafik PNG",policyNote:"Asosiy stavka chizig‘i ko‘rsatilgan; foiz koridori ma’lumotlari tekshirilgan nusxada yo‘q.",right:"o‘ng o‘q",hint:"Grafik ustiga olib boring: aniq qiymatlar ko‘rinadi."},
+en:{chart:"Dynamic chart",from:"From",to:"To",all:"All",csv:"Chart CSV",png:"Chart PNG",policyNote:"Policy-rate line shown; interest-rate corridor data are not in the verified snapshot.",right:"right axis",hint:"Hover or touch the chart for exact values."},
+ru:{chart:"Динамический график",from:"С",to:"По",all:"Всё",csv:"График CSV",png:"График PNG",policyNote:"Показана линия основной ставки; данных о процентном коридоре в проверенном снимке нет.",right:"правая ось",hint:"Наведите курсор или коснитесь графика для точных значений."}};
+const dynState={};
+const dynColors=["#24577f","#168071","#a23c50","#ac741e","#725a99","#0e7c86","#8a5a2b","#4c6fff","#b12234","#5b7553"];
+function dynDownload(name,content,type){const a=el("a");a.href=typeof content==="string"&&content.startsWith("data:")?content:URL.createObjectURL(new Blob([content],{type:type||"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();a.remove();if(a.href.startsWith("blob:"))setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function dynChart(mount,opts){
+ const w=dynText[lang]||dynText.uz,series=opts.series.map((x,i)=>({...x,color:x.color||dynColors[i%dynColors.length],key:x.key||x.label}));
+ const dates=series.flatMap(x=>x.points.map(p=>p[0])).sort(),min=dates[0],max=dates.at(-1);
+ const st=dynState[opts.id]||(dynState[opts.id]={off:new Set(series.filter(x=>x.defaultOff).map(x=>x.key)),preset:opts.defaultPreset||(opts.presets===false?"all":"3M"),from:"",to:""});
+ const box=el("div",undefined,"dyn");box.dataset.dynChart=opts.id;mount.append(box);
+ let canvas=opts.canvas;
+ if(!canvas){const wrap=el("div",undefined,"dyn-wrap");canvas=el("canvas");canvas.style.height=(opts.height||300)+"px";canvas.setAttribute("role","img");canvas.setAttribute("aria-label",opts.title||w.chart);wrap.append(canvas);mount.append(wrap)}
+ function visible(){return series.filter(x=>!st.off.has(x.key))}
+ function bounds(){if(st.preset==="custom"&&st.from&&st.to)return[st.from,st.to];if(st.preset==="all"||!max)return[min,max];const days={"1M":30,"3M":92,"1Y":366}[st.preset]||92;const d=new Date(max+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-days);return[d.toISOString().slice(0,10)<min?min:d.toISOString().slice(0,10),max]}
+ function filtered(){const[a,b]=bounds();return visible().map(x=>({...x,points:x.points.filter(p=>p[0]>=a&&p[0]<=b)}))}
+ function paint(){const f=filtered();draw(f,canvas,null,opts.marks||[]);if(opts.onChange)opts.onChange(f,bounds())}
+ for(const x of series){const chip=el("label",undefined,"dyn-chip"),cb=el("input");cb.type="checkbox";cb.checked=!st.off.has(x.key);cb.dataset.series=x.key;
+  cb.onchange=()=>{if(cb.checked)st.off.delete(x.key);else if(visible().length>1)st.off.add(x.key);else cb.checked=true;paint()};
+  const sw=el("i");sw.style.background=x.color;chip.append(cb,sw,el("span",x.label+(x.axis?" ("+w.right+")":"")));box.append(chip)}
+ if(opts.presets!==false){for(const[code,label]of[["1M","1M"],["3M","3M"],["1Y","1Y"],["all",w.all]]){const b=el("button",label);b.type="button";b.dataset.preset=code;b.setAttribute("aria-pressed",st.preset===code);
+   b.onclick=()=>{st.preset=code;box.querySelectorAll("[data-preset]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.preset===code));paint()};box.append(b)}
+  for(const[k,label]of[["from",w.from],["to",w.to]]){const lab=el("label",label,"dyn-date"),inp=el("input");inp.type="date";inp.min=min||"";inp.max=max||"";inp.value=st[k]||"";inp.dataset.dynDate=k;
+   inp.onchange=()=>{st[k]=inp.value;if(st.from&&st.to){st.preset="custom";box.querySelectorAll("[data-preset]").forEach(x=>x.setAttribute("aria-pressed","false"));paint()}};lab.append(inp);box.append(lab)}}
+ const csv=el("button",w.csv);csv.type="button";csv.onclick=()=>{const f=filtered(),[a,b]=bounds(),all=[...new Set(f.flatMap(x=>x.points.map(p=>p[0])))].sort(),maps=f.map(x=>new Map(x.points.map(p=>[p[0],p]))),q=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
+  dynDownload((opts.filename||"LiquidityWatch-chart")+"-"+a+"-"+b+".csv",["date,"+f.map(x=>q(x.label+(x.unit?" ("+x.unit+")":""))).join(",")+","+f.map(x=>q(x.label+" source")).join(","),
+   ...all.map(d=>[maps.map(m=>m.get(d)?.[2]).find(Boolean)||d,...maps.map(m=>m.get(d)?.[1]??""),...f.map(x=>q(x.source||""))].join(","))].join("\n"))};box.append(csv);
+ const png=el("button",w.png);png.type="button";png.onclick=()=>{paint();const[a,b]=bounds();dynDownload((opts.filename||"LiquidityWatch-chart")+"-"+a+"-"+b+".png",canvas.toDataURL("image/png"))};box.append(png);
+ if(opts.note)box.append(el("span",opts.note,"dyn-note"));
+ paint();return{canvas,paint,filtered};
+}
+function dynSeriesFor(){
+ const unit=t("unit"),pol=()=>{const p=policySeries()[0];return{...p,key:"policy",dash:true,color:"#983649"}};
+ if(tab===0){const base=[{...series("uzonia/daily:rate","rates","%"),key:"rate"},
+   ...["7","30","90","180"].map((x,i)=>({...series("uzonia/daily:rate_"+x+"d",["weekly","monthly","quarter","semiannual"][i],"%"),key:"rate_"+x,defaultOff:!(choice===0&&x==="30")})),
+   {...series("uzonia/daily:index","index",""),key:"index",axis:1,defaultOff:choice!==1},{...pol(),defaultOff:choice===1}];
+  if(choice===1)base[0].defaultOff=false;return{id:"home-"+choice,series:base,note:(dynText[lang]||dynText.uz).policyNote,filename:"LiquidityWatch-UZONIA"}}
+ if(tab===1){const id=choice===0?"interbank_deposits":"interbank_repo",other=choice===0?"interbank_repo":"interbank_deposits";
+  return{id:"market-"+choice,filename:"LiquidityWatch-interbank",series:[
+   ...["overnight","days_2_7","days_8_30","over_30"].map((x,i)=>({...series(id+"/daily:"+x,["overnight","d27","d830","over30"][i],unit),key:id+":"+x,label:t(choice===0?"deposit":"repo")+" · "+t(["overnight","d27","d830","over30"][i])})),
+   {...series(other+"/daily:overnight","overnight",unit),key:other+":overnight",label:t(choice===0?"repo":"deposit")+" · "+t("overnight"),defaultOff:true}]}}
+ if(tab===2)return{id:"liquidity-"+choice,filename:"LiquidityWatch-liquidity",series:["correspondent","absorption","provision","reserve_deviation"].map((x,i)=>({...series("aggregate_liquidity/daily:"+x,["corr","abs","prov","deviation"][i],unit),key:x,defaultOff:choice===1?x!=="reserve_deviation"&&x!=="correspondent":x==="reserve_deviation"}))};
+ if(choice===2)return{id:"history-policy",filename:"LiquidityWatch-policy",series:[{...pol()},{...series("uzonia/daily:rate","rates","%"),key:"rate"},{...series("historical/monthly:weighted_rate_percent","weighted","%"),key:"weighted",defaultOff:true}]};
+ return{id:"history-"+choice,filename:"LiquidityWatch-history",series:[
+  {...series("historical/monthly:turnover_bn_uzs","turnover",unit),key:"turnover",defaultOff:choice===1},
+  {...series("historical/monthly:outstanding_bn_uzs","balance",unit),key:"balance",defaultOff:choice===1},
+  {...series("historical/monthly:weighted_rate_percent","weighted","%"),key:"weighted",axis:1,defaultOff:choice!==1},
+  {...pol(),axis:1,defaultOff:true}]};
+}
+
 function render(){E("freshness").hidden=true;E("backExplore")?.remove();document.documentElement.lang=lang;E("subtitle").textContent=t("sub");E("eyebrow").textContent=t("private");E("title").textContent=t("titles")[tab];E("periodLabel").textContent=t("period");E("tableTitle").textContent=t("table");E("note").textContent=t("note");
 const lt=layoutText[lang]||layoutText.uz,grp=groupOf();
 E("nav").replaceChildren(...lt.groups.map((x,i)=>{let b=el("button",x);b.role="tab";b.setAttribute("aria-selected",i===grp);b.onclick=()=>{curGroup=i;goTab(GROUPS[i].tabs[0])};return b}));
@@ -682,10 +792,96 @@ const land=E("landing");
 if(tab===0){land.hidden=false;const entries=el("div",undefined,"entries");[[1,0],[5,1],[6,2]].forEach(([ti,ei])=>{let b=el("button",lt.entries[ei]);b.onclick=()=>goTab(ti);entries.append(b)});land.replaceChildren(el("p",lt.landing),entries)}else{land.hidden=true;land.replaceChildren()}E("research").hidden=tab!==8;if(tab!==8)E("research").replaceChildren();E("methods").hidden=tab!==7;if(tab!==7)E("methods").replaceChildren();E("reports").hidden=tab!==6;if(tab!==6)E("reports").replaceChildren();const structure=tab===1&&choice===2;E("marketView").hidden=!structure;if(!structure)E("marketView").replaceChildren();const flowing=tab===2&&choice===2;E("flow").hidden=!flowing;if(!flowing)E("flow").replaceChildren();const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=tab===8||tab===7||tab===6||structure||flowing||comparing||tab===5;E("transmission").hidden=tab!==5;if(tab!==5)E("transmission").replaceChildren();E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4;if(tab===8){E("standardPanels").hidden=E("kpis").hidden=true;renderResearch();return}if(tab===7){E("standardPanels").hidden=E("kpis").hidden=true;methods();return}if(tab===6){E("standardPanels").hidden=E("kpis").hidden=true;renderReports();return}if(tab===5){E("standardPanels").hidden=E("kpis").hidden=true;renderTransmission();return}if(tab===4){renderRings();return}
 if(tab===3&&choice===2&&DATA?.policy?.disputed?.length)E("note").textContent=t("note")+" "+t("conflict");
 E("choices").replaceChildren(...options().map((k,i)=>{let b=el("button",t(k));b.setAttribute("aria-pressed",i===choice);b.onclick=()=>{choice=i;range=tab===3?"all":"90";render()};return b}));E("chartTitle").textContent=t(options()[choice]);
-if(structure){E("standardPanels").hidden=E("kpis").hidden=true;marketView();return}if(flowing){E("standardPanels").hidden=E("kpis").hidden=true;circulation();return}if(comparing){E("standardPanels").hidden=true;E("kpis").hidden=true;comparePeriods();const back=el("button","← "+t("historical"));back.onclick=()=>{choice=0;render()};E("explore").before(back);back.id="backExplore";return}const ss=selected(),dates=ss.flatMap(s=>s.points.map(p=>p[0])).sort(),years=[...new Set(dates.map(d=>d.slice(0,4)))].reverse();let last=dates.at(-1)||"",first=dates[0]||"";E("coverage").textContent=first?first+" — "+last:t("nodata");const opts=[["90",t("last")],["all",t("all")],...years.map(y=>[y,y])];E("range").replaceChildren(...opts.map(([v,l])=>{let o=el("option",l);o.value=v;return o}));if(!opts.some(o=>o[0]===range))range="all";E("range").value=range;E("range").onchange=e=>{range=e.target.value;render()};let cutoff=new Date(last+"T00:00:00Z");cutoff.setUTCDate(cutoff.getUTCDate()-90);let cut=Number.isFinite(+cutoff)?cutoff.toISOString().slice(0,10):"";const filtered=ss.map(s=>({...s,points:s.points.filter(([d])=>range==="all"||range==="90"&&d>=cut||d.startsWith(range))}));
-E("kpis").replaceChildren(...ss.slice(0,3).map(s=>{const [d,v]=latest(s);let k=el("div",undefined,"kpi");k.append(el("small",s.label));let strong=el("strong",fmt(v)+" ");strong.append(el("span",s.unit));k.append(strong,el("small",d?t("asof")+": "+d:t("nodata")));return k}));
-E("legend").replaceChildren(...filtered.map((s,i)=>{let span=el("span");let sw=el("i");sw.style.background=colors[i];span.append(sw,el("span",s.label));return span}));const allDates=[...new Set(filtered.flatMap(s=>s.points.map(p=>p[0])))].sort().reverse().slice(0,20);let th=el("tr");[t("date"),...filtered.map(s=>s.label)].forEach(x=>th.append(el("th",x)));let maps=filtered.map(s=>new Map(s.points));let table=E("table");table.replaceChildren(th,...allDates.map(d=>{let tr=el("tr");tr.append(el("td",d),...maps.map(m=>el("td",fmt(m.get(d)))));return tr}));E("source").textContent=t("source");E("source").href=ss.find(s=>s.source)?.source||"https://cbu.uz/";E("plot").setAttribute("aria-label",t(options()[choice])+" "+first+" — "+last);draw(filtered);releaseFooter();}
-function draw(ss,c=E("plot"),scale=null,marks=[]){const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);const ctx=c.getContext("2d");ctx.scale(dpr,dpr);const w=r.width,h=r.height,l=62,p=18,b=35;const all=ss.flatMap(s=>s.points.filter(p=>p[1]!=null));ctx.font="12px system-ui, sans-serif";ctx.fillStyle="#64747b";if(!all.length){ctx.fillText(t("nodata"),l,30);return}let x0=Math.min(...all.map(x=>Date.parse(x[0]))),x1=Math.max(...all.map(x=>Date.parse(x[0]))),lo=Math.min(...(scale||all.map(x=>x[1]))),hi=Math.max(...(scale||all.map(x=>x[1])));if(lo===hi){lo-=1;hi+=1}let margin=(hi-lo)*.08;lo-=margin;hi+=margin;const X=d=>l+(Date.parse(d)-x0)/(x1-x0||1)*(w-l-p),Y=v=>p+(hi-v)/(hi-lo)*(h-p-b);for(let i=0;i<=4;i++){let y=p+(h-p-b)*i/4;ctx.strokeStyle="#e3e6e2";ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-p,y);ctx.stroke();ctx.fillStyle="#64747b";ctx.textAlign="right";ctx.fillText(fmt(hi-(hi-lo)*i/4),l-6,y+4)}const ticks=w<360?1:3;for(let i=0;i<=ticks;i++){let xx=l+(w-l-p)*i/ticks;ctx.textAlign=i===0?"left":i===ticks?"right":"center";ctx.fillText(new Date(x0+(x1-x0)*i/ticks).toISOString().slice(0,10),xx,h-10)}ctx.save();ctx.strokeStyle="#916323";ctx.setLineDash([4,3]);for(const [day] of marks){ctx.beginPath();ctx.moveTo(X(day),p);ctx.lineTo(X(day),h-b);ctx.stroke()}ctx.restore();ss.forEach((s,i)=>{ctx.strokeStyle=colors[i];ctx.fillStyle=colors[i];ctx.lineWidth=1.9;ctx.beginPath();let prev=false;for(const [d,v] of s.points){if(v==null){prev=false;continue}let x=X(d),y=Y(v);if(prev)ctx.lineTo(x,y);else ctx.moveTo(x,y);prev=true}ctx.stroke();if(s.points.filter(p=>p[1]!=null).length===1){const p=s.points.find(p=>p[1]!=null);ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),3,0,2*Math.PI);ctx.fill()}})}
+if(structure){E("standardPanels").hidden=E("kpis").hidden=true;marketView();return}if(flowing){E("standardPanels").hidden=E("kpis").hidden=true;circulation();return}if(comparing){E("standardPanels").hidden=true;E("kpis").hidden=true;comparePeriods();const back=el("button","← "+t("historical"));back.onclick=()=>{choice=0;render()};E("explore").before(back);back.id="backExplore";return}const dyn=dynSeriesFor(),ss=dyn.series,dates=ss.flatMap(x=>x.points.map(p=>p[0])).sort();
+let last=dates.at(-1)||"",first=dates[0]||"";
+E("coverage").textContent=first?first+" — "+last:t("nodata");
+E("range").parentElement.hidden=true;
+E("kpis").replaceChildren(...ss.filter(x=>!x.defaultOff).slice(0,3).map(x=>{const[d,v]=latest(x);let k=el("div",undefined,"kpi");k.append(el("small",x.label));let strong=el("strong",fmt(v)+" ");strong.append(el("span",x.unit));k.append(strong,el("small",d?t("asof")+": "+d:t("nodata")));return k}));
+E("legend").replaceChildren();
+E("source").textContent=t("source");E("source").href=ss.find(x=>x.source)?.source||"https://cbu.uz/";
+E("plot").setAttribute("aria-label",t(options()[choice])+" "+first+" — "+last);
+E("dynControls").replaceChildren();
+dynChart(E("dynControls"),{...dyn,canvas:E("plot"),defaultPreset:tab===3?"all":"3M",onChange:f=>{
+ const core=f.filter(x=>x.key!=="policy");const allDates=[...new Set((core.length?core:f).flatMap(x=>x.points.map(p=>p[0])))].sort().reverse().slice(0,20);
+ let th=el("tr");[t("date"),...f.map(x=>x.label)].forEach(x=>th.append(el("th",x)));
+ let maps=f.map(x=>new Map(x.points));E("table").replaceChildren(th,...allDates.map(d=>{let tr=el("tr");tr.append(el("td",d),...maps.map(m=>el("td",fmt(m.get(d)))));return tr}));
+}});
+releaseFooter();}
+function draw(ss,c=E("plot"),scale=null,marks=[]){
+ if(c.parentElement&&!c.parentElement.classList.contains("dyn-wrap")&&!c.parentElement.classList.contains("chart-wrap")){
+  const wrap=el("div",undefined,"dyn-wrap");c.parentElement.insertBefore(wrap,c);wrap.append(c)}
+ const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ if(r.width<10){c._dynRetry=(c._dynRetry||0)+1;if(c._dynRetry<40)requestAnimationFrame(()=>draw(ss,c,scale,marks));return}c._dynRetry=0;
+ c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+ const ctx=c.getContext("2d");ctx.scale(dpr,dpr);
+ const w=r.width,h=r.height,hasRight=ss.some(x=>x.axis===1)&&ss.some(x=>x.axis!==1);
+ const l=62,pr=hasRight?58:18,top=18,b=35;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+ const all=ss.flatMap(x=>x.points.filter(p=>p[1]!=null));
+ ctx.font="12px system-ui, sans-serif";
+ if(!all.length){ctx.fillStyle="#64747b";ctx.fillText(t("nodata"),l,30);c._dynGeom=null;return}
+ let x0=Math.min(...all.map(x=>Date.parse(x[0]))),x1=Math.max(...all.map(x=>Date.parse(x[0])));
+ if(x0===x1){x0-=86400000;x1+=86400000}
+ const rangeOf=vals=>{let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=1;hi+=1}const m=(hi-lo)*.08;return[lo-m,hi+m]};
+ const leftVals=scale||ss.filter(x=>x.axis!==1||!hasRight).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
+ const[lo,hi]=rangeOf(leftVals.length?leftVals:all.map(x=>x[1]));
+ const rightVals=ss.filter(x=>x.axis===1).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
+ const[rlo,rhi]=hasRight&&rightVals.length?rangeOf(rightVals):[lo,hi];
+ const X=d=>l+(Date.parse(d)-x0)/(x1-x0)*(w-l-pr);
+ const Y=(v,axis)=>top+(((axis===1&&hasRight?rhi:hi)-v)/((axis===1&&hasRight?rhi-rlo:hi-lo)))*(h-top-b);
+ for(let i=0;i<=4;i++){const y=top+(h-top-b)*i/4;ctx.strokeStyle="#e3e6e2";ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-pr,y);ctx.stroke();
+  ctx.fillStyle="#64747b";ctx.textAlign="right";ctx.fillText(fmt(hi-(hi-lo)*i/4),l-6,y+4);
+  if(hasRight){ctx.textAlign="left";ctx.fillText(fmt(rhi-(rhi-rlo)*i/4),w-pr+6,y+4)}}
+ if(lo<0&&hi>0){ctx.strokeStyle="#9aa7ad";ctx.beginPath();ctx.moveTo(l,Y(0,0));ctx.lineTo(w-pr,Y(0,0));ctx.stroke()}
+ const ticks=w<420?1:3,allDates=[...new Set(ss.flatMap(x=>x.points.map(p=>p[0])))].sort(),labelOf=new Map(ss.flatMap(x=>x.points.filter(p=>p[2]).map(p=>[p[0],p[2]])));
+ for(let i=0;i<=ticks;i++){const xx=l+(w-l-pr)*i/ticks,target=x0+(x1-x0)*i/ticks;ctx.fillStyle="#64747b";ctx.textAlign=i===0?"left":i===ticks?"right":"center";
+  const near=allDates.reduce((a,d)=>Math.abs(Date.parse(d)-target)<Math.abs(Date.parse(a)-target)?d:a,allDates[0]);
+  ctx.fillText(labelOf.get(near)||new Date(target).toISOString().slice(0,10),xx,h-10)}
+ ctx.save();ctx.strokeStyle="#916323";ctx.setLineDash([4,3]);
+ for(const[day]of marks){if(Date.parse(day)<x0||Date.parse(day)>x1)continue;ctx.beginPath();ctx.moveTo(X(day),top);ctx.lineTo(X(day),h-b);ctx.stroke()}
+ ctx.restore();
+ ss.forEach((x,i)=>{ctx.strokeStyle=x.color||colors[i%colors.length];ctx.fillStyle=x.color||colors[i%colors.length];ctx.lineWidth=1.9;
+  ctx.setLineDash(x.dash?[6,4]:[]);ctx.beginPath();let prev=false;
+  for(const[d,v]of x.points){if(v==null){prev=false;continue}const px=X(d),py=Y(v,x.axis);if(prev)ctx.lineTo(px,py);else ctx.moveTo(px,py);prev=true}
+  ctx.stroke();ctx.setLineDash([]);
+  const valid=x.points.filter(p=>p[1]!=null);
+  if(valid.length===1){ctx.beginPath();ctx.arc(X(valid[0][0]),Y(valid[0][1],x.axis),3,0,2*Math.PI);ctx.fill()}});
+ const dates=[...new Set(ss.flatMap(x=>x.points.map(p=>p[0])))].sort();
+ c._dynGeom={ss,dates,x0,x1,l,pr,top,b,w,h,X,Y,maps:ss.map(x=>new Map(x.points.map(p=>[p[0],p])))};
+ c._dynRedraw=()=>draw(ss,c,scale,marks);
+ attachDynHover(c);
+}
+function attachDynHover(c){
+ if(c._dynHover)return;c._dynHover=true;c.tabIndex=0;
+ const tip=el("div",undefined,"dyn-tip");tip.hidden=true;
+ (c.parentElement||document.body).append(tip);c._dynTip=tip;
+ let idx=-1;
+ function show(i){
+  const g=c._dynGeom;if(!g||!g.dates.length)return;
+  idx=Math.max(0,Math.min(g.dates.length-1,i));const d=g.dates[idx];
+  g.ss&&c._dynRedraw();const gg=c._dynGeom;if(!gg)return;
+  const ctx=c.getContext("2d"),dpr=window.devicePixelRatio||1;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const x=gg.X(d);ctx.strokeStyle="#17233388";ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,gg.top);ctx.lineTo(x,gg.h-gg.b);ctx.stroke();ctx.setLineDash([]);
+  const label=gg.maps.map(m=>m.get(d)?.[2]).find(Boolean)||d;
+  tip.replaceChildren(el("b",label));
+  gg.ss.forEach((x2,i2)=>{const p=gg.maps[i2].get(d),row=el("span"),left=el("span"),sw=el("i");
+   sw.style.background=x2.color||colors[i2%colors.length];left.append(sw,x2.label);
+   row.append(left,el("span",p&&p[1]!=null?fmt(p[1])+(x2.unit?" "+x2.unit:""):"—"));tip.append(row);
+   if(p&&p[1]!=null){ctx.fillStyle=x2.color||colors[i2%colors.length];ctx.beginPath();ctx.arc(x,gg.Y(p[1],x2.axis),3.5,0,2*Math.PI);ctx.fill()}});
+  tip.hidden=false;
+  const wrap=c.parentElement.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  tip.style.left=Math.max(4,Math.min(wrap.width-tip.offsetWidth-4,(cr.left-wrap.left)+x+12))+"px";
+  tip.style.top="8px";
+ }
+ function hide(){tip.hidden=true;idx=-1;if(c._dynGeom)c._dynRedraw()}
+ c.addEventListener("pointermove",e=>{const g=c._dynGeom;if(!g)return;const rect=c.getBoundingClientRect(),px=e.clientX-rect.left;
+  let best=0,bd=1e18;g.dates.forEach((d,i)=>{const dd=Math.abs(g.X(d)-px);if(dd<bd){bd=dd;best=i}});
+  if(best!==idx)show(best)});
+ c.addEventListener("pointerdown",e=>c.dispatchEvent(new PointerEvent("pointermove",e)));
+ c.addEventListener("pointerleave",hide);
+ c.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();show((idx<0?c._dynGeom.dates.length-1:idx)+(e.key==="ArrowRight"?1:-1))}if(e.key==="Escape")hide()});
+ c.addEventListener("blur",hide);
+}
 
 function uzScript(value,script){
  if(typeof value!=="string")return Array.isArray(value)?value.map(x=>uzScript(x,script)):Object.fromEntries(Object.entries(value).map(([k,x])=>[k,uzScript(x,script)]));
@@ -699,7 +895,7 @@ function uzScript(value,script){
  })
 }
 for(const id of ["uz-Cyrl","uz-Latn"]){
- for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText])dict[id]=uzScript(dict.uz,id)
+ for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText])dict[id]=uzScript(dict.uz,id)
 }
 function setLanguage(id){
  lang=id;E("lang").value=id;E("lang").title=E("lang").selectedOptions[0].textContent;E("nav").setAttribute("aria-label",({uz:"Bo‘limlar","uz-Cyrl":"Бўлимлар","uz-Latn":"Bölimlar",en:"Sections",ru:"Разделы"})[id]);

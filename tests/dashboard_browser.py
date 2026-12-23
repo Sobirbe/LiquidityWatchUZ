@@ -16,6 +16,21 @@ with tempfile.TemporaryDirectory() as td:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(out.as_uri())
+        # Dynamic chart: series toggles, presets, hover tooltip, shown-data CSV
+        assert page.locator("#dynControls .dyn-chip").count()>=6
+        assert page.locator('#dynControls button[data-preset="1Y"]').count()==1
+        page.locator('#dynControls input[data-series="index"]').check()
+        page.locator('#dynControls button[data-preset="all"]').click()
+        page.locator("#plot").scroll_into_view_if_needed()
+        box=page.locator("#plot").bounding_box()
+        page.mouse.move(box["x"]+box["width"]*0.5,box["y"]+40)
+        page.wait_for_timeout(200)
+        assert page.locator(".dyn-tip:visible").count()>=1
+        assert "2026" in page.locator(".dyn-tip:visible").first.inner_text()
+        with page.expect_download() as dl:
+            page.locator("#dynControls button").filter(has_text="CSV").click()
+        assert dl.value.suggested_filename.endswith(".csv")
+        assert "UZONIA" in open(dl.value.path(),encoding="utf-8").readline()
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang)
             for i in range(3):
