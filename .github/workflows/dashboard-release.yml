@@ -50,7 +50,7 @@ jobs:
             assert p.evaluate("document.documentElement.lang")==lang
             assert p.evaluate("localStorage.getItem('lw-language')")==lang
             if lang in ('uz-Cyrl','uz-Latn'):
-             assert ('Умумий шарҳ' if lang=='uz-Cyrl' else 'Umumiy şarh') in p.locator('#nav').inner_text()
+             assert ('Бош саҳифа' if lang=='uz-Cyrl' else 'Boş sahifa') in p.locator('#nav').inner_text()
              assert ('Ўзбекистон' if lang=='uz-Cyrl' else 'Özbekiston') in p.locator('#subtitle').inner_text()
             assert p.evaluate("""() => {const m={generated_at:'2026-12-20T19:00:00Z',daily:Array.from({length:4},()=>({last:'2026-12-17'}))}; return [releaseHealth(m,Date.parse('2026-12-21')),releaseHealth(m,Date.parse('2026-12-26')),releaseHealth({...m,generated_at:'2026-12-29T19:00:00Z'},Date.parse('2026-12-30')),releaseHealth(null)]}""")==['current','stale','stale','unknown']
             p.evaluate("""() => {const clock=Date.now;Date.now=()=>Date.parse(DATA.release.generated_at)+6*86400000;try{render()}finally{Date.now=clock}}""")
@@ -58,7 +58,7 @@ jobs:
             assert len(p.locator('#freshness').inner_text())>40
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             p.evaluate('render()')
-            p.locator('#nav button').nth(7).click()
+            p.locator('#nav button').nth(4).click()
             p.evaluate('researchPair=0;researchDates=[];researchLag=0;renderResearch()')
             p.select_option('#researchPair','0')
             assert p.locator('#researchChart').is_visible()
@@ -171,7 +171,7 @@ jobs:
             with p.expect_download(timeout=10000) as flowfile:
              p.locator('#flow').get_by_text('CSV',exact=True).click()
             assert open(flowfile.value.path()).read().splitlines()[-1].startswith('2026-12-16,')
-            p.locator('#nav button').nth(3).click()
+            p.locator('#nav button').nth(3).click(); p.locator('#subnav button').nth(1).click()
             p.locator('#choices button').last.click()
             p.select_option('#explore select','0')
             p.locator('#explore .overlay').first.click()
@@ -204,7 +204,7 @@ jobs:
              with p.expect_download(timeout=10000) as ev:p.get_by_text(ext,exact=True).first.click()
              print(ev.value.suggested_filename)
             p.locator('#backExplore').click()
-            p.locator('#nav button').last.click()
+            p.locator('#nav button').nth(3).click(); p.locator('#subnav button').nth(0).click()
             assert p.locator('#transmission canvas:visible').count()==2
             p.select_option('#decisionDate','0')
             for days in ['7','30','90','180']:
