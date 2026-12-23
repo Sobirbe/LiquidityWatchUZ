@@ -247,8 +247,8 @@ function comparePeriods(){
  const marks=!analytic&&eventsOn?decisions.filter(([d])=>d>=valid[0][0]&&d<=valid.at(-1)[0]):[];
  for(const [date,rate,url] of marks){const link=el("a",date+" · "+t("policy")+" "+rate);link.className="decision";link.href=url;link.target="_blank";link.rel="noopener";box.append(link)}
  const stats=el("table");describePeriod(points).forEach((v,k)=>{const tr=el("tr");tr.append(el("th",x[4+k]),el("td",fmt(v)+(k===2&&v!=null&&!useIndex&&unit==="%"&&analysisMode!==3?" "+t("pp"):"")));stats.append(tr)});box.append(stats);
- const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([[analytic?"date,metric_"+metric+"_mode_"+analysisMode+"_window_"+(analysisMode===3?0:n)+",source":"date,"+item.label+" ("+item.unit+"),index_100,source"+(other?",overlay,overlay_index_100,overlay_source":""),...raw.map(([d,v])=>analytic?[d,v??"",item.source].join(","):[d,v??"",v!=null&&base>0?100*v/base:"",item.source,...(other?[v==null?"":lookup.get(d),v!=null&&secondBase>0?100*lookup.get(d)/secondBase:"",other.source]:[])].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
- const png=el("button","PNG");png.onclick=()=>{const a=el("a");a.href=canvas.toDataURL();a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".png";a.click()};box.append(csv,png);if(analysisMode===4){canvas.hidden=true;png.hidden=true;stats.hidden=true;const cells=monthlyCells(raw);panels.push({box,cells,lines});csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["month,mean,count,source",...cells.map(r=>[...r,item.source].join(","))].join("\n")],{type:"text/csv"}));a.download="monthly-"+metric+"-"+bounds[i]+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}else panels.push({canvas,lines,marks})
+ const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([[analytic?"date,metric_"+metric+"_mode_"+analysisMode+"_window_"+(analysisMode===3?0:n)+",source":"date,"+item.label+" ("+item.unit+"),index_100,source"+(other?",overlay,overlay_index_100,overlay_source":""),...raw.map(([d,v])=>analytic?[d,v??"",item.source].join(","):[d,v??"",v!=null&&base>0?100*v/base:"",item.source,...(other?[v==null?"":lookup.get(d),v!=null&&secondBase>0?100*lookup.get(d)/secondBase:"",other.source]:[])].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+ const png=el("button","PNG");png.onclick=()=>{const a=el("a");a.href=canvas.toDataURL();a.download="LiquidityWatch-"+metric+"-"+bounds[i]+"-"+bounds[i+1]+".png";document.body.append(a);a.click();a.remove()};box.append(csv,png);if(analysisMode===4){canvas.hidden=true;png.hidden=true;stats.hidden=true;const cells=monthlyCells(raw);panels.push({box,cells,lines});csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["month,mean,count,source",...cells.map(r=>[...r,item.source].join(","))].join("\n")],{type:"text/csv"}));a.download="monthly-"+metric+"-"+bounds[i]+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}else panels.push({canvas,lines,marks})
  }
  if(analysisMode===4){const vals=panels.flatMap(p=>p.cells.map(r=>r[1]));for(const p of panels)heat(p.box,p.cells,Math.min(...vals),Math.max(...vals));return}
  const scale=panels.flatMap(p=>p.lines.flatMap(l=>l.points.map(r=>r[1]).filter(Number.isFinite)));
@@ -314,7 +314,7 @@ function renderTransmission(){
  wrap.append(table);root.append(wrap);
  if(event){root.append(el("p",w[11]));if(start<rows[0][0]||end>date)root.append(el("strong",w[16]));
  const overlaps=marks.filter(([d])=>d!==day);if(overlaps.length){root.append(el("strong",w[9]+" "));for(const [d,r,u] of overlaps)root.append(link(d+" "+r+" ",u))}}
- const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,uzonia_pct,effective_policy_pct,spread_pp,announcement",...view.map(r=>[...r,r[0]===day?1:0].join(","))].join("\n")],{type:"text/csv"}));a.download="transmission-"+start+"-"+end+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv)
+ const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,uzonia_pct,effective_policy_pct,spread_pp,announcement",...view.map(r=>[...r,r[0]===day?1:0].join(","))].join("\n")],{type:"text/csv"}));a.download="transmission-"+start+"-"+end+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};root.append(csv)
 }
 let liquidityDate="",component=0;
 const liquidityWords={
@@ -356,7 +356,7 @@ function circulation(){
  [liquidityDate,w[7]+(pos?" ("+dates[pos-1]+")":""),w[8],w[14]].forEach((name,k)=>{const tr=el("tr");tr.append(el("th",name),el("td",fmt(summary[k])+(k===2&&summary[k]!=null?"%":"")));table.append(tr)});detail.append(table,el("p",w[13]),el("h2",w[9]));
  const cells=monthlyCells(history[component]),values=cells.map(r=>r[1]);
  if(cells.length)heat(detail,cells,Math.min(...values),Math.max(...values));else detail.append(el("p",t("nodata")));
- const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,correspondent_bn_uzs,reserve_deviation_bn_uzs,absorption_bn_uzs,provision_bn_uzs,implied_target_bn_uzs,source",...days.map((d,i)=>[d,...history.map(h=>h[i][1]),src[0].source].join(","))].join("\n")],{type:"text/csv"}));a.download="liquidity-"+liquidityDate+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};detail.append(csv)
+ const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,correspondent_bn_uzs,reserve_deviation_bn_uzs,absorption_bn_uzs,provision_bn_uzs,implied_target_bn_uzs,source",...days.map((d,i)=>[d,...history.map(h=>h[i][1]),src[0].source].join(","))].join("\n")],{type:"text/csv"}));a.download="liquidity-"+liquidityDate+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};detail.append(csv)
 }
 let marketQuarter="";
 const marketWords={
@@ -401,7 +401,7 @@ function marketView(){
  root.append(source(t("repo"),sources[1][0].source));
  const csv=el("button","CSV");csv.onclick=()=>{const a=el("a"),lines=["quarter,instrument,maturity,reported_bn_uzs,share_of_reported_pct,numeric_cells,blank_cells,source"];
  sums.forEach((group,i)=>group.forEach((v,j)=>{const col=rows[i][j],n=col.filter(r=>Number.isFinite(r[1])).length;lines.push([q,i?"repo":"deposit",names[j],v,pct(v),n,col.length-n,sources[i][j].source].join(","))}));
- a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="market-"+q+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};root.append(csv)
+ a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="market-"+q+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};root.append(csv)
 }
 let reportKind=0,reportDate="";
 const reportText={
@@ -456,7 +456,7 @@ function renderReports(){
  if(reportKind){const pts=spread.filter(r=>r[0]>=c&&r[0]<=b),canvas=el("canvas");canvas.setAttribute("aria-label",w[14]);canvas.setAttribute("role","img");doc.append(el("h3",w[14]+" · "+pp+" · "+period(c,b)),canvas);draw([{points:pts},{points:pts.map(([day])=>[day,0])}],canvas,null,[[a]])}
  doc.append(el("p",w[11]),el("small",w[10]+" · "+E("coverage").textContent),el("p",t("source")));
  for(const [name,url] of sources){const link=el("a",name+" ↗ ");link.href=url;link.target="_blank";link.rel="noopener";doc.append(link)}
- const csv=el("button","CSV");csv.onclick=()=>{const link=el("a");link.href=URL.createObjectURL(new Blob([["indicator,start,end,previous_start,previous_end,value,previous,change,n,previous_n",...rows.map(([label,...vals])=>['"'+label+'"',a,b,c,d,...vals].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));link.download="LiquidityWatch-"+reportKind+"-"+b+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};tools.append(csv)
+ const csv=el("button","CSV");csv.onclick=()=>{const link=el("a");link.href=URL.createObjectURL(new Blob([["indicator,start,end,previous_start,previous_end,value,previous,change,n,previous_n",...rows.map(([label,...vals])=>['"'+label+'"',a,b,c,d,...vals].join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));link.download="LiquidityWatch-"+reportKind+"-"+b+".csv";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)};tools.append(csv)
 }
 
 const methodText={
@@ -520,7 +520,7 @@ function methods(){
  if(s.frequency==="monthly"){note(w.collectionNote);panel.append(el("h3",w.collection));const editions=el("div",undefined,"methodLinks");panel.append(editions);refs.forEach(r=>link((r.source.includes("workbook")?w.workbook:w.bulletin)+" "+r.source.slice(-4),r.url,editions))}
  if(s.frequency==="interval")note(w.policyNote);if(s.frequency==="quarterly")note(w.concentrationNote);
  note(w.csvNote);const controls=el("div",undefined,"reportTools");panel.append(controls);
- for(const [title,items] of [[w.download,[s]],[w.downloadAll,list]]){const b=el("button",title);b.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([researchCSV(items,meta.generated_at)],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+(items.length===1?s.key.replace(/[^a-z0-9_-]/gi,"-"):"all")+"-"+meta.generated_at.slice(0,10)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};controls.append(b)}link(w.audit,"release.json");
+ for(const [title,items] of [[w.download,[s]],[w.downloadAll,list]]){const b=el("button",title);b.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([researchCSV(items,meta.generated_at)],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+(items.length===1?s.key.replace(/[^a-z0-9_-]/gi,"-"):"all")+"-"+meta.generated_at.slice(0,10)+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};controls.append(b)}link(w.audit,"release.json");
  }else if(methodMode===1){
  for(let i=0;i<w.formulas.length;i+=2)panel.append(el("h3",w.formulas[i]),el("p",w.formulas[i+1]));
  link(w.audit,"release.json");
@@ -602,7 +602,7 @@ function researchPearson(rows,min=12){
 }
 function researchFile(name,fields,rows){
  const quote=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
- const a=el("a");a.href=URL.createObjectURL(new Blob([[fields.join(","),...rows.map(r=>r.map(quote).join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ const a=el("a");a.href=URL.createObjectURL(new Blob([[fields.join(","),...rows.map(r=>r.map(quote).join(","))].join("\n")],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 function renderResearch(){
  const root=E("research"),w=researchText[lang];root.replaceChildren();releaseFooter();
