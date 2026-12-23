@@ -18,12 +18,13 @@ with tempfile.TemporaryDirectory() as td:
         page.goto(out.as_uri())
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang)
-            for i in range(4):
+            for i in range(3):
                 page.locator("nav button").nth(i).click()
                 for j in range(page.locator("#choices button").count()):
                     page.locator("#choices button").nth(j).click()
                     assert page.locator("#plot").evaluate("(c)=>c.width>0 && c.height>0")
-        page.locator("nav button").nth(4).click()
+        page.locator("nav button").nth(1).click()
+        page.locator("#subnav button").nth(1).click()
         assert page.locator("#rings .donut").count()==2
         assert page.locator("#rings").inner_text().find("66%")>=0
         page.locator("#range").select_option("2026-Q1")
