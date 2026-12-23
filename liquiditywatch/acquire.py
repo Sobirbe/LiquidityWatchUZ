@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.db import connect
 
@@ -22,19 +23,34 @@ class SafeRedirect(HTTPRedirectHandler):
         check_url(newurl)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
+def fetch(opener, request, timeout, limit=50_000_001, attempts=4):
+    """Fetch with retries: one transient failure must not fail the audit."""
+    for attempt in range(attempts):
+        try:
+            with opener.open(request, timeout=timeout) as response:
+                return response.read(limit)
+        except HTTPError as error:
+            if error.code < 500 and error.code != 429:
+                raise
+            last = error
+        except (URLError, TimeoutError, ConnectionError) as error:
+            last = error
+        if attempt + 1 < attempts:
+            time.sleep(5 * (attempt + 1))
+    raise last
+
+
 def acquire(source, page, root, contact):
     check_url(page)
     url = page + ("&" if "?" in page else "?") + f"mode=excel&list_id={LISTS[source]}"
     agent = f"LiquidityWatchUZ ({contact})"
     opener = build_opener(SafeRedirect())
     robots = RobotFileParser()
-    with opener.open(Request("https://cbu.uz/robots.txt", headers={"User-Agent":agent}), timeout=30) as response:
-        robots.parse(response.read(1000000).decode("utf-8").splitlines())
+    robots.parse(fetch(opener, Request("https://cbu.uz/robots.txt", headers={"User-Agent":agent}), 30, 1000000).decode("utf-8").splitlines())
     if not robots.can_fetch(agent,url):
         raise PermissionError("robots.txt disallows export")
     time.sleep(3)
-    with opener.open(Request(url, headers={"User-Agent":agent}), timeout=60) as response:
-        payload = response.read(50_000_001)
+    payload = fetch(opener, Request(url, headers={"User-Agent":agent}), 60)
     if not payload or len(payload)>50_000_000:
         raise ValueError("Empty or oversized response")
     digest = hashlib.sha256(payload).hexdigest()
