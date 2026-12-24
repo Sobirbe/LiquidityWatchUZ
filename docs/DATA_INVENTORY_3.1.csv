@@ -1,0 +1,18 @@
+source_id,source,frequency,first,last,coverage_count,coverage_unit,status,priority,limitation
+uzonia,CBU,daily,2022-01-05,2026-12-22,1238,dates,manifest_verified,P0,42 reported issues; methodology breaks to verify
+interbank_deposits,CBU,daily,2024-01-03,2026-12-22,736,dates,manifest_verified,P0,10 issues; 1 quarantine
+interbank_repo,CBU,daily,2024-01-05,2026-12-22,732,dates,manifest_verified,P0,4 issues; 2 quarantines
+aggregate_liquidity,CBU,daily,2024-01-03,2026-12-22,729,dates,manifest_verified,P0,9 issues and quarantines; blank provision semantics unresolved
+monthly_interbank,CBU,monthly,2017-01,2026-06,114,months,manifest_verified,P0,Independent newer workbook reconciliation outstanding
+policy_rate,CBU,interval,1994-05-02,2026-12-23,34,intervals,manifest_verified,P0,Four disputed spans excluded
+concentration,CBU,quarterly,2025-Q1,2026-Q3,7,quarters,progress_documented,P1,Top-three shares only
+remittances,CBU via RemitWatch,monthly,2019-01,2026-09,93,months,progress_documented,P1,Pinned snapshot
+cbuss_catalogue,CBUSS,unknown,,,,,unverified,P0,Direct catalogue and exports not inspected
+fiscal_deposits,CBU or CBUSS,unknown,,,,,candidate,P0,Verify definitions and history
+central_bank_balance_sheet,CBU or CBUSS,unknown,,,,,candidate,P0,Verify stocks and valuation effects
+policy_corridor,CBU,unknown,,,,,candidate,P0,Verify effective dates and instruments
+bank_ownership,CBU or CBUSS,unknown,,,,,candidate,P1,Track ownership changes
+bank_credit_deposits,CBU or CBUSS,unknown,,,,,candidate,P1,Verify currency and sector splits
+dollarization,CBU or CBUSS,unknown,,,,,candidate,P1,Verify denominators
+inflation,SIAT,unknown,,,,,candidate,P1,Verify release vintages
+fx_reserves,CBU or CBUSS,unknown,,,,,candidate,P1,Separate valuation from flows
