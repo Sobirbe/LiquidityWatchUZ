@@ -1,0 +1,24 @@
+# Structural liquidity accounting — Phase 3.1.4
+
+Official definition: CBU Money Market and Liquidity Review Q2 2026, p.4, https://cbu.uz/upload/iblock/811/5ossg50gq05vq1im2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4 (see also https://cbu.uz/upload/medialibrary/d66/zy2yde7u0ptrbw6b9foenbz5waxs3ran/MMLS_Q_II_ENG_2_.pdf#page=4).
+
+L = (C - R) + A - P, where C is national-currency correspondent balances, R is reserve averaging requirement, A and P are outstanding absorption and provision balances. Positive = surplus. Use common observation dates, units and stock definitions. Never substitute interbank turnover for CBU operation balances. Missing inputs yield null until official blank semantics are verified.
+
+Official quarterly averages (trillion UZS): 2026Q1 55.4, Q2 74.4, Q3 87.3. Q3 source: https://cbu.uz/upload/medialibrary/4a4/nw558l3p50r7dwnpg334xc8wft3q0krk/Money_Market_and_Liquidity_Review_Q3_2026_Brief_Overview_EN.pdf#page=1. Q3 reserve averaging 20.6, excess correspondent balances 1.0, budget contribution +10.8 (quarterly flow, not average stock). Do not mix these measures in a single accounting bridge.
+
+Existing release manifest conditional proxies Q2 74.5671 and Q3 87.4222 remain uncertified: blank provision assumed zero for diagnostics only, averaging convention and quarantined dates unresolved.
+
+## Decomposition
+Separate stock identity from change bridge. For matched dates, delta L = delta C - delta R + delta A - delta P. Autonomous factor bridge requires independently verified signed flows: budget, cash circulation, gold/FX transactions, government securities, reserve accounting and other factors. Avoid double counting; show unexplained residual. FX reserve valuation changes are not liquidity flows. CBU guidelines pp.76–77: https://cbu.uz/upload/medialibrary/027/MP-Guidelines_2022_2024.pdf#page=77.
+
+## Institutional breaks
+Reserve requirement base expansion from April 2025 and phased changes through 2030: https://cbu.uz/upload/medialibrary/8da/lfdrauhkrb0sxkwcvavv1jqre9s1l506/MMLR_2025Q4_eng.pdf#page=6. Verify exact effective dates and definitions before modelling.
+
+## Implementation gates
+1. Verify daily source column definitions, units, stock/flow distinction and blanks.
+2. Implement pure accounting function and null propagation tests; reconcile official quarterly averages with documented averaging calendar and coverage.
+3. Discover and validate autonomous factor sources; build signed flow bridge only for comparable periods.
+4. Automate refresh, source-specific freshness and revisions per DATA_REFRESH_POLICY.md.
+5. Add analytical-first dashboard with official versus derived labels, coverage, residual, and source links. Forecasting follows rolling-origin evaluation, not this accounting milestone.
+
+Status: official definition and selected quarterly benchmarks verified; methodology only. No production calculations, adapters or tests changed. Earlier automation gaps remain open.
