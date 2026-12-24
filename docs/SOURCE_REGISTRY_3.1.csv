@@ -1,0 +1,10 @@
+source_id,url,scope,status,next_action
+cbuss,https://cbuss.uz/,Monthly and quarterly statistical exports,direct_access_failed,Inspect public export interface without bypassing access controls
+cbuss_announcement,https://cbu.uz/en/press_center/releases/5096992/,Metadata and publication calendar,official_announcement_verified,Use calendar when accessible
+cbu_statistics,https://cbu.uz/en/statistics/,Historical PDF and XLSX bulletins,listing_verified,Discover edition links and inspect workbook schemas
+cbu_monetary,https://cbu.uz/upload/medialibrary/8ec/hjtnu897m10pkwxj123r51xj6v20r4i3/Statistical-bulletin-of-CB-_-September-2025.pdf#page=106,Central bank survey and monetary aggregates,methodology_verified,Extract table 2.1 and monetary aggregates with units and dates
+cbu_deposit_lending,https://cbu.uz/upload/medialibrary/8ec/hjtnu897m10pkwxj123r51xj6v20r4i3/Statistical-bulletin-of-CB-_-September-2025.pdf#page=121,Deposits and lending sections 5.2 and 5.3,methodology_verified,Inspect monthly coverage and currency splits
+cbu_ownership,https://cbu.uz/upload/medialibrary/0a4/k12xoze5angctjqavhoai1k3d9jax5h9/Statistic-bulletin-of-CBU-2023.pdf#page=117,Comparative banking indicators by ownership,methodology_verified,Track ownership changes and edition-specific table numbering
+cbu_bank_balance,https://cbu.uz/en/statistics/bankstats/4784582/,Consolidated commercial bank balance sheet,table_verified,Extract historical stocks and reconcile accounting totals
+cbu_regional,https://cbu.uz/en/statistics/bankstats/4470250/,Regional loans and deposits,table_verified,Defer until core national diagnostics; distinguish booking location from economic location
+cbu_workbook,https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx,H1 2026 statistical bulletin,existing_manifest_source,Reuse verified workbook acquisition; inspect additional sheets before ingestion
