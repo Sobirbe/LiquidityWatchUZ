@@ -35,6 +35,10 @@ from liquiditywatch.autonomous_factors import (
     RESERVE_PAGE,build_autonomous_factors,
     summary as autonomous_summary,validate_autonomous_factors,
 )
+from liquiditywatch.liquidity_decomposition import (
+    build_decomposition,summary as decomposition_summary,
+    validate_decomposition,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -147,6 +151,18 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("autonomous_factors")
         if manifest_summary is not None and manifest_summary!=autonomous_summary(autonomous):
             raise ValueError("Autonomous-factor manifest summary mismatch")
+    decomposition=data.get("liquidity_decomposition")
+    if previous and previous.get("liquidity_decomposition") and decomposition is None:
+        raise ValueError("Liquidity decomposition coverage regressed")
+    if decomposition is not None:
+        if structural is None or autonomous is None:
+            raise ValueError("Liquidity decomposition without identity/factors")
+        validate_decomposition(
+            decomposition,series,structural,
+            data.get("quarterly_reviews",[]),autonomous,previous)
+        manifest_summary=data.get("release",{}).get("liquidity_decomposition")
+        if manifest_summary is not None and manifest_summary!=decomposition_summary(decomposition):
+            raise ValueError("Liquidity decomposition manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -312,11 +328,18 @@ def build(root,output,previous=None,full=False):
     data["autonomous_factors"]=autonomous
     print(json.dumps({"autonomous_factors":autonomous["summary"],
                       "audit":autonomous["audit"]}),flush=True)
+    decomposition=build_decomposition(
+        data["series"],structural,data.get("quarterly_reviews",[]),
+        autonomous)
+    data["liquidity_decomposition"]=decomposition
+    print(json.dumps({"liquidity_decomposition":
+                      decomposition["summary"]}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
           "autonomous_factors":autonomous_summary(autonomous),
           "autonomous_factor_audit":autonomous["audit"],
+          "liquidity_decomposition":decomposition_summary(decomposition),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,

@@ -56,6 +56,10 @@ NAMES = {
     "derived:structural_liquidity": (
         "Tarkibiy likvidlik (hisoblangan)", "Structural liquidity (derived)",
         "Структурная ликвидность (расчётная)"),
+    "derived:liquidity_change_decomposition": (
+        "Likvidlik o‘zgarishi dekompozitsiyasi",
+        "Liquidity change decomposition",
+        "Декомпозиция изменения ликвидности"),
 }
 for _row in AUTONOMOUS_FACTORS:
     NAMES[f"factor:{_row[0]}"] = _row[1]
@@ -226,6 +230,8 @@ def expected_indicator_ids(data, research=None):
                 "derived:implied_reserve_averaging_target"))
     if data.get("structural_liquidity"):
         ids.add("derived:structural_liquidity")
+    if data.get("liquidity_decomposition"):
+        ids.add("derived:liquidity_change_decomposition")
     for factor in (data.get("autonomous_factors") or {}).get("factors", []):
         ids.add(f"factor:{factor['id']}")
     return ids
@@ -481,6 +487,50 @@ def build_registry(data, meta, research=None, today=None):
         if sparse and entry["freshness"]["status"] == "delayed":
             entry["freshness"]["status"] = "awaiting_publication"
         entries.append(entry)
+
+    decomposition = data.get("liquidity_decomposition")
+    if decomposition:
+        latest = decomposition["summary"].get("latest_quarter")
+        age = (completed_quarters_behind(latest, today) if latest else 999)
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:structural_liquidity",
+            "review:structural_liquidity:quarterly_average_stock",
+            "factor:budget_operations_contribution",
+            "factor:cash_circulation_contribution",
+            "factor:government_securities_net_impact",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:liquidity_change_decomposition", kind="derived",
+            english="Liquidity change decomposition",
+            source_url=None,
+            adapter="liquidity_decomposition", frequency="quarterly",
+            unit="trillion UZS",
+            measure_type="derived_quarterly_change_decomposition",
+            definition=(
+                "dL = dC - dR + dA - dP. Quarterly-average identity "
+                "change dL = d(C - R) + d(A - P) with residual, a "
+                "partial autonomous signed-flow account (budget total, "
+                "cash, government-securities net impact; budget "
+                "components memo only, signed FX/gold-net unavailable) "
+                "with residual and completeness, and exact certified "
+                "daily endpoint decompositions. Unavailable factors "
+                "are listed, never zero."),
+            rule="quarterly", age=age, latest=latest,
+            retrieval=retrieval,
+            coverage={"first": decomposition["summary"].get("first_quarter"),
+                      "last": latest,
+                      "observations": decomposition["summary"]["quarters"],
+                      "numeric": decomposition["summary"]["quarters"],
+                      "missing": 0},
+            revision="derived",
+            validation="validated_partial_signed_coverage_residual_published",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("autonomous account partial: signed FX/gold-net "
+                    "unavailable; residual and completeness published"),
+        ))
 
     registry = {
         "schema": 1, "generated_at": retrieval, "as_of": today.isoformat(),

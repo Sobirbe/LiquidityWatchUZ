@@ -17,3 +17,4 @@ dollarization,CBU or CBUSS,unknown,,,,,candidate,P1,Verify denominators
 inflation,SIAT,unknown,,,,,candidate,P1,Verify release vintages
 fx_reserves,CBU,monthly,2020-01,2026-07,79,months,manifest_verified,P1,Net foreign assets valuation stock; signed intervention flow unavailable
 autonomous_factors,CBU,quarterly_and_monthly,2020-01,2026-Q3,29,factors,manifest_verified,P0,Observed contributions separated from gross flows stocks proxies parameters and unavailable factors
+liquidity_decomposition,CBU_derived,quarterly_and_daily_endpoint,2025-Q1,2026-Q3,7,quarters,manifest_verified,P0,Identity change plus partial autonomous signed-flow account with residual and completeness; signed FX/gold-net unavailable
