@@ -77,7 +77,7 @@ work only.
 | B03 | Deployed and verified | Idempotent revision-preserving reconciliation: observation_revision provenance (period, indicator, original/revised, publication/reporting dates, retrieval, URL/hash, reason, status), historical_current view, newer-edition precedence, same-edition conflicts quarantined, older editions superseded, missing periods preserved, rounding-compatible PDF/XLSX preserved without replacing print, transactional imports. Next after shipping: B04. |
 | B04 | Deployed and verified | Automatic discovery/extraction of official CBU Money Market and Liquidity Reviews (2025Q1–2026Q3, 141 validated observations): structural liquidity, reserve averaging, correspondent balances, excess liquidity, net policy position, deposit/repo/intraday operations, interbank turnover, concentration/HHI, budget/cash/government-securities/gold/FX autonomous factors where stated. Measure types separated (quarterly-average stock/daily balance, cumulative quarterly flow/volume, end-period); page references, evidence, SHA-256 provenance; conflicts and arithmetic failures quarantined; missing fields unavailable, never zero. Release import with baseline preservation on source failure; snapshot/catalogue integration. Next: B05 CBUSS compatibility. |
 | B05 | Deployed and verified | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
-| B06 | Tested | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
+| B06 | Deployed and verified | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
 | B07–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -201,7 +201,13 @@ work only.
   `dashboard/index.html`, `tests/test_indicator_registry.py` (new),
   `docs/DATA_REFRESH_POLICY.md`, `README.md`, `PROJECT_PROGRESS.md`.
 - Base commit: `ed7049ada033e5b8d3dd25ff5b8f8af2b3de1ac4` (B05 merge);
-  implementation/merge SHAs recorded after shipping.
+  implementation commit `692fbd2e99d0ddb4c0c7b0d0b4841592f9bdbaba`;
+  PR #11 merged as `6e2e9b7b8d3224494a530370fd6d540918ae8add`. Release
+  persisted public-data `01df1afb7fbeb2b027ca6f5eef526fd4c1cc3095`
+  (generated 2026-12-25T06:36:18Z); live monitor verified hash identity,
+  54-indicator registry (44 current, 10 awaiting publication), daily through
+  2026-12-24, monthly through 2026-06, concentration through 2026-Q3,
+  50/50 samples.
 - Registry contract: every published catalogue indicator (21 series, policy,
   2 concentration, 27 quarterly-review groups), the pinned remittance research
   input, and 2 derived indicators (UZONIA–policy spread, implied reserve
@@ -226,5 +232,4 @@ work only.
   Concentration and remittance retrieval timestamps are not recorded (null).
   Derived coverage observation counts are not materialized (dependencies and
   latest/first bounds are).
-- Next actionable task: ship and verify B06, then B07 historical revisions
-  and recovery.
+- Next actionable task: B07 historical revisions and recovery.
