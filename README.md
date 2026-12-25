@@ -23,7 +23,7 @@ The research section compares monthly changes in effective policy rates and publ
 
 | Workflow | Schedule (Tashkent time) | Purpose |
 |---|---|---|
-| LiquidityWatch release | Weekdays at 18:45 | Discover the latest CBU statistical bulletin, retrieve four daily sources, check 50 sampled values, validate candidate, persist and deploy. |
+| LiquidityWatch release | Weekdays at 18:45 | Discover the latest CBU statistical bulletin, probe CBUSS compatibility, retrieve four daily sources, check 50 sampled values, validate candidate, persist and deploy. |
 | Public dashboard health check | Weekdays at 21:45 | Check live file hashes, persisted-snapshot identity, source audit and freshness thresholds. |
 | Dashboard publication | Dashboard code changes / manual run | Browser-test Uzbek, English and Russian using the verified snapshot before deployment. |
 
@@ -47,3 +47,5 @@ See `PROJECT_PROGRESS.md` for implementation and verification status.
 Quarterly Money Market and Liquidity Reviews are discovered from the official CBU archive during each release (`python -m liquiditywatch.liquidity_review --root data` runs the same import standalone). Extracted values keep their measure type (quarterly average, cumulative quarterly flow or end-period), PDF page reference and SHA-256; unavailable fields stay unavailable and ambiguous extraction is quarantined. A review-source failure preserves the previously verified quarterly data and is recorded in the release manifest.
 
 Bulletin discovery is publication-aware: `python -m liquiditywatch.bulletin_discovery --validate-workbook` reads the official CBU statistics listing, identifies the latest non-future reporting period, validates every XLSX candidate for table 4.1.1, and reports quarantined or ambiguous candidates without importing them.
+
+CBUSS compatibility is monitored, not integrated: `python -m liquiditywatch.cbuss` checks robots.txt and the announced https://cbuss.uz/ origin once, records catalogue/download/auth/JS-shell signals in the release manifest, and fails safe. The CBU announcement describes DataBank Excel/CSV downloads, a publication calendar and metadata, but direct catalogue access was unavailable on 2026-12-25 and no public API is documented; bulletin acquisition remains the production source until CBUSS exports are schema- and overlap-validated.
