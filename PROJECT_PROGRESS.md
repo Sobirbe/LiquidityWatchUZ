@@ -83,7 +83,7 @@ work only.
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
 | B11 | Deployed and verified | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
-| B12 | Tested | Liquidity change decomposition (`liquidity_decomposition.py`): dL = dC − dR + dA − dP in three separate layers — quarterly-average identity change dL = d(C−R) + d(A−P) with published residual (2026Q3 +0.3 official inconsistency unresolved; 2026Q1 excess unpublished), partial autonomous signed-flow account (budget total + cash + securities net impact only; budget components memo, double-count/class/duplicate guards; signed FX/gold-net unavailable every quarter; identified/residual/completeness published), exact certified daily endpoint decompositions. Snapshot/manifest/registry (87)/liquidity waterfall+selector/tables/CSV uz/en/ru. Genuine check on live snapshot; full suite 108 tests. Next: B13 institutional structural-break registry. |
+| B12 | Deployed and verified | Liquidity change decomposition (`liquidity_decomposition.py`): dL = dC − dR + dA − dP in three separate layers — quarterly-average identity change dL = d(C−R) + d(A−P) with published residual (2026Q3 +0.3 official inconsistency unresolved; 2026Q1 excess unpublished), partial autonomous signed-flow account (budget total + cash + securities net impact only; budget components memo, double-count/class/duplicate guards; signed FX/gold-net unavailable every quarter; identified/residual/completeness published), exact certified daily endpoint decompositions. Snapshot/manifest/registry (87)/liquidity waterfall+selector/tables/CSV uz/en/ru. Genuine check on live snapshot; full suite 108 tests. Next: B13 institutional structural-break registry. |
 | B13–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -548,4 +548,17 @@ work only.
   bundle check verified against the genuine live snapshot with the
   decomposition injected. Local Playwright unavailable; CI browser
   check pending on the PR.
+- Deployment verification: PR #24 (implementation
+  `4be9775412470678154b45e3c788efa9069ad9a7`, checks test + browser
+  passed) merged as `5b83d560e4e3b48e25e54a996bbb67076df3f08d`; main
+  release run 51767329977 succeeded, release
+  `lw-d3221e8c21eec9e7b359` generated 2026-12-25T10:05:43Z. Live
+  snapshot/index hashes match the manifest and persisted public-data;
+  public monitor passed against live Pages (daily through 2026-12-24,
+  50/50 samples, registry 87, decomposition 7 quarters, latest
+  2026-Q3 dL +12.9, identity residual +0.3 unresolved, identified
+  autonomous 10.6, residual vs average change +2.3, completeness
+  2/3 named signed factors). Rendered-panel verification rests on
+  monitor/hash identity, local genuine-data render and CI browser
+  check, not a live screenshot.
 - Next actionable task: B13 institutional structural-break registry.
