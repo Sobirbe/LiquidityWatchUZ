@@ -1,5 +1,6 @@
 """Build a validated, source-linked release; raw CBU files remain runner-local."""
 import argparse
+import copy
 from datetime import date,datetime,timezone
 import hashlib
 import json
@@ -12,7 +13,10 @@ import tempfile
 from liquiditywatch.acquire import LISTS
 from liquiditywatch.daily import SOURCES,page_url,import_export,audit_display
 from liquiditywatch.dashboard import load_data,render_data
-from liquiditywatch.history import Fetcher,ARCHIVES
+from liquiditywatch.history import Fetcher,ARCHIVES,read_workbook
+from liquiditywatch.bulletin_discovery import (
+    STATISTICS_PAGE,discover_editions,latest_editions,select_validated_workbook,
+)
 from liquiditywatch.policy import import_policy
 from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
 from liquiditywatch.diagnostics import diagnose
@@ -39,7 +43,10 @@ def validate(data,previous=None,today=None):
             history=data.get("release",{}).get("history",{})
             if history and (history["last"]!=dates[-1].isoformat() or history["distinct_months"]!=len(dates)):
                 raise ValueError(f"History manifest mismatch: {key}")
-            if dates[-1]<date(2026,6,1) and history.get("workbook",{}).get("status")!="unavailable":
+            workbook=history.get("workbook",{})
+            expected_last=workbook.get("reporting_end") or workbook.get("last")
+            if history and workbook.get("status")!="unavailable" and (
+                    not expected_last or dates[-1]<date.fromisoformat(expected_last)):
                 raise ValueError(f"Undeclared workbook coverage gap: {key}")
         elif (today-dates[-1]).days>10 or len(dates)<500:
             raise ValueError(f"Stale or incomplete daily series: {key}")
@@ -62,6 +69,40 @@ def read_previous(path):
     if data.get("release",{}).get("schema")!=1: raise ValueError("Unexpected baseline schema")
     return data
 
+def history_refresh_decision(baseline,fetcher,today=None):
+    """Decide from the live listing whether verified history must be rebuilt.
+
+    A newer reporting period or a changed workbook hash for the same period
+    triggers a rebuild.  Discovery/validation failure preserves the baseline
+    and is recorded; it never substitutes unverified candidates.
+    """
+    history=baseline["release"]["history"]
+    workbook=history.get("workbook",{})
+    try:
+        discovery=discover_editions(fetcher)
+        editions=latest_editions(discovery,today=today)
+        selected=select_validated_workbook(
+            editions,fetcher,
+            lambda payload,expected_end,when: read_workbook(payload,expected_end=expected_end,today=when),
+            today=today,
+        )
+    except Exception as exc:
+        return False,{"status":"unavailable","source":STATISTICS_PAGE,
+                      "reason":f"{type(exc).__name__}: {exc}",
+                      "preserved_history_last":history.get("last")}
+    audit=dict(selected.audit)
+    audit["discovered_editions"]=len(discovery.editions)
+    audit["listing_quarantined"]=list(discovery.quarantined)
+    previous_last=history.get("last")
+    if previous_last is None or selected.edition.reporting_end.isoformat()>previous_last:
+        audit["change"]="new_publication"
+        return True,audit
+    if workbook.get("status")=="unavailable" or workbook.get("sha256")!=selected.sha256:
+        audit["change"]="revised_or_previously_unavailable_publication"
+        return True,audit
+    audit["change"]="unchanged"
+    return False,audit
+
 def build(root,output,previous=None,full=False):
     root=Path(root)
     baseline=read_previous(previous)
@@ -79,7 +120,12 @@ def build(root,output,previous=None,full=False):
     if sum(r["sample_matches"] for r in daily)!=50: raise ValueError("Source sample incomplete")
     history_dir=root/"bulletins"
     history_dir.mkdir(parents=True,exist_ok=True)
-    need_history=baseline is None or full or baseline["release"]["history"]["last"]<"2026-06-01"
+    discovery_audit=None
+    if baseline is not None and not full:
+        need_history,discovery_audit=history_refresh_decision(baseline,fetcher)
+        print(json.dumps({"bulletin_discovery":discovery_audit}),flush=True)
+    else:
+        need_history=True
     if need_history:
         args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"]
         if not full: args.append("--allow-workbook-unavailable")
@@ -88,7 +134,8 @@ def build(root,output,previous=None,full=False):
         with sqlite3.connect(root/"observations.sqlite") as db:
             history["source_hashes"]=[{"source":s,"url":u,"sha256":h} for s,u,h in db.execute("SELECT s.id,s.url,r.sha256 FROM source s JOIN raw_file r ON s.id=r.source_id WHERE s.id LIKE 'bulletin_interbank_%' ORDER BY s.id")]
     else:
-        history=baseline["release"]["history"]
+        history=copy.deepcopy(baseline["release"]["history"])
+        history["bulletin_discovery"]=discovery_audit
     pdf=history_dir/"bulletin-2023.pdf"
     if not pdf.exists():
         payload=fetcher.fetch(ARCHIVES[2023][0])

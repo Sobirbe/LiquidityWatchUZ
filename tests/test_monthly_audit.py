@@ -13,7 +13,7 @@ class MonthlyAuditTest(unittest.TestCase):
         self.assertIsNone(result["results"][1]["daily_reported_sum_bn_uzs"])
         self.assertEqual(result["status_counts"],{"match":1,"unavailable":1})
     def test_only_official_pdf(self):
-        page=b'<a href="/upload/a.pdf">Download</a><a href="https://untrusted.test/a.pdf">Other</a>'
-        self.assertEqual(find_pdf(page),"https://cbu.uz/upload/a.pdf")
+        page=b'<a href="/upload/a.pdf">Download</a><a href="/upload/a.pdf">Duplicate</a><a href="https://untrusted.test/a.pdf">Other</a>'
+        self.assertEqual(find_pdf(page,"https://cbu.uz/en/statistics/buleten/1/"),"https://cbu.uz/upload/a.pdf")
         with self.assertRaises(ValueError):
-            find_pdf(b'<a href="https://untrusted.test/a.pdf">Other</a>')
+            find_pdf(b'<a href="https://untrusted.test/a.pdf">Other</a>',"https://cbu.uz/en/statistics/buleten/1/")
