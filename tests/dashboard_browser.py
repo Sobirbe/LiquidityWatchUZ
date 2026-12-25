@@ -152,7 +152,9 @@ with tempfile.TemporaryDirectory() as td:
         data["comparisons"]=build_comparisons(data,load_research_input())
         out4=Path(td)/"comparisons.html"; render_data(data,out4)
         page.goto(out4.as_uri()); page.wait_for_timeout(400)
-        page.evaluate("goTab(8)"); page.wait_for_timeout(400)
+        page.evaluate("goTab(8)")
+        page.wait_for_selector("#comparisonPanel",timeout=10000)
+        page.wait_for_function("document.querySelector('#comparisonPanel').dataset.matchedN!==undefined",timeout=10000)
         assert page.locator("#comparisonPanel").count()==1
         assert page.locator("#comparisonFreq").count()==1
         assert page.locator("#comparisonSeries0").count()==1
