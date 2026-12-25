@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-de8209e43c7f359cb77d",
-  "generated_at": "2026-12-25T07:18:22.729319+00:00",
+  "release_id": "lw-e0288435c1931f5ec104",
+  "generated_at": "2026-12-25T07:56:23.539044+00:00",
   "previous_release": {
-    "release_id": null,
-    "generated_at": "2026-12-25T06:36:18.734821+00:00",
+    "release_id": "lw-de8209e43c7f359cb77d",
+    "generated_at": "2026-12-25T07:18:22.729319+00:00",
     "schema": 1,
-    "snapshot_sha256": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
+    "snapshot_sha256": "b8daf94ea11ed455797283469d54618fdf05bb9b3e8ef50d476387aaffa81e06",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "b8daf94ea11ed455797283469d54618fdf05bb9b3e8ef50d476387aaffa81e06",
-    "index.html": "5bfce30d1eedb0dc57273db29eba226d215e695c9f145bbf5e4d34d497d38bb6"
+    "snapshot.json": "6ddbf28c42ed2b5ce45169d5543ecc3571257524d80ee712ddce09035903c80b",
+    "index.html": "a5b6957d706182e4caba57004d35d3ac816a992ea44bea201e46fc8033f0ddea"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T07:18:22.729319+00:00",
+    "generated_at": "2026-12-25T07:56:23.539044+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -135,7 +135,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T07:15:28.484933+00:00",
+        "discovered_at": "2026-12-25T07:55:17.663461+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -253,6 +253,8 @@
           "eligible_days": 52,
           "blank_provision_days": 50,
           "validated": false,
+          "blank_provision_treated_as_zero": true,
+          "definition_status": "under_review_blank_semantics",
           "reason": "Blank-as-zero assumption, quarantined dates and official averaging convention not verified"
         },
         {
@@ -265,6 +267,8 @@
           "eligible_days": 64,
           "blank_provision_days": 63,
           "validated": false,
+          "blank_provision_treated_as_zero": true,
+          "definition_status": "under_review_blank_semantics",
           "reason": "Blank-as-zero assumption, quarantined dates and official averaging convention not verified"
         }
       ],
@@ -289,13 +293,171 @@
           "status": "match",
           "validated": false
         }
-      ]
+      ],
+      "daily_definition_audit": {
+        "verified_on": "2026-12-25",
+        "blank_policy": "blank_is_missing_never_zero",
+        "numeric_zero_cells": 0,
+        "identical_positive_deposit_repo_rows": [
+          "2025-06-24",
+          "2025-06-25",
+          "2025-08-20",
+          "2025-08-21",
+          "2026-02-26",
+          "2026-06-11",
+          "2026-06-18",
+          "2026-06-23"
+        ],
+        "identical_rows_status": "suspect_unresolved_not_corrected",
+        "turnover_combination_class": [
+          "flow",
+          "UZS",
+          "billion UZS"
+        ],
+        "sources": {
+          "uzonia": {
+            "dates": 1240,
+            "first": "2022-01-05",
+            "last": "2026-12-24",
+            "all_blank_rows": [],
+            "series": {
+              "rate": {
+                "numeric": 1240,
+                "blank": 0,
+                "zero": 0
+              },
+              "rate_7d": {
+                "numeric": 1235,
+                "blank": 5,
+                "zero": 0
+              },
+              "rate_30d": {
+                "numeric": 1218,
+                "blank": 22,
+                "zero": 0
+              },
+              "rate_90d": {
+                "numeric": 1180,
+                "blank": 60,
+                "zero": 0
+              },
+              "rate_180d": {
+                "numeric": 1118,
+                "blank": 122,
+                "zero": 0
+              },
+              "index": {
+                "numeric": 1240,
+                "blank": 0,
+                "zero": 0
+              }
+            }
+          },
+          "interbank_deposits": {
+            "dates": 738,
+            "first": "2024-01-03",
+            "last": "2026-12-24",
+            "all_blank_rows": [
+              "2024-11-18",
+              "2024-11-19",
+              "2024-11-20",
+              "2024-11-25",
+              "2026-05-18",
+              "2026-06-04",
+              "2026-06-08",
+              "2026-11-24",
+              "2026-12-23"
+            ],
+            "series": {
+              "overnight": {
+                "numeric": 719,
+                "blank": 19,
+                "zero": 0
+              },
+              "days_2_7": {
+                "numeric": 292,
+                "blank": 446,
+                "zero": 0
+              },
+              "days_8_30": {
+                "numeric": 173,
+                "blank": 565,
+                "zero": 0
+              },
+              "over_30": {
+                "numeric": 207,
+                "blank": 531,
+                "zero": 0
+              }
+            }
+          },
+          "interbank_repo": {
+            "dates": 734,
+            "first": "2024-01-05",
+            "last": "2026-12-24",
+            "all_blank_rows": [
+              "2024-01-10",
+              "2026-12-02"
+            ],
+            "series": {
+              "overnight": {
+                "numeric": 724,
+                "blank": 10,
+                "zero": 0
+              },
+              "days_2_7": {
+                "numeric": 347,
+                "blank": 387,
+                "zero": 0
+              },
+              "days_8_30": {
+                "numeric": 31,
+                "blank": 703,
+                "zero": 0
+              },
+              "over_30": {
+                "numeric": 14,
+                "blank": 720,
+                "zero": 0
+              }
+            }
+          },
+          "aggregate_liquidity": {
+            "dates": 731,
+            "first": "2024-01-03",
+            "last": "2026-12-24",
+            "all_blank_rows": [],
+            "series": {
+              "correspondent": {
+                "numeric": 731,
+                "blank": 0,
+                "zero": 0
+              },
+              "reserve_deviation": {
+                "numeric": 731,
+                "blank": 0,
+                "zero": 0
+              },
+              "absorption": {
+                "numeric": 731,
+                "blank": 0,
+                "zero": 0
+              },
+              "provision": {
+                "numeric": 352,
+                "blank": 379,
+                "zero": 0
+              }
+            }
+          }
+        }
+      }
     },
     "source": "Central Bank of Uzbekistan",
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T07:17:47.405109+00:00",
+      "retrieved_at": "2026-12-25T07:55:47.106481+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -918,7 +1080,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T07:18:22.689422+00:00",
+      "checked_at": "2026-12-25T07:56:23.489289+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -969,10 +1131,10 @@
       "names_missing": 58
     },
     "previous_release": {
-      "release_id": null,
-      "generated_at": "2026-12-25T06:36:18.734821+00:00",
+      "release_id": "lw-de8209e43c7f359cb77d",
+      "generated_at": "2026-12-25T07:18:22.729319+00:00",
       "schema": 1,
-      "snapshot_sha256": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
+      "snapshot_sha256": "b8daf94ea11ed455797283469d54618fdf05bb9b3e8ef50d476387aaffa81e06",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -993,6 +1155,6 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-de8209e43c7f359cb77d"
+    "release_id": "lw-e0288435c1931f5ec104"
   }
 }
