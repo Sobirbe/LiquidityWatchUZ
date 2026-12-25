@@ -53,7 +53,15 @@ from liquiditywatch.release_package import (
 )
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
+# B15 analytical homepage hierarchy, in display order. The outlook section
+# stays explicitly unavailable until Sprint 5 forecast validation.
+HOMEPAGE={"schema":1,"sections":["current_conditions","structural_liquidity",
+ "momentum_funding_pressure","policy_stance","drivers","history","outlook",
+ "data_quality"],"outlook":"unavailable_not_validated"}
 def validate(data,previous=None,today=None):
+    homepage=data.get("release",{}).get("homepage")
+    if homepage is not None and homepage!=HOMEPAGE:
+        raise ValueError("Homepage manifest summary mismatch")
     today=today or date.today()
     if data.get("release",{}).get("schema",1)!=1:
         raise ValueError("Unexpected candidate release schema")
@@ -382,6 +390,7 @@ def build(root,output,previous=None,full=False):
     commentary=build_commentary(data)
     data["commentary"]=commentary
     meta["commentary"]=commentary_summary(commentary)
+    meta["homepage"]=HOMEPAGE
     print(json.dumps({"commentary":meta["commentary"]}),flush=True)
     meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
     meta["revision_log"]=revision_log(baseline,data)

@@ -67,3 +67,12 @@ class AnalyticalHomepageTemplateTest(unittest.TestCase):
                      "Качество и актуальность данных",
                      "renderHome", "homeText", "home-sec"):
             self.assertIn(text, html)
+
+class HomepageManifestTest(unittest.TestCase):
+    def test_homepage_summary_and_tamper_rejection(self):
+        from liquiditywatch.release import HOMEPAGE, validate
+        self.assertEqual(len(HOMEPAGE["sections"]), 8)
+        self.assertEqual(HOMEPAGE["outlook"], "unavailable_not_validated")
+        with self.assertRaisesRegex(ValueError, "Homepage manifest"):
+            validate({"release": {"homepage": {"schema": 1, "sections": [],
+                                                "outlook": "forecast"}}})
