@@ -6,6 +6,8 @@ from liquiditywatch.dashboard import load_data,render,render_data
 from liquiditywatch.structural_breaks import build_structural_breaks
 from liquiditywatch.commentary import build_commentary
 from test_dashboard import fixture
+from liquiditywatch.liquidity_decomposition import build_decomposition
+from test_liquidity_decomposition import fixture as decomposition_fixture
 
 with tempfile.TemporaryDirectory() as td:
     db=Path(td)/"test.sqlite"
@@ -89,6 +91,43 @@ with tempfile.TemporaryDirectory() as td:
         with page.expect_download() as dl:
             page.locator("#commentaryPanel button").filter(has_text="TXT").click()
         assert dl.value.suggested_filename.endswith(".txt")
+        # B16: interactive waterfall, three layers, unavailable not zero
+        series,structural,reviews,autonomous=decomposition_fixture()
+        data["series"].update(series)
+        data["structural_liquidity"]=structural
+        data["liquidity_decomposition"]=build_decomposition(
+            series,structural,reviews,autonomous)
+        out3=Path(td)/"waterfall.html"; render_data(data,out3)
+        page.goto(out3.as_uri()); page.wait_for_timeout(400)
+        page.evaluate("goTab(2); choice=2; render()"); page.wait_for_timeout(400)
+        assert page.locator("#decompositionWaterfall").count()==1
+        assert page.locator("#decompositionWaterfall rect[data-step]").count()==5
+        assert "87.30" in page.locator("#waterfallTable").inner_text()
+        page.locator('#waterfallControls button[data-layer="autonomous_account"]').click()
+        page.wait_for_timeout(300)
+        assert page.locator("#decompositionWaterfall rect[data-step]").count()>=7
+        assert "—" in page.locator("#waterfallTable").inner_text()
+        page.locator('#waterfallControls button[data-layer="certified_daily_endpoints"]').click()
+        page.wait_for_timeout(300)
+        assert page.locator("#waterfallControls select").count()==2
+        page.locator("#decompositionWaterfall rect[data-step]").nth(1).focus()
+        page.wait_for_timeout(150)
+        assert page.locator("#waterfallDetail").inner_text().strip()
+        page.locator('#waterfallControls button[data-layer="quarterly_identity"]').click()
+        page.wait_for_timeout(300)
+        page.locator("#decompositionQuarter").select_option("2026-Q2")
+        page.wait_for_timeout(300)
+        assert "—" in page.locator("#waterfallTable").inner_text()
+        with page.expect_download() as dl:
+            page.locator("#decompositionPanel button").filter(has_text="CSV").first.click()
+        assert dl.value.suggested_filename.startswith("liquidity-waterfall-")
+        with page.expect_download() as dl:
+            page.locator("#decompositionPanel button").filter(has_text="PNG").first.click()
+        assert dl.value.suggested_filename.endswith(".png")
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
+            assert page.locator("#waterfallControls").inner_text().strip()
+            assert page.locator("#decompositionWaterfall").count()==1
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

@@ -104,6 +104,89 @@ def decompose_identity_change(start, end, official_change=None):
             "formula": FORMULA_CHANGE}
 
 
+def build_waterfall(layer, start_label, start_value, steps,
+                    end_label, end_value, status, source=None,
+                    method=None, completeness=None):
+    """Cumulative waterfall model for one decomposition layer (B16).
+
+    Steps are dicts with id/kind/value/status.  A step whose value is
+    None is unavailable: it is never entered as zero and it breaks
+    the cumulative bridge, so later cumulative levels are None.
+    Steps with kind ``unavailable_memo`` are listed after the bridge
+    (their effect, if any, sits inside the residual) and never enter
+    the cumulative sum.  ``explained_end`` is start plus every
+    available bridge step; when the bridge is complete it must match
+    the published end value.
+    """
+    start = _finite(start_value, "waterfall start")
+    end = _finite(end_value, "waterfall end")
+    cumulative = start
+    broken = False
+    rows = []
+    for step in steps:
+        value = step.get("value_trillion_uzs")
+        memo = step.get("kind") == "unavailable_memo"
+        if value is not None:
+            value = _finite(value, step.get("id", "step"))
+        before = None if broken or memo else cumulative
+        if memo:
+            after = None
+        elif value is None:
+            broken = True
+            after = None
+        elif broken:
+            after = None
+        else:
+            cumulative += value
+            after = cumulative
+        rows.append({
+            "id": step["id"], "kind": step.get("kind", "contribution"),
+            "value_trillion_uzs": value,
+            "cumulative_before_trillion_uzs": before,
+            "cumulative_after_trillion_uzs": after,
+            "status": step.get("status") or
+                ("unavailable" if value is None else "available"),
+            "source": step.get("source"), "page": step.get("page"),
+            "reason": step.get("reason"),
+        })
+    explained = None if broken else cumulative
+    return {
+        "layer": layer,
+        "start": {"label": start_label, "value_trillion_uzs": start},
+        "steps": rows,
+        "end": {"label": end_label, "value_trillion_uzs": end},
+        "change_trillion_uzs": end - start,
+        "explained_end_trillion_uzs": explained,
+        "bridge_complete": not broken,
+        "end_difference_trillion_uzs":
+            None if explained is None else end - explained,
+        "status": status, "source": source, "method": method,
+        "completeness": completeness,
+        "unit": "trillion UZS",
+    }
+
+
+def daily_waterfall(stocks, start_day, end_day, source=None):
+    """Exact certified-endpoint waterfall between two certified days."""
+    if start_day not in stocks or end_day not in stocks:
+        raise ValueError("Daily waterfall endpoint is not certified: "
+                         f"{start_day} -> {end_day}")
+    if end_day <= start_day:
+        raise ValueError("Daily waterfall end must follow start")
+    start, end = stocks[start_day], stocks[end_day]
+    result = decompose_identity_change(
+        start, end, official_change=end["L"] - start["L"])
+    steps = [{"id": f"daily_{role}", "kind": "contribution",
+              "value_trillion_uzs":
+                  result["contributions_trillion_uzs"][role],
+              "status": "certified_exact", "source": source}
+             for role in ("C", "R", "A", "P")]
+    return build_waterfall(
+        "certified_daily_endpoints", start_day, start["L"], steps,
+        end_day, end["L"], "certified_exact", source=source,
+        method=FORMULA_CHANGE)
+
+
 def autonomous_account(contributions):
     """Sum verified signed contributions with double-count guards.
 
@@ -192,6 +275,7 @@ def _endpoint_pair(label, start_day, end_day, stocks):
         "change_trillion_uzs": end["L"] - start["L"],
         "residual_trillion_uzs": result["residual_trillion_uzs"],
         "status": "certified_exact",
+        "waterfall": daily_waterfall(stocks, start_day, end_day),
     }
 
 
@@ -355,6 +439,54 @@ def build_decomposition(series, structural, quarterly_reviews,
             "certified_endpoint_change": endpoint_change,
             "status": "provisional_partial_account",
         }
+        waterfalls = {}
+        if change is not None:
+            waterfalls["quarterly_identity"] = build_waterfall(
+                "quarterly_identity", previous["quarter"],
+                previous["levels_trillion_uzs"]["L"],
+                [{"id": "d_excess_C_minus_R", "kind": "contribution",
+                  "value_trillion_uzs":
+                      change["d_excess_C_minus_R_trillion_uzs"],
+                  "source": rows["structural_liquidity"]["source"],
+                  "page": rows["structural_liquidity"].get("page")},
+                 {"id": "d_net_A_minus_P", "kind": "contribution",
+                  "value_trillion_uzs":
+                      change["d_net_A_minus_P_trillion_uzs"],
+                  "source": rows["structural_liquidity"]["source"],
+                  "page": rows["structural_liquidity"].get("page")},
+                 {"id": "identity_residual", "kind": "residual",
+                  "value_trillion_uzs":
+                      change["identity_residual_trillion_uzs"],
+                  "status": change["status"],
+                  "source": rows["structural_liquidity"]["source"],
+                  "page": rows["structural_liquidity"].get("page")}],
+                quarter, levels["L"], change["status"],
+                source=rows["structural_liquidity"]["source"],
+                method="dL = d(C-R) + d(A-P) + identity residual")
+            memo = [{"id": u["factor"], "kind": "unavailable_memo",
+                     "value_trillion_uzs": None,
+                     "status": "unavailable", "reason": u["reason"]}
+                    for u in unavailable]
+            waterfalls["autonomous_account"] = build_waterfall(
+                "autonomous_account", previous["quarter"],
+                previous["levels_trillion_uzs"]["L"],
+                [{"id": c["factor"], "kind": "contribution",
+                  "value_trillion_uzs": c["value_trillion_uzs"],
+                  "status": "observed_contribution",
+                  "source": c.get("source"), "page": c.get("page")}
+                 for c in account["contributions"]] +
+                [{"id": "residual_vs_average_change",
+                  "kind": "residual",
+                  "value_trillion_uzs":
+                      flow_account[
+                          "residual_vs_average_change_trillion_uzs"],
+                  "status": "provisional_partial_account"}] + memo,
+                quarter, levels["L"], "provisional_partial_account",
+                source=rows["structural_liquidity"]["source"],
+                method=("identified signed contributions + residual "
+                        "vs quarterly-average dL; unavailable signed "
+                        "channels are memo items inside the residual"),
+                completeness=flow_account["completeness"])
         row = {
             "quarter": quarter,
             "levels_trillion_uzs": levels,
@@ -363,13 +495,14 @@ def build_decomposition(series, structural, quarterly_reviews,
             "measure_type": "quarterly_average_stock",
             "change": change,
             "autonomous_account": flow_account,
+            "waterfalls": waterfalls,
         }
         quarters.append(row)
         previous = row
 
     pairs = _daily_pairs(stocks, quarters)
     result = {
-        "schema": 1,
+        "schema": 2,
         "unit": "trillion UZS",
         "formula_change": FORMULA_CHANGE,
         "method_source": structural.get("method_source"),
@@ -387,6 +520,8 @@ def build_decomposition(series, structural, quarterly_reviews,
         "rounding_residual_tolerance_trillion_uzs":
             ROUNDING_RESIDUAL_TOLERANCE,
         "quarters": quarters,
+        "certified_daily_stocks": [
+            {"date": day, **stocks[day]} for day in sorted(stocks)],
         "daily_endpoint_decompositions": pairs,
     }
     result["summary"] = summary_of(result)
@@ -417,6 +552,11 @@ def summary_of(decomposition):
                 ["residual_vs_average_change_trillion_uzs"],
             "completeness": latest["autonomous_account"]["completeness"],
         },
+        "waterfall_layers": ["quarterly_identity",
+                             "autonomous_account",
+                             "certified_daily_endpoints"],
+        "certified_daily_stocks":
+            len(decomposition.get("certified_daily_stocks", [])),
         "daily_endpoint_pairs": len(pairs),
         "latest_daily_pair": pairs[0] if pairs else None,
     }

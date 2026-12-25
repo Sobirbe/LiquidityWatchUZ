@@ -160,6 +160,53 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
                        for c in account["contributions"])
                    - account["identified_total_trillion_uzs"]) > 1e-9:
                 raise ValueError("Autonomous identified total mismatch")
+            for layer, waterfall in (row.get("waterfalls") or {}).items():
+                cumulative = waterfall["start"]["value_trillion_uzs"]
+                broken = False
+                for step in waterfall["steps"]:
+                    if step["kind"] == "unavailable_memo":
+                        if step["value_trillion_uzs"] is not None:
+                            raise ValueError(
+                                "Unavailable memo step carries a value: "
+                                f"{row['quarter']} {layer}")
+                        continue
+                    if step["value_trillion_uzs"] is None:
+                        broken = True
+                        if step["cumulative_after_trillion_uzs"] is not None:
+                            raise ValueError(
+                                "Unavailable step entered as zero: "
+                                f"{row['quarter']} {layer}")
+                        continue
+                    if broken:
+                        if step["cumulative_after_trillion_uzs"] is not None:
+                            raise ValueError(
+                                "Waterfall bridge continues past an "
+                                f"unavailable step: {row['quarter']} {layer}")
+                        continue
+                    cumulative += step["value_trillion_uzs"]
+                    if abs(cumulative
+                           - step["cumulative_after_trillion_uzs"]) > 1e-9:
+                        raise ValueError(
+                            "Waterfall cumulative mismatch: "
+                            f"{row['quarter']} {layer}")
+                if waterfall["bridge_complete"] == broken:
+                    raise ValueError(
+                        "Waterfall bridge completeness mismatch: "
+                        f"{row['quarter']} {layer}")
+                if not broken and abs(
+                        cumulative
+                        - waterfall["end"]["value_trillion_uzs"]) > 1e-9:
+                    raise ValueError(
+                        "Waterfall does not reach its end value: "
+                        f"{row['quarter']} {layer}")
+        stocks = decomposition.get("certified_daily_stocks") or []
+        if decomposition["summary"].get("certified_daily_stocks") != len(stocks):
+            raise ValueError("Certified daily stock count mismatch")
+        for stock in stocks:
+            if abs(stock["C"] - stock["R"] + stock["A"] - stock["P"]
+                   - stock["L"]) > 1e-9:
+                raise ValueError(
+                    f"Certified daily stock identity mismatch: {stock['date']}")
         decomposition_report = decomposition["summary"]
     breaks_report = None
     breaks = snapshot.get("structural_breaks")

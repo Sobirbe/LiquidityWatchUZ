@@ -95,3 +95,38 @@ Release validation recomputes the decomposition from snapshot
 inputs and rejects tampering and quarter-coverage regression; the
 public monitor checks the manifest summary, quarter coverage,
 budget double-counting and identified totals on the live bundle.
+
+## B16 interactive contribution waterfall
+
+The liquidity view renders each layer as a true cumulative waterfall
+(start level, floating signed steps with dashed connectors, hatched
+residual, end level), not bars from zero:
+
+- **Quarterly identity** — quarter selector; 2026-Q3 bridges
+  74.4 → −0.8 → +13.4 → +0.3 residual → 87.3 trillion UZS, with the
+  residual labelled an unresolved official inconsistency. In
+  2026-Q1/Q2 the excess component is unpublished, so the bridge is
+  visibly broken: unavailable steps are dashed placeholders, later
+  cumulative levels are unknown, and nothing is entered as zero.
+- **Autonomous flow account** — identified signed contributions and
+  the residual bridge start to end; unavailable signed channels
+  (securities net impact when unstated, signed FX, gold-net) are
+  memo placeholders after the residual, completeness shown (2/3 in
+  2026-Q3). The cumulative can overshoot the end level because flows
+  move the end-quarter stock fully but the quarterly average only
+  partly; that is shown, not smoothed away.
+- **Certified daily endpoints** — custom start/end selectors list
+  only the 352 certified identity dates; ΔC, −ΔR, ΔA, −ΔP bridge
+  exactly (2025-12-18 → 2026-12-21: 42.23 +5.07 −5.60 +68.02
+  −0.01 = 109.72 trillion UZS).
+
+The waterfall model (`build_waterfall`/`daily_waterfall`, snapshot
+schema 2) is recomputed and validated in every release; the public
+monitor re-checks cumulative arithmetic, broken bridges and
+certified-stock identities on the live bundle. Bars are focusable
+(keyboard/touch/hover detail line), signed value labels mean colour
+is never the only encoding, an accessible step/cumulative/status
+table mirrors the chart, and the selected waterfall downloads as
+CSV/PNG alongside the full decomposition CSV. Uzbek Latin/Cyrillic,
+English and Russian; mobile scrolls the chart inside its panel
+without page overflow.
