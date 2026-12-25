@@ -13,7 +13,6 @@ import json
 import re
 from urllib.parse import urljoin, urlsplit
 
-from lxml import html
 
 from liquiditywatch.acquire import check_url
 
@@ -114,6 +113,7 @@ def parse_reporting_end(title):
 def parse_listing(payload, base_url=STATISTICS_PAGE):
     """Parse and deduplicate edition links from the official statistics page."""
     check_url(base_url)
+    from lxml import html
     tree = html.fromstring(payload)
     by_page = {}
     quarantined = []
@@ -171,6 +171,7 @@ def latest_editions(discovery, today=None):
 def parse_detail_files(payload, page_url):
     """Return deduplicated official XLSX/PDF links and quarantined links."""
     check_url(page_url)
+    from lxml import html
     files = {"xlsx": set(), "pdf": set()}
     quarantined = []
     for anchor in html.fromstring(payload).xpath("//a[@href]"):

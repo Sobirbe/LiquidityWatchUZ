@@ -7,7 +7,6 @@ import io
 import re
 from calendar import month_name
 from datetime import date, datetime, timezone
-from openpyxl import load_workbook
 from liquiditywatch.db import connect
 import json
 from pathlib import Path
@@ -124,6 +123,7 @@ def read_workbook(payload,expected_end=None,today=None):
     edition page names a reporting period, the workbook must end there.
     """
     today=today or date.today()
+    from openpyxl import load_workbook
     wb=load_workbook(io.BytesIO(payload),read_only=True,data_only=True)
     try:
         if "4.1.1" not in wb.sheetnames:
