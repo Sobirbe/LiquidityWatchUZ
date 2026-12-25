@@ -86,6 +86,8 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
         expected_ids = set(snapshot["series"]) | {"policy", "borrow_top3", "lend_top3",
             "remittances", "derived:uzonia_policy_spread",
             "derived:implied_reserve_averaging_target"}
+        if snapshot.get("structural_liquidity"):
+            expected_ids.add("derived:structural_liquidity")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
         if len(ids) != len(set(ids)) or set(ids) != expected_ids:
@@ -115,6 +117,11 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "monthly_through":monthly, "concentration_through":meta["concentration_latest"],
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
             "indicator_registry":registry_report,
+            "structural_liquidity":(
+                {"coverage":{k:snapshot["structural_liquidity"]["coverage"][k]
+                             for k in ("first","last","observations","numeric","missing")},
+                 "latest_available":snapshot["structural_liquidity"]["latest_available"]}
+                if snapshot.get("structural_liquidity") else None),
             "snapshot_sha256":files["snapshot.json"]}
 
 

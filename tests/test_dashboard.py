@@ -26,3 +26,17 @@ class DashboardTest(unittest.TestCase):
             self.assertIn('"2026-01-02",null',s)
             self.assertNotIn('"2026-01-01",999',s)
             self.assertNotIn("/*__LIQUIDITY_DATA__*/null",s)
+
+class StructuralLiquidityTemplateTest(unittest.TestCase):
+    def test_sparse_identity_labels_and_csv(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Structural liquidity (derived)",
+                     "Tarkibiy likvidlik (hisoblangan)",
+                     "Структурная ликвидность (расчётная)",
+                     "blank provision is unavailable, not zero",
+                     "structural_liquidity_bn_uzs",
+                     "derived:structural_liquidity",
+                     "L = C − R + A − P"):
+            self.assertIn(text, html)
+        self.assertNotIn("No net surplus is estimated", html)

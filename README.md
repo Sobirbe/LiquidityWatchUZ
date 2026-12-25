@@ -62,3 +62,12 @@ Raw source files are stored content-addressed and hash-reverified before
 reuse. Verify or recover a package with
 `python -m liquiditywatch.release_package verify|promote`; see
 `docs/RECOVERY.md` for the runbook.
+
+Structural liquidity (B09): each snapshot carries `structural_liquidity`, the
+daily identity L(t) = C(t) - R(t) + A(t) - P(t) from the CBU Money Market and
+Liquidity Review definition (2026 Q2, p.4), with R derived as C - (C - R).
+It is computed only where every same-date input is a validated outstanding
+stock; blank provision cells make the day unavailable, never zero, so the
+series is sparse and labelled under review in the indicator registry. The
+quarterly conditional proxy in release diagnostics (blank provision treated
+as zero) remains experimental and uncertified.

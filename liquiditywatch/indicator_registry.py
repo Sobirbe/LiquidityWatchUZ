@@ -52,6 +52,9 @@ NAMES = {
                     "Входящие трансграничные переводы в Узбекистан"),
     "derived:uzonia_policy_spread": (None, "UZONIA–policy spread", None),
     "derived:implied_reserve_averaging_target": (None, "Implied reserve averaging target", None),
+    "derived:structural_liquidity": (
+        "Tarkibiy likvidlik (hisoblangan)", "Structural liquidity (derived)",
+        "Структурная ликвидность (расчётная)"),
 }
 for _source, _prefix in (("interbank_deposits", ("Depozit", "Deposits", "Депозиты")),
                          ("interbank_repo", ("REPO", "REPO", "РЕПО"))):
@@ -217,6 +220,8 @@ def expected_indicator_ids(data, research=None):
         ids.add("remittances")
     ids.update(("derived:uzonia_policy_spread",
                 "derived:implied_reserve_averaging_target"))
+    if data.get("structural_liquidity"):
+        ids.add("derived:structural_liquidity")
     return ids
 
 
@@ -385,6 +390,45 @@ def build_registry(data, meta, research=None, today=None):
         )
         entry["freshness"]["status"] = status
         entries.append(entry)
+
+    structural = data.get("structural_liquidity")
+    if structural:
+        coverage = structural["coverage"]
+        latest = (structural.get("latest_available") or {}).get("date")
+        age = (business_day_age(date.fromisoformat(latest), today)
+               if latest else 0)
+        entries.append(_entry(
+            "derived:structural_liquidity", kind="derived",
+            english="Structural liquidity (derived)",
+            source_url=structural["method_source"],
+            adapter="structural_liquidity_identity", frequency="daily",
+            unit=structural["unit"],
+            measure_type=structural["measure_type"],
+            definition=(
+                "L(t) = C(t) - R(t) + A(t) - P(t): national-currency "
+                "correspondent balances minus the required-reserve "
+                "averaging amount (derived as C - (C - R)) plus "
+                "outstanding absorption minus outstanding provision. "
+                "Computed only where every same-date input is a validated "
+                "outstanding stock; blank provision makes the day "
+                "unavailable, never zero, so the series is sparse."),
+            rule="daily", age=age, latest=latest, retrieval=retrieval,
+            coverage={"first": coverage["first"], "last": coverage["last"],
+                      "observations": coverage["observations"],
+                      "numeric": coverage["numeric"],
+                      "missing": coverage["missing"]},
+            revision="derived",
+            validation="validated_sparse_identity_blank_provision_under_review",
+            dependencies=[
+                "aggregate_liquidity/daily:correspondent",
+                "aggregate_liquidity/daily:reserve_deviation",
+                "aggregate_liquidity/daily:absorption",
+                "aggregate_liquidity/daily:provision"],
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("blank provision semantics unresolved; identity "
+                    "unavailable on blank-provision days, never zero-filled"),
+        ))
 
     registry = {
         "schema": 1, "generated_at": retrieval, "as_of": today.isoformat(),

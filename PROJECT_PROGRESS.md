@@ -80,7 +80,8 @@ work only.
 | B06 | Deployed and verified | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
 | B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
 | B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
-| B09–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B09 | Tested | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
+| B10–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -342,3 +343,37 @@ work only.
   convention); identical-row market attribution unprovable; averaging
   convention differences vs quarterly reviews remain for B10.
 - Next actionable task: B09 structural liquidity identity.
+
+### B09 increment record
+
+- Modified: `liquiditywatch/structural_liquidity.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/indicator_registry.py`,
+  `liquiditywatch/public_monitor.py`, `dashboard/index.html` (liquidity
+  view node/chart/CSV, catalogue entry, methodology formula; uz/en/ru),
+  `tests/test_structural_liquidity.py` (new), registry/dashboard tests,
+  `docs/STRUCTURAL_LIQUIDITY_METHOD.md`, `docs/methodology.md`, `README.md`,
+  `PROJECT_PROGRESS.md`. No workflow files touched.
+- Formula evidence: CBU Money Market and Liquidity Review 2026 Q2, p.4
+  footnote — total liquidity position = (national-currency correspondent
+  balances − required-reserve averaging amount) + net monetary-policy
+  operations (absorption − provision). The programme-supplied URL returned
+  404; the archive/concentration-registry copy
+  (`.../5ossg50gq05vq1ib1m2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4`)
+  was verified directly on 2026-12-25 and the method doc corrected.
+- Synthetic tests (trillion UZS): 25/20/80/5→80; 15/20/2/10→−13;
+  20/20/5/5→0; P missing→unavailable; A=0/P=0→5. Turnover, mismatched
+  dates, incompatible unit/currency, negative stocks rejected;
+  quarantined/under-review inputs unavailable.
+- Genuine CBU aggregate-liquidity check (2026-12-25): 731 published rows
+  2024-01-03–2026-12-24 plus 9 quarantined deviation-equals-balance rows
+  = 740 attempted days; 352 numeric, 379 blank-provision unavailable,
+  9 quarantined. By year numeric/attempted: 2024 231/248, 2025 111/249,
+  2026 10/243. Latest available 2026-12-21: deviation 0.294 + absorption
+  109.536 − provision 0.111 = 109.719 trillion UZS. Registry grows to 55
+  indicators; structural entry under review, dependencies explicit.
+- Limitations: blank-provision semantics unresolved, so most 2026 days
+  are unavailable and the series must not be read as continuous; daily
+  averaging convention vs quarterly benchmarks remains B10; conditional
+  quarterly proxy (blank-as-zero) stays experimental/uncertified.
+- Next actionable task: B10 reconcile daily averages to official
+  quarterly benchmarks (55.4/74.4/87.3 trillion UZS).

@@ -13,3 +13,11 @@ Turnover buckets are flows; correspondent/deviation/absorption/provision are
 outstanding stocks in bn UZS (unit unlabelled on CBU pages, verified against
 quarterly reviews). Blank cells are missing, never zero; the exports contain
 no numeric zeros. Blank provision blocks the structural identity for that day.
+
+Structural liquidity (B09): L(t) = C(t) - R(t) + A(t) - P(t), per CBU Money
+Market and Liquidity Review 2026 Q2, p.4. R is derived as C - (C - R) from
+the same-date published deviation. Computed only where every input is a
+validated same-date outstanding stock; blank provision makes the day
+unavailable, never zero. The published daily series is sparse (352 of 740
+attempted days numeric at 2026-12-25) and is not a continuous surplus
+series. See docs/STRUCTURAL_LIQUIDITY_METHOD.md.

@@ -1,6 +1,6 @@
 # Structural liquidity accounting — Phase 3.1.4
 
-Official definition: CBU Money Market and Liquidity Review Q2 2026, p.4, https://cbu.uz/upload/iblock/811/5ossg50gq05vq1im2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4 (see also https://cbu.uz/upload/medialibrary/d66/zy2yde7u0ptrbw6b9foenbz5waxs3ran/MMLS_Q_II_ENG_2_.pdf#page=4).
+Official definition: CBU Money Market and Liquidity Review Q2 2026, p.4, https://cbu.uz/upload/iblock/811/5ossg50gq05vq1ib1m2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4 (see also https://cbu.uz/upload/medialibrary/d66/zy2yde7u0ptrbw6b9foenbz5waxs3ran/MMLS_Q_II_ENG_2_.pdf#page=4).
 
 L = (C - R) + A - P, where C is national-currency correspondent balances, R is reserve averaging requirement, A and P are outstanding absorption and provision balances. Positive = surplus. Use common observation dates, units and stock definitions. Never substitute interbank turnover for CBU operation balances. Missing inputs yield null until official blank semantics are verified.
 
@@ -28,5 +28,28 @@ archive, extracted 141 validated observations with page references and SHA-256
 provenance, and reverified structural liquidity 2026Q1 55.4 (p.5), 2026Q2 74.4
 (p.4) and 2026Q3 87.3 (p.4) trillion UZS as quarterly-average stocks. Fields not
 stated in extractable quarterly form remain unavailable, never zero; conflicting
-or arithmetically inconsistent extraction is quarantined. No structural-liquidity
-engine calculation is claimed yet; that remains a later sprint.
+or arithmetically inconsistent extraction is quarantined.
+
+## B09 implementation (2026-12-25)
+
+`liquiditywatch/structural_liquidity.py` implements the identity as a pure,
+independently testable function. Inputs must be validated outstanding stocks
+on a common date in a common currency/unit; turnover, mismatched dates and
+incompatible units/currencies are rejected. R is derived only as
+R = C - (C - R) from the same-date correspondent balance and reserve
+deviation; deviation-equals-balance days stay quarantined. Missing,
+quarantined or under-review inputs return unavailable (null), never zero.
+
+The daily series is published in the snapshot as `structural_liquidity`
+(points with status and missing-reason codes), summarised in the release
+manifest, registered as `derived:structural_liquidity` (under review:
+blank-provision semantics unresolved), and shown in the liquidity view and
+catalogue with CSV download in Uzbek, English and Russian. It is sparse by
+construction and must not be read as continuous. Genuine CBU check on
+2026-12-25: 740 attempted days (2024-01-03–2026-12-24, including 9
+quarantined source rows), 352 numeric, 379 blank-provision unavailable,
+9 quarantined; by year 231/248 numeric in 2024, 111/249 in 2025, 10/243
+in 2026. Latest available: 2026-12-21, 109.719 trillion UZS. The quarterly
+conditional proxy in diagnostics (blank provision treated as zero) remains
+experimental and uncertified, separate from this identity. Reconciliation
+of daily averages to official quarterly benchmarks is B10.
