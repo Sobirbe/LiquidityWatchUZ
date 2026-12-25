@@ -20,6 +20,7 @@ from liquiditywatch.bulletin_discovery import (
 from liquiditywatch.policy import import_policy
 from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
 from liquiditywatch.diagnostics import diagnose
+from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
 def validate(data,previous=None,today=None):
@@ -61,6 +62,24 @@ def validate(data,previous=None,today=None):
         if a>b or not 0<v<=1000: raise ValueError("Invalid policy interval")
     if previous and len(data["concentration"])<len(previous["concentration"]):
         raise ValueError("Quarterly coverage regressed")
+    reviews=data.get("quarterly_reviews",[])
+    seen=set()
+    for row in reviews:
+        key=(row["quarter"],row["indicator"],row["measure_type"])
+        if key in seen: raise ValueError(f"Duplicate quarterly review observation: {key}")
+        seen.add(key)
+        expected=REVIEW_INDICATORS.get(row["indicator"])
+        if expected!=(row["unit"],row["measure_type"]):
+            raise ValueError(f"Incompatible quarterly review measure: {key}")
+        year,quarter=row["quarter"].split("-Q")
+        if date(int(year),(int(quarter)-1)*3+1,1)>today:
+            raise ValueError(f"Future quarterly review observation: {key}")
+        if not row["source"].startswith("https://cbu.uz/") or "#page=" not in row["source"]:
+            raise ValueError(f"Quarterly review source lacks official page reference: {key}")
+        if not isinstance(row["value"],(float,int)) or not math.isfinite(row["value"]):
+            raise ValueError(f"Invalid quarterly review value: {key}")
+    if previous and len(reviews)<len(previous.get("quarterly_reviews",[])):
+        raise ValueError("Quarterly review coverage regressed")
     return True
 
 def read_previous(path):
@@ -144,13 +163,26 @@ def build(root,output,previous=None,full=False):
     policy_ref=import_policy(root,pdf,2023)
     url=locate(fetcher.fetch(PAGE))
     policy=import_workbook(root,url,fetcher.fetch(url,2_000_000),date.today())
+    try:
+        review_audit=import_reviews(root,fetcher)
+        review_audit["status"]="validated"
+    except Exception as exc:
+        # A review-source failure must not break the daily release or
+        # replace verified quarterly data with unverified candidates.
+        review_audit={"status":"unavailable",
+                      "source":"https://cbu.uz/en/monetary-policy/publications/money-market/",
+                      "reason":f"{type(exc).__name__}: {exc}",
+                      "preserved_observations":len(baseline.get("quarterly_reviews",[])) if baseline else 0}
+    print(json.dumps({"liquidity_reviews":{k:review_audit.get(k) for k in ("status","editions_discovered","latest_quarter","reason")}}),flush=True)
     data=load_data(root/"observations.sqlite")
+    if review_audit["status"]=="unavailable" and baseline is not None:
+        data["quarterly_reviews"]=copy.deepcopy(baseline.get("quarterly_reviews",[]))
     if baseline is not None and not need_history:
         data["series"].update({k:v for k,v in baseline["series"].items() if k in HISTORICAL})
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
-          "concentration_latest":data["concentration"][-1]["quarter"]}
+          "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit}
     data["release"]=meta
     validate(data,baseline)
     output=Path(output);output.mkdir(parents=True,exist_ok=False)

@@ -21,4 +21,12 @@ Reserve requirement base expansion from April 2025 and phased changes through 20
 4. Automate refresh, source-specific freshness and revisions per DATA_REFRESH_POLICY.md.
 5. Add analytical-first dashboard with official versus derived labels, coverage, residual, and source links. Forecasting follows rolling-origin evaluation, not this accounting milestone.
 
-Status: official definition and selected quarterly benchmarks verified; methodology only. No production calculations, adapters or tests changed. Earlier automation gaps remain open.
+Status: official definition and quarterly benchmarks verified, with a production
+extraction adapter (`liquiditywatch/liquidity_review.py`, B04). On 2026-12-25 the
+adapter discovered the seven English full reviews 2025Q1–2026Q3 on the official
+archive, extracted 141 validated observations with page references and SHA-256
+provenance, and reverified structural liquidity 2026Q1 55.4 (p.5), 2026Q2 74.4
+(p.4) and 2026Q3 87.3 (p.4) trillion UZS as quarterly-average stocks. Fields not
+stated in extractable quarterly form remain unavailable, never zero; conflicting
+or arithmetically inconsistent extraction is quarantined. No structural-liquidity
+engine calculation is claimed yet; that remains a later sprint.

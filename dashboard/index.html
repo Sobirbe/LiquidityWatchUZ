@@ -530,6 +530,12 @@ function catalog(data){
  for(const [key,label] of [["borrow_top3","borrow"],["lend_top3","lend"]]){
  if(data.concentration?.length)list.push({key,label:t("concentration")+" · "+t(label),unit:"%",frequency:"quarterly",rows:data.concentration.map(r=>({period:r.quarter,value:r[key],source:r.source,status:r[key]==null?"missing_or_withheld":"published",source_scope:"observation"}))});
  }
+ const reviewGroups={};
+ for(const r of data.quarterly_reviews||[]){const key="review:"+r.indicator+":"+r.measure_type;(reviewGroups[key]??=[]).push(r)}
+ for(const [key,rows] of Object.entries(reviewGroups)){
+ const r0=rows[0];
+ list.push({key,label:r0.indicator.replaceAll("_"," ")+" · "+r0.measure_type.replaceAll("_"," "),unit:r0.unit,frequency:"quarterly",rows:rows.map(r=>({period:r.quarter,value:r.value,source:r.source,status:"published",source_scope:"observation_page_"+r.page}))});
+ }
  return list;
 }
 function researchCSV(list,vintage){
