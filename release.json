@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-d2d981ff9e6c6a647760",
-  "generated_at": "2026-12-25T09:49:22.014175+00:00",
+  "release_id": "lw-d3221e8c21eec9e7b359",
+  "generated_at": "2026-12-25T10:05:43.221938+00:00",
   "previous_release": {
-    "release_id": "lw-6229d0e19d05aae17eef",
-    "generated_at": "2026-12-25T09:16:35.300193+00:00",
+    "release_id": "lw-d2d981ff9e6c6a647760",
+    "generated_at": "2026-12-25T09:49:22.014175+00:00",
     "schema": 1,
-    "snapshot_sha256": "91cb0528cafb9821233dbe1e30b84c2829ce97314b4a9fc7d73aa3a4a25430c8",
+    "snapshot_sha256": "b4979e5f7206bfe16bc9543480c447dfcf80fb3cec9fcfa77aa3b038a42c12c5",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -17,7 +17,7 @@
     "values_revised": 0,
     "values_became_missing": 0,
     "values_became_available": 0,
-    "quarterly_review_observations_added": 13,
+    "quarterly_review_observations_added": 0,
     "quarterly_review_observations_removed": 0,
     "quarterly_review_values_revised": 0,
     "concentration_quarters_added": [],
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "b4979e5f7206bfe16bc9543480c447dfcf80fb3cec9fcfa77aa3b038a42c12c5",
-    "index.html": "43332d6fb649ff5ae967dab8b80184d5845826f29d1d7c29d4f3b82a223bdc19"
+    "snapshot.json": "5e3a3d898ee99cbaae324ae797f6827b3b8f295ed95d27fcb2b1055d1c8629c6",
+    "index.html": "68f0356bc71b55f27f53712be60c3c7519eba07cddc04f5ee520e35fad4c5848"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T09:49:22.014175+00:00",
+    "generated_at": "2026-12-25T10:05:43.221938+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -521,6 +521,119 @@
       },
       "quarterly_review_observations": 55
     },
+    "liquidity_decomposition": {
+      "schema": 1,
+      "unit": "trillion UZS",
+      "formula_change": "dL = dC - dR + dA - dP",
+      "summary": {
+        "quarters": 7,
+        "first_quarter": "2025-Q1",
+        "latest_quarter": "2026-Q3",
+        "latest": {
+          "quarter": "2026-Q3",
+          "dL_trillion_uzs": 12.899999999999991,
+          "identity_residual_trillion_uzs": 0.2999999999999865,
+          "identity_status": "official_inconsistency_unresolved",
+          "identified_autonomous_trillion_uzs": 10.600000000000001,
+          "residual_vs_average_change_trillion_uzs": 2.29999999999999,
+          "completeness": {
+            "named_signed_factors_present": 2,
+            "named_signed_factors_expected": 3,
+            "share_of_named_signed": 0.6666666666666666,
+            "status": "partial_signed_coverage",
+            "note": "Signed FX and gold-net channels are unavailable in every quarter, so the account is never complete."
+          }
+        },
+        "daily_endpoint_pairs": 9,
+        "latest_daily_pair": {
+          "label": "latest_vs_previous_certified",
+          "start_date": "2026-12-16",
+          "end_date": "2026-12-21",
+          "calendar_days": 5,
+          "start_trillion_uzs": {
+            "C": 22.206,
+            "R": 22.324,
+            "A": 110.748,
+            "P": 0.494,
+            "L": 110.136
+          },
+          "end_trillion_uzs": {
+            "C": 22.618,
+            "R": 22.324,
+            "A": 109.536,
+            "P": 0.111,
+            "L": 109.719
+          },
+          "contributions_trillion_uzs": {
+            "C": 0.41199999999999903,
+            "R": -0.0,
+            "A": -1.2120000000000033,
+            "P": 0.383
+          },
+          "change_trillion_uzs": -0.4170000000000016,
+          "residual_trillion_uzs": 2.6645352591003757e-15,
+          "status": "certified_exact"
+        }
+      },
+      "quarters": [
+        {
+          "quarter": "2025-Q1",
+          "dL_trillion_uzs": null,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": null,
+          "identified_autonomous_trillion_uzs": 20.6,
+          "residual_vs_average_change_trillion_uzs": null
+        },
+        {
+          "quarter": "2025-Q2",
+          "dL_trillion_uzs": 5.699999999999999,
+          "identity_residual_trillion_uzs": 1.7763568394002505e-15,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 13.399999999999999,
+          "residual_vs_average_change_trillion_uzs": -7.699999999999999
+        },
+        {
+          "quarter": "2025-Q3",
+          "dL_trillion_uzs": -4.900000000000002,
+          "identity_residual_trillion_uzs": -0.10000000000000409,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 9.0,
+          "residual_vs_average_change_trillion_uzs": -13.900000000000002
+        },
+        {
+          "quarter": "2025-Q4",
+          "dL_trillion_uzs": 10.600000000000001,
+          "identity_residual_trillion_uzs": 0.10000000000000142,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 26.0,
+          "residual_vs_average_change_trillion_uzs": -15.399999999999999
+        },
+        {
+          "quarter": "2026-Q1",
+          "dL_trillion_uzs": 23.4,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": "unavailable_component",
+          "identified_autonomous_trillion_uzs": 18.687,
+          "residual_vs_average_change_trillion_uzs": 4.712999999999997
+        },
+        {
+          "quarter": "2026-Q2",
+          "dL_trillion_uzs": 19.000000000000007,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": "unavailable_component",
+          "identified_autonomous_trillion_uzs": 39.0,
+          "residual_vs_average_change_trillion_uzs": -19.999999999999993
+        },
+        {
+          "quarter": "2026-Q3",
+          "dL_trillion_uzs": 12.899999999999991,
+          "identity_residual_trillion_uzs": 0.2999999999999865,
+          "identity_status": "official_inconsistency_unresolved",
+          "identified_autonomous_trillion_uzs": 10.600000000000001,
+          "residual_vs_average_change_trillion_uzs": 2.29999999999999
+        }
+      ]
+    },
     "history": {
       "first": "2017-01-01",
       "last": "2026-06-01",
@@ -581,7 +694,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T09:48:22.227015+00:00",
+        "discovered_at": "2026-12-25T10:04:30.991129+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -903,7 +1016,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T09:48:46.451166+00:00",
+      "retrieved_at": "2026-12-25T10:05:01.560305+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1553,7 +1666,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T09:49:18.653159+00:00",
+      "checked_at": "2026-12-25T10:05:38.976175+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -1585,10 +1698,10 @@
       "reason": "robots.txt retrieval failed: URLError: <urlopen error timed out>"
     },
     "indicator_registry": {
-      "indicators": 86,
+      "indicators": 87,
       "by_kind": {
         "autonomous_factor": 29,
-        "derived": 3,
+        "derived": 4,
         "published": 53,
         "research_input": 1
       },
@@ -1596,21 +1709,21 @@
         "daily": 21,
         "interval": 5,
         "monthly": 14,
-        "quarterly": 46
+        "quarterly": 47
       },
       "by_status": {
         "awaiting_publication": 23,
         "current": 54,
         "source_unavailable": 8,
-        "under_review": 1
+        "under_review": 2
       },
       "names_missing": 62
     },
     "previous_release": {
-      "release_id": "lw-6229d0e19d05aae17eef",
-      "generated_at": "2026-12-25T09:16:35.300193+00:00",
+      "release_id": "lw-d2d981ff9e6c6a647760",
+      "generated_at": "2026-12-25T09:49:22.014175+00:00",
       "schema": 1,
-      "snapshot_sha256": "91cb0528cafb9821233dbe1e30b84c2829ce97314b4a9fc7d73aa3a4a25430c8",
+      "snapshot_sha256": "b4979e5f7206bfe16bc9543480c447dfcf80fb3cec9fcfa77aa3b038a42c12c5",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -1622,7 +1735,7 @@
       "values_revised": 0,
       "values_became_missing": 0,
       "values_became_available": 0,
-      "quarterly_review_observations_added": 13,
+      "quarterly_review_observations_added": 0,
       "quarterly_review_observations_removed": 0,
       "quarterly_review_values_revised": 0,
       "concentration_quarters_added": [],
@@ -1631,6 +1744,6 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-d2d981ff9e6c6a647760"
+    "release_id": "lw-d3221e8c21eec9e7b359"
   }
 }
