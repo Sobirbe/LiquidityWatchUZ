@@ -6,17 +6,16 @@ import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-from urllib.parse import urljoin, urlsplit
-from lxml import html
-from liquiditywatch.acquire import LISTS, check_url
+from liquiditywatch.acquire import LISTS
 from liquiditywatch.bulletin import parse as parse_pdf
 from liquiditywatch.daily import parse, page_url
-from liquiditywatch.history import (
-    Fetcher, WORKBOOK_PAGE, locate_workbook, read_workbook, find_page, workbook_audit,
+from liquiditywatch.history import Fetcher, read_workbook, find_page, workbook_audit
+from liquiditywatch.bulletin_discovery import (
+    discover_editions, latest_editions, parse_detail_files, select_validated_workbook,
 )
 from liquiditywatch.reconcile import compare
 
-BULLETIN_PAGE = "https://cbu.uz/en/statistics/buleten/3181406/"
+REFERENCE_REPORTING_END = "2025-09-01"
 
 def daily_comparison(monthly, daily):
     grouped=defaultdict(list)
@@ -41,30 +40,32 @@ def daily_comparison(monthly, daily):
             "results":results,
             "reason":"Reported cells only; blanks, missing dates and coverage differences unresolved. Rate and outstanding balance cannot be reconstructed from these daily volumes."}
 
-def find_pdf(payload):
-    candidates=set()
-    for a in html.fromstring(payload).xpath("//a[@href]"):
-        url=urljoin(BULLETIN_PAGE,a.get("href"))
-        if urlsplit(url).hostname=="cbu.uz" and urlsplit(url).path.lower().endswith(".pdf"):
-            check_url(url)
-            candidates.add(url)
-    if len(candidates)!=1:
-        raise ValueError(f"Expected exactly one official September 2025 PDF, found {len(candidates)}")
-    return candidates.pop()
+def find_pdf(payload,page_url):
+    files,quarantined=parse_detail_files(payload,page_url)
+    if len(files["pdf"])!=1:
+        raise ValueError(f"Expected exactly one official reference PDF, found {len(files['pdf'])}; quarantined={quarantined!r}")
+    return files["pdf"][0]
 
 def main():
     f=Fetcher()
-    url=locate_workbook(f.fetch(WORKBOOK_PAGE))
-    raw=f.fetch(url,10_000_000)
-    workbook=read_workbook(raw)
-    print(json.dumps({"workbook":url,"sha256":sha256(raw).hexdigest(),
-                      "first":min(workbook),"last":max(workbook),"months":len(workbook)}),flush=True)
+    discovery=discover_editions(f)
+    selected=select_validated_workbook(
+        latest_editions(discovery),f,
+        lambda payload,expected_end,today: read_workbook(payload,expected_end=expected_end,today=today),
+    )
+    workbook=selected.rows
+    print(json.dumps({"workbook":selected.url,"sha256":selected.sha256,
+                      "edition":selected.audit,"first":min(workbook),"last":max(workbook),
+                      "months":len(workbook)}),flush=True)
     daily_url=page_url("interbank_deposits")+f"?mode=excel&list_id={LISTS['interbank_deposits']}"
     daily_raw=f.fetch(daily_url)
     daily,issues=parse("interbank_deposits",daily_raw)
     print(json.dumps({"daily_url":daily_url,"sha256":sha256(daily_raw).hexdigest(),"issues":issues,
                       "comparison":daily_comparison(workbook,daily)}),flush=True)
-    pdf_url=find_pdf(f.fetch(BULLETIN_PAGE))
+    reference=[e for e in discovery.editions if e.reporting_end.isoformat()==REFERENCE_REPORTING_END]
+    if len(reference)!=1:
+        raise ValueError(f"Expected one September 2025 reference edition, found {len(reference)}")
+    pdf_url=find_pdf(f.fetch(reference[0].page_url),reference[0].page_url)
     pdf_raw=f.fetch(pdf_url)
     if not pdf_raw.startswith(b"%PDF-"):
         raise ValueError("Expected PDF")
@@ -74,9 +75,15 @@ def main():
         page=find_page(pdf,2025)
         text=subprocess.check_output(["pdftotext","-f",str(page),"-l",str(page),"-layout",str(pdf),"-"],text=True)
         old=parse_pdf(text,2025)
-    audit,_=workbook_audit({2025:old},{k:v for k,v in workbook.items() if k in old})
-    if len(old)!=21 or audit["rounding_compatible_cells"]+audit["conflict_cells"]!=63:
-        raise ValueError("Incomplete 2025 bulletin overlap")
+    overlap={k:v for k,v in workbook.items() if k in old}
+    if len(old)!=21:
+        raise ValueError("Incomplete September 2025 reference bulletin")
+    if overlap:
+        audit,_=workbook_audit({2025:old},overlap)
+        if audit["rounding_compatible_cells"]+audit["conflict_cells"]!=len(overlap)*3:
+            raise ValueError("Incomplete 2025 bulletin overlap")
+    else:
+        audit={"status":"unavailable","reason":"Latest workbook no longer overlaps September 2025 reference edition"}
     print(json.dumps({"pdf":pdf_url,"page":page,"sha256":sha256(pdf_raw).hexdigest(),"comparison":audit}),flush=True)
 
 if __name__=="__main__":

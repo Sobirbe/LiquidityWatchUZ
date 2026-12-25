@@ -63,3 +63,33 @@ Historical exploration first, followed by policy transmission, liquidity decompo
 - UI refresh e2c86b7 deployed 50794537157. UWED-inspired cool neutral panels, custom brand mark, system sans typography and horizontal tabs. Browser and foundation tests passed. No data or calculation changes.
 
 - Language selector deployed 50795007631. Standard Uzbek retained, alternate Latin (ö/ğ/ş/ç) and Cyrillic generated from Uzbek strings. Five language/script cases passed Chromium checks. System picker fallback, local preference. Manual linguistic review pending.
+
+## Master Implementation Programme B01–B34
+
+Authoritative milestone record from 2026-12-25. A milestone is not complete
+because a specification exists; statuses below reflect implemented and tested
+work only.
+
+| Milestone | Status | Actual implementation / next task |
+|---|---|---|
+| B01 | Tested | Dynamic discovery from https://cbu.uz/en/statistics/; reporting-period parsing for annual/interim titles; deduplication; future-edition exclusion; every latest XLSX candidate downloaded and validated; invalid/ambiguous candidates quarantined; revision detection by SHA-256. Daily scheduled workflow still requires a workflow-file change (GitHub App lacks workflows permission); weekday release performs discovery meanwhile. |
+| B02 | Tested | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
+| B03 | Pending | Next: idempotent historical reconciliation with preserved revisions and provenance. |
+| B04–B34 | Pending | Proceed in sprint order after B03; no implementation claimed yet. |
+
+### B01–B02 increment record
+
+- Modified: `liquiditywatch/bulletin_discovery.py`, `liquiditywatch/history.py`,
+  `liquiditywatch/release.py`, `liquiditywatch/monthly_audit.py`,
+  `tests/test_bulletin_discovery.py`, `tests/test_monthly_audit.py`, `README.md`,
+  `PROJECT_PROGRESS.md`.
+- Base commit: `1516cfabf5f9f26e907ea9870dba5c13fd1cbf10`; implementation commit
+  is the pull-request head and will be recorded here after merge.
+- Tests: targeted discovery/history/bulletin/release suite passed; full unit
+  suite passed (42 tests). Genuine official-source check on 2026-12-25 found
+  36 editions, latest first half of 2026, one validated workbook,
+  SHA-256 `e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6`.
+- Limitations: discovery currently validates table 4.1.1 only; other bulletin
+  tables remain for later milestones. The separate daily discovery workflow
+  cannot be changed through the Muse GitHub App's current permissions.
+- Next actionable task: ship and verify B01–B02, then implement B03.

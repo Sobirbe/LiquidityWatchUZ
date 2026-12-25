@@ -4,10 +4,9 @@ from collections import defaultdict
 from decimal import Decimal
 import hashlib
 import io
+import re
 from calendar import month_name
-from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
-from lxml import html
+from datetime import date, datetime, timezone
 from openpyxl import load_workbook
 from liquiditywatch.db import connect
 import json
@@ -19,6 +18,10 @@ from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.acquire import SafeRedirect, check_url
 from liquiditywatch.bulletin import ARCHIVES, import_bulletin, SERIES, parse
+from liquiditywatch.bulletin_discovery import (
+    STATISTICS_PAGE, discover_editions, latest_editions, select_validated_workbook,
+    workbook_candidates,
+)
 
 ARCHIVES.update({
     2020: ("https://cbu.uz/upload/medialibrary/de1/Statistical-bulletin-of-the-Central-bank-_-January_December-2020.pdf", None),
@@ -39,16 +42,18 @@ class Fetcher:
         check_url(url)
         if not self.robots.can_fetch(AGENT,url):
             raise PermissionError("CBU robots.txt disallows source")
-        for attempt in range(3):
-            time.sleep((3,15,30)[attempt])
+        for attempt in range(4):
+            if attempt:
+                time.sleep((3,15,30)[attempt-1])
             try:
                 with self.opener.open(Request(url,headers={"User-Agent":AGENT}),timeout=90) as r:
+                    check_url(r.geturl())
                     payload=r.read(limit+1)
                 break
             except HTTPError as exc:
-                if exc.code not in (500,502,503,504) or attempt==2: raise
+                if exc.code not in (429,500,502,503,504) or attempt==3: raise
             except (URLError,TimeoutError,ConnectionError):
-                if attempt==2: raise
+                if attempt==3: raise
         if not payload or len(payload)>limit: raise ValueError("Invalid response size")
         return payload
 
@@ -89,22 +94,40 @@ def reconcile_editions(editions):
             "missing_months":[m for m in expected if months[0]<=m<=months[-1] and m not in by_period]}
 
 
-WORKBOOK_PAGE = "https://cbu.uz/en/statistics/buleten/4696524/"
+def locate_workbook(payload,page_url=STATISTICS_PAGE):
+    """Legacy helper: return the sole XLSX link on an edition page.
 
-def locate_workbook(payload):
-    candidates=set()
-    for a in html.fromstring(payload).xpath("//a[@href]"):
-        url=urljoin(WORKBOOK_PAGE,a.get("href"))
-        if urlsplit(url).hostname=="cbu.uz" and urlsplit(url).path.lower().endswith(".xlsx"):
-            check_url(url)
-            candidates.add(url)
-    if len(candidates)!=1: raise ValueError("Expected one official 2026 bulletin workbook")
-    return candidates.pop()
+    Production ingestion uses bulletin_discovery.select_validated_workbook,
+    which validates every candidate instead of assuming uniqueness.
+    """
+    candidates=workbook_candidates(payload,page_url)
+    if len(candidates)!=1:
+        raise ValueError(f"Expected one official bulletin workbook, found {len(candidates)}")
+    return candidates[0]
 
-def read_workbook(payload):
-    """Validate published H1 2026 table, with its observed columns and units."""
+def _workbook_year(value):
+    if isinstance(value,bool):
+        return None
+    if isinstance(value,int) and 1900<=value<=2100:
+        return value
+    if isinstance(value,float) and value.is_integer() and 1900<=value<=2100:
+        return int(value)
+    text=str(value or "").strip()
+    return int(text) if re.fullmatch(r"(?:19|20|21)\d{2}",text) else None
+
+def read_workbook(payload,expected_end=None,today=None):
+    """Validate table 4.1.1 for any annual or interim bulletin edition.
+
+    Coverage is publication-aware rather than tied to a known year: rows must
+    form complete January-starting years through the final reporting month,
+    with no gaps, duplicates, missing cells or future-dated months.  When the
+    edition page names a reporting period, the workbook must end there.
+    """
+    today=today or date.today()
     wb=load_workbook(io.BytesIO(payload),read_only=True,data_only=True)
     try:
+        if "4.1.1" not in wb.sheetnames:
+            raise ValueError("Workbook has no table 4.1.1 sheet")
         sheet=wb["4.1.1"]
         rows=(row for row in sheet.iter_rows(min_col=1,max_col=4,values_only=True) if any(v is not None and str(v).strip() for v in row))
         header=[next(rows) for _ in range(7)]
@@ -118,24 +141,36 @@ def read_workbook(payload):
             raise ValueError("Unexpected workbook table headings or units")
         result={}
         year=None
+        month_numbers={name.lower():number for number,name in enumerate(month_name) if name}
         for label,*values in rows:
-            name=str(label).strip()
-            if name in {str(y) for y in range(2020,2027)}:
-                year=int(name);continue
-            if name not in month_name[1:]:
+            parsed_year=_workbook_year(label)
+            if parsed_year is not None:
+                if year is not None and parsed_year!=year+1:
+                    raise ValueError("Workbook years are not consecutive")
+                year=parsed_year;continue
+            name=str(label or "").strip().lower()
+            if name not in month_numbers:
                 if any(v is not None for v in values) and label is None:
                     raise ValueError("Unlabelled workbook values")
                 continue
             if year is None: raise ValueError("Month without year")
-            key=f"{year}-{list(month_name).index(name):02d}-01"
+            key=f"{year}-{month_numbers[name]:02d}-01"
             if key in result: raise ValueError("Duplicate workbook month")
-            if any(v is None or isinstance(v,bool) for v in values):
-                raise ValueError(f"Missing workbook values: {key}")
+            if any(v is None or isinstance(v,bool) or not isinstance(v,(int,float,Decimal)) for v in values):
+                raise ValueError(f"Missing or non-numeric workbook values: {key}")
             cells=tuple(Decimal(str(v)) for v in values)
             if any(not v.is_finite() or v<0 for v in cells): raise ValueError("Invalid workbook cell")
             result[key]=cells
-        expected={f"{y}-{m:02d}-01" for y in range(2020,2027) for m in range(1,7 if y==2026 else 13)}
-        if set(result)!=expected: raise ValueError(f"Workbook coverage mismatch: {len(result)} months")
+        if not result: raise ValueError("Workbook table 4.1.1 has no monthly rows")
+        first=date.fromisoformat(min(result));last=date.fromisoformat(max(result))
+        expected={f"{y}-{m:02d}-01" for y in range(first.year,last.year+1)
+                  for m in range(1,13) if first<=date(y,m,1)<=last}
+        if first.month!=1 or set(result)!=expected:
+            raise ValueError(f"Workbook coverage is not complete January-starting years: {min(result)} to {max(result)}")
+        if last>date(today.year,today.month,1):
+            raise ValueError(f"Workbook contains future reporting month: {last.isoformat()}")
+        if expected_end is not None and last!=expected_end:
+            raise ValueError(f"Workbook ends {last.isoformat()}, edition reports {expected_end.isoformat()}")
         return result
     finally: wb.close()
 
@@ -165,22 +200,31 @@ def workbook_audit(editions, rows):
     return {"first":min(rows),"last":max(rows),"months":len(rows),"rounding_compatible_cells":matched,
             "conflict_cells":len(conflicts),"conflicts":conflicts,"new_months":len(set(rows)-set(prior))},insert
 
-def import_bulletin_workbook(root,fetcher,editions):
-    url=locate_workbook(fetcher.fetch(WORKBOOK_PAGE))
-    payload=fetcher.fetch(url,10_000_000)
-    rows=read_workbook(payload)
+def import_bulletin_workbook(root,fetcher,editions,today=None):
+    discovery=discover_editions(fetcher)
+    selected=select_validated_workbook(
+        latest_editions(discovery,today=today),fetcher,
+        lambda payload,expected_end,when: read_workbook(payload,expected_end=expected_end,today=when),
+        today=today,
+    )
+    rows=selected.rows
     audit,observations=workbook_audit(editions,rows)
-    digest=hashlib.sha256(payload).hexdigest()
-    source="bulletin_interbank_workbook_2026"
+    digest=selected.sha256
+    source=f"bulletin_interbank_workbook_{selected.edition.reporting_end:%Y_%m}"
     path=Path(root)/"raw"/source/digest
     path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_bytes(payload)
+    if not path.exists(): path.write_bytes(selected.payload)
     with connect(Path(root)/"observations.sqlite") as db:
-        db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES(?,?,?)",(source,url,"Table 4.1.1, new months and disputed overlap cells; compatible overlap remains in older editions"))
+        db.execute("""INSERT INTO source(id,url,definition) VALUES(?,?,?)
+                      ON CONFLICT(id) DO UPDATE SET url=excluded.url,definition=excluded.definition""",
+                   (source,selected.url,"Table 4.1.1, new months and disputed overlap cells; compatible overlap remains in older editions"))
         db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES(?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(path)))
         rid=db.execute("SELECT id FROM raw_file WHERE source_id=? AND sha256=?",(source,digest)).fetchone()[0]
         db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES(?,?,?,?,?)",[(source,m,"monthly:"+n,str(v),rid) for m,n,v in observations])
-    audit.update({"url":url,"sha256":digest,"comparison":"Half unit at older printed precision; material differences quarantined"})
+    audit.update(selected.audit)
+    audit.update({"comparison":"Half unit at older printed precision; material differences quarantined",
+                  "listing_quarantined":list(discovery.quarantined),
+                  "discovered_editions":len(discovery.editions)})
     return rows,audit
 
 def main():
@@ -188,7 +232,7 @@ def main():
     p.add_argument("--root",type=Path,default=Path("data"))
     p.add_argument("--pdf-dir",type=Path,default=Path("data/bulletins"))
     p.add_argument("--years",type=int,nargs="+",default=list(ARCHIVES),choices=list(ARCHIVES))
-    p.add_argument("--workbook",action="store_true",help="Extend history with verified H1 2026 workbook")
+    p.add_argument("--workbook",action="store_true",help="Extend history with the latest discovered and validated bulletin workbook")
     p.add_argument("--allow-workbook-unavailable",action="store_true",help="Allow only validated earlier PDFs if supplemental workbook fails")
     a=p.parse_args()
     a.pdf_dir.mkdir(parents=True,exist_ok=True)
@@ -213,10 +257,12 @@ def main():
             rows,audit=import_bulletin_workbook(a.root,fetcher,editions)
         except (ValueError,ArithmeticError,URLError,TimeoutError,ConnectionError) as exc:
             if not a.allow_workbook_unavailable: raise
-            result["workbook"]={"status":"unavailable","reason":str(exc),"page":WORKBOOK_PAGE}
+            result["workbook"]={"status":"unavailable","reason":str(exc),"page":STATISTICS_PAGE}
         else:
             months=set(rows)|{m for records in editions.values() for m in records}
-            expected={f"{y}-{m:02d}-01" for y in range(2017,2027) for m in range(1,7 if y==2026 else 13)}
+            first=date.fromisoformat(min(months));last=date.fromisoformat(max(months))
+            expected={f"{y}-{m:02d}-01" for y in range(first.year,last.year+1)
+                      for m in range(1,13) if first<=date(y,m,1)<=last}
             result.update({"first":min(months),"last":max(months),"distinct_months":len(months),
                            "distinct_cells":len(months)*len(SERIES),"missing_months":sorted(expected-months),
                            "workbook":audit})
