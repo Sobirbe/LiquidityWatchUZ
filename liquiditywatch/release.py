@@ -27,6 +27,10 @@ from liquiditywatch.indicator_registry import build_registry,load_research_input
 from liquiditywatch.structural_liquidity import (
     build_daily_series,summary as structural_summary,validate_structural,
 )
+from liquiditywatch.benchmark_reconciliation import (
+    build_reconciliation,summary as reconciliation_summary,
+    validate_reconciliation,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -118,6 +122,17 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("structural_liquidity")
         if manifest_summary is not None and manifest_summary!=structural_summary(structural):
             raise ValueError("Structural liquidity manifest summary mismatch")
+    reconciliation=data.get("structural_reconciliation")
+    if previous and previous.get("structural_reconciliation") and reconciliation is None:
+        raise ValueError("Structural reconciliation coverage regressed")
+    if reconciliation is not None:
+        if structural is None:
+            raise ValueError("Structural reconciliation without identity series")
+        validate_reconciliation(reconciliation,series,structural,
+                                data.get("quarterly_reviews",[]),previous)
+        manifest_summary=data.get("release",{}).get("structural_reconciliation")
+        if manifest_summary is not None and manifest_summary!=reconciliation_summary(reconciliation):
+            raise ValueError("Structural reconciliation manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -250,12 +265,17 @@ def build(root,output,previous=None,full=False):
         source=data["series"]["aggregate_liquidity/daily:correspondent"]["source"],
         quarantined_dates=quarantined_dates)
     data["structural_liquidity"]=structural
+    reconciliation=build_reconciliation(
+        data["series"],structural,data.get("quarterly_reviews",[]))
+    data["structural_reconciliation"]=reconciliation
+    print(json.dumps({"structural_reconciliation":reconciliation["summary"]}),flush=True)
     print(json.dumps({"structural_liquidity":{
         "coverage":{k:structural["coverage"][k] for k in ("first","last","observations","numeric","missing")},
         "latest_available":structural["latest_available"],
         "missing_reasons":structural["coverage"]["missing_reasons"]}}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
+          "structural_reconciliation":reconciliation_summary(reconciliation),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,

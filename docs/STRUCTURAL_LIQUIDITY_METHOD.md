@@ -53,3 +53,54 @@ in 2026. Latest available: 2026-12-21, 109.719 trillion UZS. The quarterly
 conditional proxy in diagnostics (blank provision treated as zero) remains
 experimental and uncertified, separate from this identity. Reconciliation
 of daily averages to official quarterly benchmarks is B10.
+
+## B10 quarterly benchmark reconciliation (2026-12-25)
+
+`liquiditywatch/benchmark_reconciliation.py` compares daily data with the
+official quarterly-average structural liquidity from the reviews
+(2025Q1–2026Q3), without forcing equality. Criteria stated before
+judging: reconciled when |difference| ≤ 0.05 trillion UZS (half the
+official 0.1 rounding unit); close when ≤ max(0.15, 0.5% of benchmark);
+otherwise unresolved. A certified available-day mean below 90% coverage
+of published days is unavailable for reconciliation (selected subsample).
+Methods: certified available-day mean; conditional published-day mean
+(blank provision as zero, provisional); component-implied mean (each
+component over its own coverage); calendar-day carry-forward of the last
+published balance, conditional and certified; conditional sum over a
+Mon–Fri denominator. The audit is published in the snapshot
+(`structural_reconciliation`), summarised in the release manifest,
+shown in the liquidity view with CSV download (uz/en/ru), and validated
+by recomputation in release and public monitor.
+
+Results on the 2026-12-25 snapshot (trillion UZS; calendar carry-forward
+conditional vs official): 2025Q1 20.536 vs 20.6 (−0.064, close);
+2025Q2 26.334 vs 26.3 (+0.034, reconciled provisional); 2025Q3 21.357
+vs 21.4 (−0.043, reconciled provisional, 1 quarantined day); 2025Q4
+31.951 vs 32.0 (−0.049, reconciled provisional); 2026Q1 55.427 vs 55.4
+(+0.027, reconciled provisional); 2026Q2 74.995 vs 74.4 (+0.595,
+unresolved — 8 quarantined deviation-equals-balance days force stale
+carry-forward; published-day conditional 74.567, +0.167, close);
+2026Q3 87.265 vs 87.3 (−0.035, reconciled provisional). Published-day
+conditional means are systematically further from the benchmarks
+(differences −0.125 to +0.307), weekday/calendar denominators without
+carry-forward are far off, and certified means are unavailable below
+the coverage floor except 2025Q1 (54/60 days, 20.219, −0.381,
+unresolved).
+
+Conclusion: calendar-day averaging carrying the last published balance
+over weekends/holidays/non-publication days, with blank provision near
+zero, reproduces the official averages within rounding in five of
+seven quarters. Implied average provision on blank days that would hit
+each benchmark exactly under calendar carry-forward ranges from −0.82
+to +0.61 trillion UZS and is near zero in most quarters; negative
+values are impossible for a stock, so residuals also reflect averaging
+details, revisions or definitions. This is evidence about the
+convention, not an official statement of it: blank provision remains
+missing in the identity (B08/B09 semantics unchanged), conditional
+methods stay provisional, and 2026Q2 stays unresolved until the
+quarantined source rows are explained. One official inconsistency is
+recorded, not corrected: the 2026Q1 review states both net monetary
+policy position and total liquidity position as 55.4 trillion UZS,
+implying zero excess correspondent liquidity, while daily deviation
+averages about 1.5 trillion; the component sum is therefore
+unavailable for that quarter in the audit.

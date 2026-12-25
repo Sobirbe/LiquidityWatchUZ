@@ -107,6 +107,14 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
         if meta.get("indicator_registry") != registry["summary"]:
             raise ValueError("Indicator registry manifest summary mismatch")
         registry_report = registry["summary"]
+    reconciliation = snapshot.get("structural_reconciliation")
+    if reconciliation is not None:
+        manifest_reconciliation = meta.get("structural_reconciliation") or {}
+        if manifest_reconciliation.get("summary") != reconciliation.get("summary"):
+            raise ValueError("Structural reconciliation manifest summary mismatch")
+        if [row["quarter"] for row in manifest_reconciliation.get("quarters", [])] != \
+                [row["quarter"] for row in reconciliation.get("quarters", [])]:
+            raise ValueError("Structural reconciliation quarter coverage mismatch")
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -117,6 +125,9 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "monthly_through":monthly, "concentration_through":meta["concentration_latest"],
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
             "indicator_registry":registry_report,
+            "structural_reconciliation":(
+                snapshot["structural_reconciliation"]["summary"]
+                if snapshot.get("structural_reconciliation") else None),
             "structural_liquidity":(
                 {"coverage":{k:snapshot["structural_liquidity"]["coverage"][k]
                              for k in ("first","last","observations","numeric","missing")},

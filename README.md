@@ -70,4 +70,11 @@ It is computed only where every same-date input is a validated outstanding
 stock; blank provision cells make the day unavailable, never zero, so the
 series is sparse and labelled under review in the indicator registry. The
 quarterly conditional proxy in release diagnostics (blank provision treated
-as zero) remains experimental and uncertified.
+as zero) remains experimental and uncertified. B10 adds
+`structural_reconciliation`: certified, conditional, component-implied,
+calendar carry-forward and weekday-denominator quarterly means compared
+with official review averages under pre-stated rounding/close/unresolved
+criteria, in the snapshot, manifest, liquidity view and CSV. Calendar
+carry-forward with blank provision near zero reconciles five of seven
+quarters within rounding (provisional); 2026Q2 remains unresolved due to
+quarantined source rows. See docs/STRUCTURAL_LIQUIDITY_METHOD.md.
