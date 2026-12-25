@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 from liquiditywatch.acquire import LISTS
-from liquiditywatch.daily import SOURCES,page_url,import_export,audit_display
+from liquiditywatch.daily import SOURCES,page_url,import_export,audit_display,parse
 from liquiditywatch.dashboard import load_data,render_data
 from liquiditywatch.history import Fetcher,ARCHIVES,read_workbook
 from liquiditywatch.bulletin_discovery import (
@@ -24,6 +24,9 @@ from liquiditywatch.daily_definitions import validate_daily_definitions
 from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
 from liquiditywatch.indicator_registry import build_registry,load_research_input,validate_registry
+from liquiditywatch.structural_liquidity import (
+    build_daily_series,summary as structural_summary,validate_structural,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -107,6 +110,14 @@ def validate(data,previous=None,today=None):
             old_ids={e["id"] for e in old_registry.get("indicators",[])}
             if not old_ids<={e["id"] for e in data["indicator_registry"].get("indicators",[])}:
                 raise ValueError("Indicator registry coverage regressed")
+    structural=data.get("structural_liquidity")
+    if previous and previous.get("structural_liquidity") and structural is None:
+        raise ValueError("Structural liquidity coverage regressed")
+    if structural is not None:
+        validate_structural(structural,series,previous)
+        manifest_summary=data.get("release",{}).get("structural_liquidity")
+        if manifest_summary is not None and manifest_summary!=structural_summary(structural):
+            raise ValueError("Structural liquidity manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -230,7 +241,21 @@ def build(root,output,previous=None,full=False):
         data["quarterly_reviews"]=copy.deepcopy(baseline.get("quarterly_reviews",[]))
     if baseline is not None and not need_history:
         data["series"].update({k:v for k,v in baseline["series"].items() if k in HISTORICAL})
+    aggregate_rows,aggregate_issues=parse("aggregate_liquidity",payloads["aggregate_liquidity"])
+    quarantined_dates=sorted({issue[1][:10] for issue in aggregate_issues
+                              if issue[0]=="quarantine"
+                              and len(issue[1])>10 and issue[1][4]=="-" and issue[1][7]=="-"})
+    structural=build_daily_series(
+        aggregate_rows,
+        source=data["series"]["aggregate_liquidity/daily:correspondent"]["source"],
+        quarantined_dates=quarantined_dates)
+    data["structural_liquidity"]=structural
+    print(json.dumps({"structural_liquidity":{
+        "coverage":{k:structural["coverage"][k] for k in ("first","last","observations","numeric","missing")},
+        "latest_available":structural["latest_available"],
+        "missing_reasons":structural["coverage"]["missing_reasons"]}}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
+          "structural_liquidity":structural_summary(structural),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,

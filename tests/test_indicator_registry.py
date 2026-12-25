@@ -117,6 +117,26 @@ class RegistryBuildTest(unittest.TestCase):
             self.assertIn("revision_policy", entry)
             self.assertIn("coverage", entry)
 
+    def test_structural_liquidity_derived_entry(self):
+        from liquiditywatch.structural_liquidity import build_daily_series
+        data, meta, research = fixture()
+        for name, value in (("absorption", 80.0), ("provision", None)):
+            data["series"][f"aggregate_liquidity/daily:{name}"] = {
+                "source": "https://cbu.uz/liquidity",
+                "points": [["2026-12-24", value]]}
+        data["structural_liquidity"] = build_daily_series(
+            {"2026-12-24": (100.0, 5.0, 80.0, None)})
+        registry = build_registry(data, meta, research, today=date(2026, 12, 25))
+        entry = {e["id"]: e for e in registry["indicators"]}[
+            "derived:structural_liquidity"]
+        self.assertEqual(entry["freshness"]["status"], "under_review")
+        self.assertEqual(entry["coverage"]["numeric"], 0)
+        self.assertEqual(entry["coverage"]["missing"], 1)
+        self.assertIsNone(entry["latest_observation"])
+        self.assertEqual(len(entry["dependencies"]), 4)
+        self.assertEqual(entry["name_missing"], [])
+        self.assertIn("blank provision", entry["definition"])
+
     def test_source_unavailable_preserves_latest_observation(self):
         data, meta, research = fixture()
         meta["liquidity_reviews"] = {"status": "unavailable"}
