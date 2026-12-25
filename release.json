@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-25T06:25:57.802206+00:00",
+  "generated_at": "2026-12-25T06:36:18.734821+00:00",
   "files": {
-    "snapshot.json": "93d8ea23d087fdf18d04377da9d3341f2c93578f9fd6a20ab9af7dfb8340a904",
-    "index.html": "0767035e4dce7fca0df0b2805d84fa9e61813eba0d60c87d5ecfc218c13e8942"
+    "snapshot.json": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
+    "index.html": "e4ea177bffb7faf4e7703ce6917b2710c6593a67b9beb1ecd2b3be3f7bf8a50f"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T06:25:57.802206+00:00",
+    "generated_at": "2026-12-25T06:36:18.734821+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -109,7 +109,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T06:24:53.571652+00:00",
+        "discovered_at": "2026-12-25T06:35:21.108127+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -269,7 +269,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T06:25:22.294715+00:00",
+      "retrieved_at": "2026-12-25T06:35:47.068891+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -892,7 +892,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T06:25:57.766545+00:00",
+      "checked_at": "2026-12-25T06:36:18.688964+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -921,7 +921,26 @@
       },
       "production_source": "cbu_bulletin_fallback",
       "integration": "not_integrated",
-      "reason": "robots.txt retrieval failed: URLError: <urlopen error [Errno 113] No route to host>"
+      "reason": "robots.txt retrieval failed: URLError: <urlopen error timed out>"
+    },
+    "indicator_registry": {
+      "indicators": 54,
+      "by_kind": {
+        "derived": 2,
+        "published": 51,
+        "research_input": 1
+      },
+      "by_frequency": {
+        "daily": 20,
+        "interval": 1,
+        "monthly": 4,
+        "quarterly": 29
+      },
+      "by_status": {
+        "awaiting_publication": 10,
+        "current": 44
+      },
+      "names_missing": 58
     }
   }
 }
