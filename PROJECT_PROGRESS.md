@@ -84,7 +84,7 @@ work only.
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
 | B11 | Deployed and verified | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
 | B12 | Deployed and verified | Liquidity change decomposition (`liquidity_decomposition.py`): dL = dC − dR + dA − dP in three separate layers — quarterly-average identity change dL = d(C−R) + d(A−P) with published residual (2026Q3 +0.3 official inconsistency unresolved; 2026Q1 excess unpublished), partial autonomous signed-flow account (budget total + cash + securities net impact only; budget components memo, double-count/class/duplicate guards; signed FX/gold-net unavailable every quarter; identified/residual/completeness published), exact certified daily endpoint decompositions. Snapshot/manifest/registry (87)/liquidity waterfall+selector/tables/CSV uz/en/ru. Genuine check on live snapshot; full suite 108 tests. Next: B13 institutional structural-break registry. |
-| B13 | Implemented, unverified | Institutional structural-break registry (`structural_breaks.py`): 19 records (17 realised, 1 scheduled, 1 unresolved) across FX regime, monetary framework, policy rate, corridor, benchmark, reserve requirements, banking reform, instruments, statistical publication; announcement vs effective dates, explicit day/month/year/period/unknown precision, uz/en/ru titles/descriptions, affected registry IDs, mechanism/direction, official cbu.uz/lex.uz source URL+SHA-256+retrieval, verification status, dummy/sample-split/annotation-only flags. Snapshot/manifest/registry (`structural_break_ids` per indicator)/toggleable chart annotations/timeline table+CSV uz/en/ru. Corridor introduction date unresolved; reserve-base expansion to 2030 scheduled, never realised. Full suite 114 tests. Next: B14 reproducible automated commentary. |
+| B13 | Deployed and verified | Institutional structural-break registry (`structural_breaks.py`): 19 records (17 realised, 1 scheduled, 1 unresolved) across FX regime, monetary framework, policy rate, corridor, benchmark, reserve requirements, banking reform, instruments, statistical publication; announcement vs effective dates, explicit day/month/year/period/unknown precision, uz/en/ru titles/descriptions, affected registry IDs, mechanism/direction, official cbu.uz/lex.uz source URL+SHA-256+retrieval, verification status, dummy/sample-split/annotation-only flags. Snapshot/manifest/registry (`structural_break_ids` per indicator)/toggleable chart annotations/timeline table+CSV uz/en/ru. Corridor introduction date unresolved; reserve-base expansion to 2030 scheduled, never realised. Full suite 114 tests. Next: B14 reproducible automated commentary. |
 | B14–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -608,5 +608,18 @@ work only.
   `lw-d3221e8c21eec9e7b359` (87 registry IDs, all affected IDs exist)
   and local genuine-data render. Local Playwright unavailable; CI
   browser check pending on the PR.
-- Deployment verification: pending PR/merge/release/live monitor.
+- Deployment verification: PR #26 (implementation
+  `72d5884d49a3bb91d7f0a22528385d1053e28672`, browser-test fix
+  `8e3859612b08dda0b790ad9cc915b019e879045e`; test + browser checks
+  passed after the fix) merged as
+  `f45f88058d0ede8e493ead666c7702caacc6e474`; main release run
+  51770058520 succeeded, release `lw-6f1cea12cff772bf9f71` generated
+  2026-12-25T10:37:35Z, public-data
+  `c070d031ddb00ad64608fc6ebd8164eed5f34ad7`. Live snapshot/index
+  SHA-256 match the manifest; public monitor passed (daily through
+  2026-12-24, 50/50 samples, registry 87, breaks 19 = 17 realised +
+  1 scheduled + 1 unresolved, 81 registry break references).
+  Hash-identical live index rendered locally: annotation toggles on
+  home/liquidity charts, 20-row timeline, mobile fit, no page errors;
+  direct Chromium navigation to Pages is blocked by the local proxy.
 - Next actionable task: B14 reproducible automated commentary.
