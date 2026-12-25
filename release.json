@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-d3221e8c21eec9e7b359",
-  "generated_at": "2026-12-25T10:05:43.221938+00:00",
+  "release_id": "lw-6f1cea12cff772bf9f71",
+  "generated_at": "2026-12-25T10:37:35.025178+00:00",
   "previous_release": {
-    "release_id": "lw-d2d981ff9e6c6a647760",
-    "generated_at": "2026-12-25T09:49:22.014175+00:00",
+    "release_id": "lw-d3221e8c21eec9e7b359",
+    "generated_at": "2026-12-25T10:05:43.221938+00:00",
     "schema": 1,
-    "snapshot_sha256": "b4979e5f7206bfe16bc9543480c447dfcf80fb3cec9fcfa77aa3b038a42c12c5",
+    "snapshot_sha256": "5e3a3d898ee99cbaae324ae797f6827b3b8f295ed95d27fcb2b1055d1c8629c6",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "5e3a3d898ee99cbaae324ae797f6827b3b8f295ed95d27fcb2b1055d1c8629c6",
-    "index.html": "68f0356bc71b55f27f53712be60c3c7519eba07cddc04f5ee520e35fad4c5848"
+    "snapshot.json": "caa2aec223f35c7573b0d2f605e300a256c4ac3a467dbf9d81171edb26b58d9e",
+    "index.html": "7d36c4e600e0c0b40908cc1562928d3e546443195f8ae3da46ac650475250579"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T10:05:43.221938+00:00",
+    "generated_at": "2026-12-25T10:37:35.025178+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -634,6 +634,38 @@
         }
       ]
     },
+    "structural_breaks": {
+      "schema": "liquiditywatch.structural_breaks.v1",
+      "breaks": 19,
+      "by_status": {
+        "realised": 17,
+        "scheduled": 1,
+        "unresolved": 1
+      },
+      "by_category": {
+        "banking_reform": 1,
+        "benchmark_rate": 2,
+        "fx_regime": 1,
+        "interest_rate_corridor": 2,
+        "monetary_framework": 2,
+        "monetary_instruments": 3,
+        "policy_rate": 1,
+        "reserve_requirements": 6,
+        "statistical_publication": 1
+      },
+      "annotation": 18,
+      "dummy_candidates": 13,
+      "sample_split_candidates": 7,
+      "annotation_only": 3,
+      "scheduled": [
+        "reserve_base_expansion_completion_2030"
+      ],
+      "unresolved": [
+        "corridor_introduction_unresolved"
+      ],
+      "first_effective": "2017-09-05",
+      "last_effective": "2030"
+    },
     "history": {
       "first": "2017-01-01",
       "last": "2026-06-01",
@@ -694,7 +726,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T10:04:30.991129+00:00",
+        "discovered_at": "2026-12-25T10:28:10.240285+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -1016,7 +1048,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T10:05:01.560305+00:00",
+      "retrieved_at": "2026-12-25T10:30:45.053283+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1666,7 +1698,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T10:05:38.976175+00:00",
+      "checked_at": "2026-12-25T10:35:28.388594+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -1720,10 +1752,10 @@
       "names_missing": 62
     },
     "previous_release": {
-      "release_id": "lw-d2d981ff9e6c6a647760",
-      "generated_at": "2026-12-25T09:49:22.014175+00:00",
+      "release_id": "lw-d3221e8c21eec9e7b359",
+      "generated_at": "2026-12-25T10:05:43.221938+00:00",
       "schema": 1,
-      "snapshot_sha256": "b4979e5f7206bfe16bc9543480c447dfcf80fb3cec9fcfa77aa3b038a42c12c5",
+      "snapshot_sha256": "5e3a3d898ee99cbaae324ae797f6827b3b8f295ed95d27fcb2b1055d1c8629c6",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -1744,6 +1776,6 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-d3221e8c21eec9e7b359"
+    "release_id": "lw-6f1cea12cff772bf9f71"
   }
 }
