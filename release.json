@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-7759606d133bbff6b83d",
-  "generated_at": "2026-12-25T19:29:55.737823+00:00",
+  "release_id": "lw-39b4fc77fccc1107ab46",
+  "generated_at": "2026-12-25T20:03:53.503228+00:00",
   "previous_release": {
-    "release_id": "lw-2c94f07638f0c028d0b4",
-    "generated_at": "2026-12-25T15:46:52.616566+00:00",
+    "release_id": "lw-7759606d133bbff6b83d",
+    "generated_at": "2026-12-25T19:29:55.737823+00:00",
     "schema": 1,
-    "snapshot_sha256": "ec98104490b79d7edef64fffdf6b53c82e61817d6916d8121be1d556724a962c",
+    "snapshot_sha256": "a9f5858c722a0d3ba47e16e56d0e8452af6c3ece13a84f39be4ff5a9ae2dc4fd",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "a9f5858c722a0d3ba47e16e56d0e8452af6c3ece13a84f39be4ff5a9ae2dc4fd",
-    "index.html": "fb76b79f29e9cc9285ae0fb55bab9c0ee5c015466b19a4022f0a61aefd1ea6b7"
+    "snapshot.json": "7a38b69bd6236108d36bd9b4f2043052ed6870aea5e71a0a6ffc1e24c8ce5e1f",
+    "index.html": "c7c62d8ba111a54651f84473e94cb578ea734f3ef2e218081a7dab7d0d5b8126"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T19:29:55.737823+00:00",
+    "generated_at": "2026-12-25T20:03:53.503228+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -784,6 +784,114 @@
         "quarterly": 7
       }
     },
+    "forecast_feasibility": {
+      "targets": 32,
+      "unavailable_targets": 0,
+      "decisions_by_horizon": {
+        "conditional_research": 42,
+        "go_research": 6,
+        "no_go": 33,
+        "no_go_primary_target": 9,
+        "not_a_forecast_target": 6
+      },
+      "go_research": 6,
+      "conditional_research": 42,
+      "no_go": 42,
+      "not_a_forecast_target": 6,
+      "published_forecast": "unavailable_no_go_until_b25_b26",
+      "asof": "2026-12-25"
+    },
+    "forecast_benchmarks": {
+      "targets_evaluated": 16,
+      "targets_excluded": 16,
+      "methods": [
+        "last",
+        "mean",
+        "moving_average",
+        "seasonal_naive",
+        "drift",
+        "damped_drift",
+        "ses",
+        "ar1"
+      ],
+      "diagnostic_rows": 384,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b25_b26"
+    },
+    "forecast_models": {
+      "targets_modelled": 16,
+      "targets_excluded": 16,
+      "models": [
+        "arima",
+        "sarima",
+        "ardl",
+        "var",
+        "state_space",
+        "ets_damped"
+      ],
+      "estimated_specifications": 87,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b26"
+    },
+    "forecast_backtest": {
+      "targets_evaluated": 16,
+      "targets_excluded": 16,
+      "methods": [
+        "last",
+        "mean",
+        "moving_average",
+        "seasonal_naive",
+        "drift",
+        "damped_drift",
+        "ses",
+        "ar1",
+        "arima",
+        "sarima",
+        "ardl",
+        "var",
+        "state_space",
+        "ets_damped"
+      ],
+      "backtest_rows": 672,
+      "complex_models_selected": 4,
+      "benchmarks_retained": 44,
+      "eligible_for_b26": 6,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b26"
+    },
+    "forecast_publication": {
+      "published": 6,
+      "suppressed": 4,
+      "research_only_suppressed": 4,
+      "unavailable_no_go": 9,
+      "targets": [
+        "aggregate_liquidity/daily:correspondent",
+        "derived:uzonia_policy_spread",
+        "uzonia/daily:rate"
+      ],
+      "horizons": [
+        "30d",
+        "7d"
+      ],
+      "origin": "2026-12-24",
+      "classification": "model_projection_not_official"
+    },
+    "scenario_simulator": {
+      "status": "available",
+      "baseline_date": "2026-12-21",
+      "baseline_L_tn": 109.719,
+      "presets": 8,
+      "classification": "accounting_simulation_not_prediction"
+    },
+    "forecast_operations": {
+      "state": "published",
+      "vintages": 1,
+      "current_vintage_id": "fc-36520a8f8c80178b",
+      "matured_cells": 0,
+      "degraded_cells": 0,
+      "published_cells": 6,
+      "classification": "forecast_operations_monitoring"
+    },
     "history": {
       "first": "2017-01-01",
       "last": "2026-06-01",
@@ -844,7 +952,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T19:28:56.182705+00:00",
+        "discovered_at": "2026-12-25T20:02:34.109751+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -1166,7 +1274,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T19:29:21.045074+00:00",
+      "retrieved_at": "2026-12-25T20:03:02.354084+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1816,7 +1924,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T19:29:52.737905+00:00",
+      "checked_at": "2026-12-25T20:03:37.295185+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -1848,16 +1956,17 @@
       "reason": "robots.txt retrieval failed: URLError: <urlopen error timed out>"
     },
     "indicator_registry": {
-      "indicators": 89,
+      "indicators": 96,
       "by_kind": {
         "autonomous_factor": 29,
-        "derived": 6,
+        "derived": 13,
         "published": 53,
         "research_input": 1
       },
       "by_frequency": {
-        "daily": 21,
-        "daily_monthly_quarterly": 1,
+        "daily": 24,
+        "daily_monthly": 2,
+        "daily_monthly_quarterly": 3,
         "interval": 5,
         "monthly": 14,
         "quarterly": 48
@@ -1866,9 +1975,9 @@
         "awaiting_publication": 25,
         "current": 52,
         "source_unavailable": 8,
-        "under_review": 4
+        "under_review": 11
       },
-      "names_missing": 62
+      "names_missing": 0
     },
     "commentary": {
       "items": 13,
@@ -1886,8 +1995,37 @@
       ],
       "as_of": "2026-12-24",
       "latest_quarter": "2026-Q3",
-      "input_snapshot_id": "lw-input-40228c21fc4aaabc7824",
-      "commentary_hash": "eb072f7871b0e1c991890a438947122f81282a10b80500182fb613a5461102a2"
+      "input_snapshot_id": "lw-input-0bc7fd3ae552fe1be243",
+      "commentary_hash": "aac2210e4fad81fadd879ea6305dfca6dfd62c736e68469e0105c289f0ab4d4f"
+    },
+    "downloads": {
+      "schema": 1,
+      "files": [
+        "observations_daily.csv",
+        "observations_monthly.csv",
+        "observations_quarterly.csv",
+        "observations_interval.csv",
+        "codebook.csv",
+        "sources.csv",
+        "revisions.csv",
+        "quality.csv",
+        "methodology.txt",
+        "citation.txt",
+        "manifest.json",
+        "liquiditywatch-data.xlsx",
+        "liquiditywatch-data.zip"
+      ],
+      "indicators": 96,
+      "observations": 20238,
+      "observations_by_frequency": {
+        "daily": 18963,
+        "monthly": 988,
+        "quarterly": 237,
+        "interval": 50
+      },
+      "missing_values": 4362,
+      "generated_client_side": true,
+      "missing_value_rule": "blank with quality_flag, never zero"
     },
     "homepage": {
       "schema": 1,
@@ -1901,7 +2039,7 @@
         "outlook",
         "data_quality"
       ],
-      "outlook": "unavailable_not_validated"
+      "outlook": "model_projection_eligible_cells_only"
     },
     "waterfall": {
       "schema": 1,
@@ -1915,10 +2053,10 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-2c94f07638f0c028d0b4",
-      "generated_at": "2026-12-25T15:46:52.616566+00:00",
+      "release_id": "lw-7759606d133bbff6b83d",
+      "generated_at": "2026-12-25T19:29:55.737823+00:00",
       "schema": 1,
-      "snapshot_sha256": "ec98104490b79d7edef64fffdf6b53c82e61817d6916d8121be1d556724a962c",
+      "snapshot_sha256": "a9f5858c722a0d3ba47e16e56d0e8452af6c3ece13a84f39be4ff5a9ae2dc4fd",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -1939,6 +2077,6 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-7759606d133bbff6b83d"
+    "release_id": "lw-39b4fc77fccc1107ab46"
   }
 }
