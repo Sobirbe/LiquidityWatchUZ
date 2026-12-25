@@ -607,13 +607,13 @@ function renderReports(){
  const root=E("reports"),w=reportText[lang],m=DATA?.series?.["uzonia/daily:rate"];root.replaceChildren();releaseFooter();
  if(!m?.points?.length){root.append(el("p",t("nodata")));return}
  const rates=alignedRates(m.points,DATA.policy.intervals),days=rates.filter(r=>Number.isFinite(r[1])).map(r=>r[0]),periods=reportPeriods(days,reportKind);
- const tools=el("div",undefined,"reportTools");root.append(tools);
+ const tools=el("div",undefined,"reportTools");root.append(tools);const cp=commentaryPanel();if(cp)root.append(cp);
  for(let i=0;i<3;i++){const btn=el("button",w[i+1]);btn.setAttribute("aria-pressed",reportKind===i);btn.onclick=()=>{reportKind=i;reportDate="";renderReports()};tools.append(btn)}
  if(!periods.length){root.append(el("p",t("nodata")));return}
  const [a,b,c,d]=periods.find(r=>r[1]===reportDate)||periods[0];reportDate=b;
  const select=el("select");select.id="reportDate";select.setAttribute("aria-label",w[15]);periods.forEach(([start,end])=>select.add(new Option(reportKind===2?end.slice(0,7):end,end,false,end===b)));
  select.onchange=()=>{reportDate=select.value;renderReports()};tools.append(select);
- const print=el("button",w[4]);print.onclick=()=>window.print();tools.append(print);const cp=commentaryPanel();if(cp)root.append(cp);
+ const print=el("button",w[4]);print.onclick=()=>window.print();tools.append(print);
  const period=(x,y)=>x===y?x:x+" — "+y;
  E("coverage").textContent=w[16]+" · "+(DATA.release?.generated_at?.slice(0,10)||"—");E("source").href=m.source;E("source").textContent=t("source");
  const doc=el("article",undefined,"panel");root.append(doc);

@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator("#methods table tr").count()==20
         assert page.locator("#methods button").filter(has_text="CSV").count()>=1
         # B14: commentary panel in Reports, all languages + download
-        page.locator("nav button").nth(6).click(); page.wait_for_timeout(300)
+        page.locator("nav button").nth(5).click(); page.wait_for_timeout(300)
         assert page.locator("#commentaryPanel li").count()>=1
         assert page.locator("#commentaryPanel .claim").count()>=1
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
