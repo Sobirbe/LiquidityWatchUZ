@@ -19,11 +19,11 @@ from liquiditywatch.structural_breaks import build_structural_breaks  # noqa: E4
 # Golden hashes for the deterministic text members of the download bundle
 # built from tests/test_downloads.fixture().  XLSX/ZIP containers are
 # reopened and value-checked instead: container bytes legitimately vary
-# with library versions, values must not.
+# with library versions, values must not.  manifest.json embeds the XLSX
+# hash, so it is consistency-checked below rather than golden-hashed.
 GOLDEN = {
     "citation.txt": "70523542b878446af186f2bd5cdfddf93ea67b315c3f03462eaa479db88d6c14",
     "codebook.csv": "9924b581c85f38a78b5c652736c2ce307cc2138c4c5939d4b26acf39b3edbdf2",
-    "manifest.json": "0dca578506a2fe1ad5d2485a7f0b988dc35dcc2a274b7364ebfa8673e467a88f",
     "methodology.txt": "6662955750b7fca313d62f85f8fc273697b88b11cbe3d6b96a2d9ad95aafa957",
     "observations_daily.csv": "1a8a6d1c30d5eab0d575173dcaac2c7fa04c94548b91b92077dbafd42f591591",
     "observations_interval.csv": "64110573db7cccb403ae9d58eb6398f4e6ad7febcb36b0300cb1e72351504831",
@@ -48,6 +48,8 @@ class GoldenBundleTest(unittest.TestCase):
             for name in GOLDEN:
                 self.assertEqual(z.read(name), files[name])
         manifest = json.loads(files["manifest.json"])
+        self.assertEqual({e["name"] for e in manifest["files"]},
+                         set(files) - {"manifest.json", "liquiditywatch-data.zip"})
         for entry in manifest["files"]:
             payload = files[entry["name"]]
             self.assertEqual(entry["sha256"], hashlib.sha256(payload).hexdigest())
