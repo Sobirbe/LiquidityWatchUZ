@@ -78,7 +78,7 @@ work only.
 | B04 | Deployed and verified | Automatic discovery/extraction of official CBU Money Market and Liquidity Reviews (2025Q1–2026Q3, 141 validated observations): structural liquidity, reserve averaging, correspondent balances, excess liquidity, net policy position, deposit/repo/intraday operations, interbank turnover, concentration/HHI, budget/cash/government-securities/gold/FX autonomous factors where stated. Measure types separated (quarterly-average stock/daily balance, cumulative quarterly flow/volume, end-period); page references, evidence, SHA-256 provenance; conflicts and arithmetic failures quarantined; missing fields unavailable, never zero. Release import with baseline preservation on source failure; snapshot/catalogue integration. Next: B05 CBUSS compatibility. |
 | B05 | Deployed and verified | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
 | B06 | Deployed and verified | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
-| B07 | Tested | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
+| B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
 | B08–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -246,7 +246,16 @@ work only.
   `docs/RECOVERY.md` (new), `docs/DATA_REFRESH_POLICY.md`, `README.md`,
   `PROJECT_PROGRESS.md`.
 - Base commit: `3499a74490452f14a22d93d9e2befaf91059ca7b` (B06 progress
-  merge); implementation/merge SHAs recorded after shipping.
+  merge); implementation commit
+  `27d4af7e9aa4e8d4c2805fe17006a9b8fa567844`, PR #13 merged as
+  `e75fc94886f4fef5b4d3af50fb735c4217ba5e60`. Release persisted public-data
+  `3375488d1e0b21dd930e8c37614c65bd29cc80d0` (generated
+  2026-12-25T07:18:22Z, release_id `lw-de8209e43c7f359cb77d`); live
+  manifest/snapshot/index hashes match persisted files, previous-release
+  chain anchors the B06 snapshot SHA-256, revision log shows zero
+  added/removed/revised values versus baseline, daily through 2026-12-24,
+  50/50 samples, registry 54 (44 current/10 awaiting), public monitor
+  passed against persisted manifest.
 - Implementation: candidate packages are staged on the same filesystem,
   fsynced, verified (exact 4-file set, non-empty, JSON parses, SHA-256 of
   snapshot/index match manifest, audit/manifest agree, release chain and
@@ -270,12 +279,14 @@ work only.
   snapshot, hash mismatch and a mid-write source failure all leave the
   last-known-good package byte-identical with no staging residue; corrupt
   candidate promotion is refused; replaced package retained as backup.
-- Sprint 1 gate: targeted acquisition/parser/reconciliation suites plus
-  full regression (counts recorded after shipping); genuine official
-  retrieval is exercised by the main-branch release build (50 sampled CBU
-  cells) before persistence; failed-update preservation demonstrated by
-  the simulations above and by baseline-preserving discovery/review/CBUSS
-  handling from B01–B05.
+- Sprint 1 gate: targeted acquisition/parser/reconciliation suite 60
+  tests passed; full regression 77 tests passed; PR #13 checks all green
+  (test x2, policy, sample, backfill, audit). Genuine official retrieval
+  exercised by the main-branch release build (50/50 sampled CBU cells,
+  bulletin discovery, quarterly reviews validated) before persistence;
+  failed-update preservation demonstrated by the simulations above and by
+  baseline-preserving discovery/review/CBUSS handling from B01–B05.
+  Sprint 1 (B01–B07) gate passed.
 - Limitations: GitHub Pages deployment is a separate step from the atomic
   `public-data` commit, so live can lag the verified branch after a deploy
   failure; the public monitor detects the hash mismatch and dashboard
