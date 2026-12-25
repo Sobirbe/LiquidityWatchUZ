@@ -58,10 +58,18 @@ HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_
 HOMEPAGE={"schema":1,"sections":["current_conditions","structural_liquidity",
  "momentum_funding_pressure","policy_stance","drivers","history","outlook",
  "data_quality"],"outlook":"unavailable_not_validated"}
+# B16 interactive contribution waterfall: three separate layers, an
+# unavailable step breaks the bridge and is never entered as zero.
+WATERFALL={"schema":1,"layers":["quarterly_identity","autonomous_account",
+ "certified_daily_endpoints"],"unavailable_step":"breaks_bridge_not_zero",
+ "residual":"hatched_labelled","daily_endpoints":"certified_dates_only"}
 def validate(data,previous=None,today=None):
     homepage=data.get("release",{}).get("homepage")
     if homepage is not None and homepage!=HOMEPAGE:
         raise ValueError("Homepage manifest summary mismatch")
+    waterfall=data.get("release",{}).get("waterfall")
+    if waterfall is not None and waterfall!=WATERFALL:
+        raise ValueError("Waterfall manifest summary mismatch")
     today=today or date.today()
     if data.get("release",{}).get("schema",1)!=1:
         raise ValueError("Unexpected candidate release schema")
@@ -391,6 +399,7 @@ def build(root,output,previous=None,full=False):
     data["commentary"]=commentary
     meta["commentary"]=commentary_summary(commentary)
     meta["homepage"]=HOMEPAGE
+    meta["waterfall"]=WATERFALL
     print(json.dumps({"commentary":meta["commentary"]}),flush=True)
     meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
     meta["revision_log"]=revision_log(baseline,data)
