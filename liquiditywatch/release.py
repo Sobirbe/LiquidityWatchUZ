@@ -31,6 +31,10 @@ from liquiditywatch.benchmark_reconciliation import (
     build_reconciliation,summary as reconciliation_summary,
     validate_reconciliation,
 )
+from liquiditywatch.autonomous_factors import (
+    RESERVE_PAGE,build_autonomous_factors,
+    summary as autonomous_summary,validate_autonomous_factors,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -133,6 +137,16 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("structural_reconciliation")
         if manifest_summary is not None and manifest_summary!=reconciliation_summary(reconciliation):
             raise ValueError("Structural reconciliation manifest summary mismatch")
+    autonomous=data.get("autonomous_factors")
+    if previous and previous.get("autonomous_factors") and autonomous is None:
+        raise ValueError("Autonomous-factor coverage regressed")
+    if autonomous is not None:
+        validate_autonomous_factors(
+            autonomous,data.get("quarterly_reviews",[]),
+            previous.get("autonomous_factors") if previous else None)
+        manifest_summary=data.get("release",{}).get("autonomous_factors")
+        if manifest_summary is not None and manifest_summary!=autonomous_summary(autonomous):
+            raise ValueError("Autonomous-factor manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -175,19 +189,19 @@ def history_refresh_decision(baseline,fetcher,today=None):
     except Exception as exc:
         return False,{"status":"unavailable","source":STATISTICS_PAGE,
                       "reason":f"{type(exc).__name__}: {exc}",
-                      "preserved_history_last":history.get("last")}
+                      "preserved_history_last":history.get("last")},None
     audit=dict(selected.audit)
     audit["discovered_editions"]=len(discovery.editions)
     audit["listing_quarantined"]=list(discovery.quarantined)
     previous_last=history.get("last")
     if previous_last is None or selected.edition.reporting_end.isoformat()>previous_last:
         audit["change"]="new_publication"
-        return True,audit
+        return True,audit,selected
     if workbook.get("status")=="unavailable" or workbook.get("sha256")!=selected.sha256:
         audit["change"]="revised_or_previously_unavailable_publication"
-        return True,audit
+        return True,audit,selected
     audit["change"]="unchanged"
-    return False,audit
+    return False,audit,selected
 
 def build(root,output,previous=None,full=False):
     root=Path(root)
@@ -210,11 +224,22 @@ def build(root,output,previous=None,full=False):
     history_dir=root/"bulletins"
     history_dir.mkdir(parents=True,exist_ok=True)
     discovery_audit=None
+    selected_workbook=None
     if baseline is not None and not full:
-        need_history,discovery_audit=history_refresh_decision(baseline,fetcher)
+        need_history,discovery_audit,selected_workbook=history_refresh_decision(baseline,fetcher)
         print(json.dumps({"bulletin_discovery":discovery_audit}),flush=True)
     else:
         need_history=True
+        try:
+            discovery=discover_editions(fetcher)
+            selected_workbook=select_validated_workbook(
+                latest_editions(discovery),fetcher,
+                lambda payload,expected_end,when: read_workbook(
+                    payload,expected_end=expected_end,today=when))
+            discovery_audit=dict(selected_workbook.audit)
+        except Exception as exc:
+            discovery_audit={"status":"unavailable","source":STATISTICS_PAGE,
+                             "reason":f"{type(exc).__name__}: {exc}"}
     if need_history:
         args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"]
         if not full: args.append("--allow-workbook-unavailable")
@@ -273,9 +298,25 @@ def build(root,output,previous=None,full=False):
         "coverage":{k:structural["coverage"][k] for k in ("first","last","observations","numeric","missing")},
         "latest_available":structural["latest_available"],
         "missing_reasons":structural["coverage"]["missing_reasons"]}}),flush=True)
+    try:
+        reserve_page_payload=fetcher.fetch(RESERVE_PAGE,2_000_000)
+    except Exception:
+        reserve_page_payload=None
+    autonomous=build_autonomous_factors(
+        data.get("quarterly_reviews",[]),
+        workbook_payload=(selected_workbook.payload
+                          if selected_workbook else None),
+        workbook_url=(selected_workbook.url if selected_workbook else None),
+        reserve_page_payload=reserve_page_payload,
+        baseline=(baseline.get("autonomous_factors") if baseline else None))
+    data["autonomous_factors"]=autonomous
+    print(json.dumps({"autonomous_factors":autonomous["summary"],
+                      "audit":autonomous["audit"]}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
+          "autonomous_factors":autonomous_summary(autonomous),
+          "autonomous_factor_audit":autonomous["audit"],
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,

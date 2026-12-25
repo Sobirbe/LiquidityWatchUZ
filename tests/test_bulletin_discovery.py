@@ -163,7 +163,7 @@ class BulletinDiscoveryTest(unittest.TestCase):
             "last": "2026-06-01",
             "workbook": {"sha256": "old", "reporting_end": "2026-06-01"},
         }}}
-        need, audit = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
+        need, audit, _selected = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
         self.assertTrue(need)
         self.assertEqual(audit["change"], "new_publication")
 
@@ -171,17 +171,17 @@ class BulletinDiscoveryTest(unittest.TestCase):
             "last": "2027-03-01",
             "workbook": {"sha256": audit["sha256"], "reporting_end": "2027-03-01"},
         })
-        need, audit = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
+        need, audit, _selected = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
         self.assertFalse(need)
         self.assertEqual(audit["change"], "unchanged")
 
         baseline["release"]["history"]["workbook"]["sha256"] = "different"
-        need, audit = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
+        need, audit, _selected = history_refresh_decision(baseline, fetcher, today=date(2027, 4, 1))
         self.assertTrue(need)
         self.assertEqual(audit["change"], "revised_or_previously_unavailable_publication")
 
         failing = FakeFetcher({STATISTICS_PAGE: OSError("source unavailable")})
-        need, audit = history_refresh_decision(baseline, failing, today=date(2027, 4, 1))
+        need, audit, _selected = history_refresh_decision(baseline, failing, today=date(2027, 4, 1))
         self.assertFalse(need)
         self.assertEqual(audit["status"], "unavailable")
         self.assertEqual(audit["preserved_history_last"], "2027-03-01")

@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from liquiditywatch.daily import SOURCES
 from liquiditywatch.daily_definitions import daily_definition, validate_daily_definitions
 from liquiditywatch.liquidity_review import INDICATORS as REVIEW_INDICATORS, REQUIRED as REVIEW_REQUIRED
+from liquiditywatch.autonomous_factors import FACTORS as AUTONOMOUS_FACTORS
 
 STATUSES = (
     "current", "awaiting_publication", "delayed", "source_unavailable",
@@ -56,6 +57,8 @@ NAMES = {
         "Tarkibiy likvidlik (hisoblangan)", "Structural liquidity (derived)",
         "Структурная ликвидность (расчётная)"),
 }
+for _row in AUTONOMOUS_FACTORS:
+    NAMES[f"factor:{_row[0]}"] = _row[1]
 for _source, _prefix in (("interbank_deposits", ("Depozit", "Deposits", "Депозиты")),
                          ("interbank_repo", ("REPO", "REPO", "РЕПО"))):
     for _item, _labels in {
@@ -93,6 +96,7 @@ REVISION_POLICIES = {
     "policy": "Workbook reconciled with bulletin; disputed spans quarantined from the published intervals.",
     "remittance": "Pinned reviewed RemitWatch snapshot with blob identities; revisions imported only after explicit review.",
     "derived": "Recomputed from verified dependencies; inherits the least-fresh dependency status.",
+    "autonomous": "Factor-specific policy in the autonomous-factor registry (observed contribution/flow/stock/proxy/parameter/unavailable).",
 }
 
 
@@ -222,6 +226,8 @@ def expected_indicator_ids(data, research=None):
                 "derived:implied_reserve_averaging_target"))
     if data.get("structural_liquidity"):
         ids.add("derived:structural_liquidity")
+    for factor in (data.get("autonomous_factors") or {}).get("factors", []):
+        ids.add(f"factor:{factor['id']}")
     return ids
 
 
@@ -429,6 +435,52 @@ def build_registry(data, meta, research=None, today=None):
             reason=("blank provision semantics unresolved; identity "
                     "unavailable on blank-provision days, never zero-filled"),
         ))
+
+    autonomous = data.get("autonomous_factors") or {}
+    latest_review_quarter = max(
+        (row["quarter"] for row in reviews), default=None)
+    for factor in autonomous.get("factors", []):
+        coverage = factor["coverage"]
+        latest = coverage["last"]
+        frequency = factor["frequency"]
+        if frequency == "monthly":
+            rule = "monthly_bulletin"
+            age = (month_age(date.fromisoformat(latest), today)
+                   if latest else 999)
+        elif frequency == "interval":
+            rule = "interval"
+            age = 0 if latest else 999
+        else:
+            rule = "quarterly"
+            age = (completed_quarters_behind(latest, today)
+                   if latest else 999)
+        sparse = (frequency == "quarterly" and latest
+                  and latest_review_quarter
+                  and latest < latest_review_quarter)
+        entry = _entry(
+            f"factor:{factor['id']}", kind="autonomous_factor",
+            english=factor["names"]["en"],
+            source_url=(factor["latest"] or {}).get("source"),
+            adapter=factor["source_adapter"], frequency=frequency,
+            unit=factor["unit"], measure_type=factor["measure_type"],
+            definition=factor["definition"], rule=rule, age=age,
+            latest=latest, retrieval=retrieval if latest else None,
+            coverage={"first": coverage["first"], "last": latest,
+                      "observations": coverage["observations"],
+                      "numeric": coverage["observations"], "missing": 0},
+            revision="autonomous",
+            validation=factor["validation_status"],
+            source_status=("unavailable" if factor["status"]
+                           in ("unavailable", "source_unavailable")
+                           else "validated"),
+            explicit_status=("under_review" if factor["status"]
+                             == "under_review" else None),
+            reason=(f"autonomous factor class {factor['class']}; "
+                    f"sign convention {factor['sign_convention']}"),
+        )
+        if sparse and entry["freshness"]["status"] == "delayed":
+            entry["freshness"]["status"] = "awaiting_publication"
+        entries.append(entry)
 
     registry = {
         "schema": 1, "generated_at": retrieval, "as_of": today.isoformat(),
