@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from liquiditywatch.daily import SOURCES
+from liquiditywatch.daily_definitions import daily_definition, validate_daily_definitions
 from liquiditywatch.liquidity_review import INDICATORS as REVIEW_INDICATORS, REQUIRED as REVIEW_REQUIRED
 
 STATUSES = (
@@ -156,7 +157,8 @@ def _coverage(periods, values):
 def _entry(identifier, *, kind, english, source_url, adapter, frequency, unit,
            measure_type, definition, rule, age, latest, retrieval, coverage,
            revision, validation, dependencies=(), source_status="validated",
-           explicit_status=None, reason=None, publisher="Central Bank of Uzbekistan"):
+           explicit_status=None, reason=None, publisher="Central Bank of Uzbekistan",
+           definition_verification=None):
     names, missing = _names(identifier, english)
     status = freshness_status(rule, age, source_status=source_status,
                               explicit_status=explicit_status)
@@ -170,6 +172,11 @@ def _entry(identifier, *, kind, english, source_url, adapter, frequency, unit,
         "latest_successful_retrieval": retrieval,
         "coverage": coverage, "revision_policy": REVISION_POLICIES[revision],
         "validation_status": validation, "dependencies": list(dependencies),
+        "definition_verification": definition_verification or {
+            "status": "not_daily_scope_b08", "stock_flow": None,
+            "currency": None, "blank_semantics": None, "evidence": [],
+            "structural_identity_role": None,
+            "identity_input_status": "not_an_input"},
         "freshness": {"status": status, "age": age,
                       "age_unit": LAG_RULES[rule]["unit"],
                       "reason": reason or status.replace("_", " ")},
@@ -214,6 +221,7 @@ def expected_indicator_ids(data, research=None):
 
 
 def build_registry(data, meta, research=None, today=None):
+    validate_daily_definitions()
     generated = datetime.fromisoformat(meta["generated_at"])
     today = today or generated.astimezone(TASHKENT).date()
     retrieval = meta["generated_at"]
@@ -227,14 +235,26 @@ def build_registry(data, meta, research=None, today=None):
         values = [point[1] for point in points]
         latest = date.fromisoformat(periods[-1])
         monthly = key.startswith("historical/monthly:")
+        verified = None if monthly else daily_definition(key)
         rule = "monthly_bulletin" if monthly else "daily"
         age = month_age(latest, today) if monthly else business_day_age(latest, today)
         entries.append(_entry(
             key, kind="published", english=key, source_url=series.get("source"),
             adapter="bulletin_discovery+history_reconcile" if monthly else "daily_export",
-            frequency="monthly" if monthly else "daily", unit=_series_unit(key),
-            measure_type="monthly_table_4_1_1" if monthly else "daily_observation",
-            definition=_series_definition(key), rule=rule, age=age,
+            frequency="monthly" if monthly else "daily",
+            unit=verified["unit"] if verified else _series_unit(key),
+            measure_type="monthly_table_4_1_1" if monthly else verified["measure_type"],
+            definition=verified["definition"] if verified else _series_definition(key),
+            definition_verification=({
+                "status": verified["definition_status"],
+                "stock_flow": verified["stock_flow"],
+                "currency": verified["currency"],
+                "blank_semantics": verified["blank_semantics"],
+                "evidence": verified["evidence"],
+                "structural_identity_role": verified["structural_identity_role"],
+                "identity_input_status": verified["identity_input_status"],
+            } if verified else None),
+            rule=rule, age=age,
             latest=periods[-1], retrieval=retrieval,
             coverage=_coverage(periods, values),
             revision="monthly_bulletin" if monthly else "daily",
@@ -399,7 +419,8 @@ def validate_registry(registry, data, research=None):
     required = {"id", "kind", "names", "name_missing", "source", "frequency",
                 "unit", "measure_type", "definition", "expected_publication_lag",
                 "latest_observation", "latest_successful_retrieval", "coverage",
-                "revision_policy", "validation_status", "dependencies", "freshness"}
+                "revision_policy", "validation_status", "dependencies", "freshness",
+                "definition_verification"}
     for entry in entries:
         if set(entry) != required:
             raise ValueError(f"Registry entry fields mismatch: {entry.get('id')}")
@@ -416,6 +437,16 @@ def validate_registry(registry, data, research=None):
             raise ValueError(f"Registry dependency missing: {entry['id']}")
         if entry["kind"] == "derived" and not entry["dependencies"]:
             raise ValueError(f"Derived indicator without dependencies: {entry['id']}")
+        verification = entry["definition_verification"]
+        if entry["frequency"] == "daily" and entry["kind"] == "published":
+            record = daily_definition(entry["id"])
+            if record is None or verification["status"] != record["definition_status"] \
+                    or entry["measure_type"] != record["measure_type"] \
+                    or entry["unit"] != record["unit"] \
+                    or verification["stock_flow"] != record["stock_flow"] \
+                    or verification["currency"] != record["currency"] \
+                    or not verification["evidence"]:
+                raise ValueError(f"Daily definition verification mismatch: {entry['id']}")
     if registry.get("summary") != registry_summary(registry):
         raise ValueError("Indicator registry summary mismatch")
     return True
