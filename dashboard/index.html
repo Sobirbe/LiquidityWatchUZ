@@ -91,6 +91,23 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 .dyn-panel{margin-top:16px}
 .dyn-panel h2{text-align:center}
 @media(max-width:800px){.dyn input[type=date]{max-width:140px}.dyn .dyn-chip{font-size:13px;padding:4px 9px}}
+#landing{max-width:1180px;text-align:left}
+#landing .home-intro{text-align:center;max-width:900px}
+.home-sec{margin:26px 0}.home-sec>h2{text-align:center;margin:0 0 14px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.home-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.home-card small{display:block;color:var(--muted);font-size:13px}
+.home-card strong{display:block;font:700 30px Georgia,serif;margin:5px 0;line-height:1.15;overflow-wrap:anywhere}
+.home-card strong span{font:13px var(--face);color:var(--muted);font-weight:400}
+.home-meta{font-size:13px;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}
+.home-card a{font-size:13px}
+.home-note{text-align:center;font-size:14px;color:#44565d;margin:12px auto 0;max-width:900px}
+.home-link{display:flex;justify-content:center;margin-top:14px}
+.home-link button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:600;color:#184d75}
+.home-link button:hover,.home-link button:focus-visible{background:#eaf2f9}
+.home-table{max-width:680px;margin:0 auto;overflow-x:auto}
+.home-table td:first-child,.home-table th:first-child{text-align:left}
+@media(max-width:800px){.home-card strong{font-size:24px}.home-sec{margin:20px 0}}
 </style></head><body>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><nav id="nav" role="tablist" aria-label="Sections"></nav><label><span class="sr">Language</span><select id="lang"><option value="uz-Cyrl" lang="uz-Cyrl">Ўзбекча</option><option value="uz-Latn" lang="uz-Latn">Özbekça</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
 <main><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
@@ -99,9 +116,9 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 "use strict";
 const DATA=/*__LIQUIDITY_DATA__*/null;
 const I={
-uz:{sub:"O‘zbekiston pul bozori va bank likvidligi",tabs:["Umumiy sharh","Pul bozori","Likvidlik","Tarix"],titles:["Pul bozoridagi foiz stavkalari","Banklararo operatsiyalar","Bank tizimining likvidligi","Tarixiy ko‘rsatkichlar"],private:"Ma’lumotlarning mahalliy nusxasi",period:"Davr",all:"Barchasi",last:"So‘nggi 90 kun",table:"So‘nggi kuzatuvlar",date:"Sana",source:"Manba: Markaziy bank",blank:"—",note:"Ko‘rsatilmagan qiymat nol degani emas. Tarkibiy likvidlik faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi. Mahalliy nusxa avtomatik yangilanmaydi.",unit:"mlrd so‘m",rates:"UZONIA",index:"UZONIA indeksi",deposit:"Depozit",repo:"REPO",balances:"Qoldiqlar",deviation:"Zaxira tafovuti",historical:"Oylik depozitlar",policy:"Asosiy stavka / qayta moliyalash stavkasi",weekly:"7 kunlik",monthly:"30 kunlik",quarter:"90 kunlik",semiannual:"180 kunlik",overnight:"Overnayt",d27:"2–7 kun",d830:"8–30 kun",over30:"30 kundan ortiq",corr:"Vakillik hisobvaraqlari",abs:"Likvidlikni jalb etish",prov:"Likvidlik berish",turnover:"Aylanma",balance:"Qoldiq",weighted:"O‘rtacha vaznli foiz stavkasi",nodata:"Bu davr uchun ma’lumot yo‘q",asof:"Ma’lumot sanasi"},
-en:{sub:"Uzbekistan money market and banking liquidity",tabs:["Overview","Money market","Liquidity","History"],titles:["Money market interest rates","Interbank operations","Banking system liquidity","Historical indicators"],private:"Private data snapshot",period:"Period",all:"All dates",last:"Last 90 days",table:"Latest observations",date:"Date",source:"Source: Central Bank",blank:"—",note:"Blank = unavailable, not zero. Structural liquidity is calculated only where all inputs are published. Local snapshot, not live.",unit:"bn UZS",rates:"UZONIA",index:"UZONIA index",deposit:"Deposits",repo:"REPO",balances:"Balances",deviation:"Reserve deviation",historical:"Monthly deposits",policy:"Policy / refinancing rate",weekly:"7 days",monthly:"30 days",quarter:"90 days",semiannual:"180 days",overnight:"Overnight",d27:"2–7 days",d830:"8–30 days",over30:"Over 30 days",corr:"Correspondent accounts",abs:"Absorption",prov:"Provision",turnover:"Turnover",balance:"Outstanding",weighted:"Weighted rate",nodata:"No observations in this period",asof:"Data date"},
-ru:{sub:"Денежный рынок и банковская ликвидность Узбекистана",tabs:["Обзор","Денежный рынок","Ликвидность","История"],titles:["Ставки денежного рынка","Межбанковские операции","Ликвидность банковской системы","Исторические показатели"],private:"Локальный снимок данных",period:"Период",all:"Все даты",last:"Последние 90 дней",table:"Последние наблюдения",date:"Дата",source:"Источник: Центральный банк",blank:"—",note:"Пустая ячейка — нет данных, не ноль. Структурная ликвидность рассчитывается только при наличии всех входных данных. Локальная копия, не онлайн.",unit:"млрд сум",rates:"UZONIA",index:"Индекс UZONIA",deposit:"Депозиты",repo:"РЕПО",balances:"Остатки",deviation:"Отклонение резервов",historical:"Месячные депозиты",policy:"Основная ставка / рефинансирование",weekly:"7 дней",monthly:"30 дней",quarter:"90 дней",semiannual:"180 дней",overnight:"Овернайт",d27:"2–7 дней",d830:"8–30 дней",over30:"Более 30 дней",corr:"Корреспондентские счета",abs:"Абсорбирование",prov:"Предоставление",turnover:"Оборот",balance:"Остаток",weighted:"Средневзвешенная ставка",nodata:"Нет наблюдений за период",asof:"Дата данных"}};
+uz:{sub:"O‘zbekiston pul bozori va bank likvidligi",tabs:["Umumiy sharh","Pul bozori","Likvidlik","Tarix"],titles:["Bank likvidligi: asosiy ko‘rsatkichlar","Banklararo operatsiyalar","Bank tizimining likvidligi","Tarixiy ko‘rsatkichlar"],private:"Ma’lumotlarning mahalliy nusxasi",period:"Davr",all:"Barchasi",last:"So‘nggi 90 kun",table:"So‘nggi kuzatuvlar",date:"Sana",source:"Manba: Markaziy bank",blank:"—",note:"Ko‘rsatilmagan qiymat nol degani emas. Tarkibiy likvidlik faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi. Mahalliy nusxa avtomatik yangilanmaydi.",unit:"mlrd so‘m",rates:"UZONIA",index:"UZONIA indeksi",deposit:"Depozit",repo:"REPO",balances:"Qoldiqlar",deviation:"Zaxira tafovuti",historical:"Oylik depozitlar",policy:"Asosiy stavka / qayta moliyalash stavkasi",weekly:"7 kunlik",monthly:"30 kunlik",quarter:"90 kunlik",semiannual:"180 kunlik",overnight:"Overnayt",d27:"2–7 kun",d830:"8–30 kun",over30:"30 kundan ortiq",corr:"Vakillik hisobvaraqlari",abs:"Likvidlikni jalb etish",prov:"Likvidlik berish",turnover:"Aylanma",balance:"Qoldiq",weighted:"O‘rtacha vaznli foiz stavkasi",nodata:"Bu davr uchun ma’lumot yo‘q",asof:"Ma’lumot sanasi"},
+en:{sub:"Uzbekistan money market and banking liquidity",tabs:["Overview","Money market","Liquidity","History"],titles:["Banking liquidity at a glance","Interbank operations","Banking system liquidity","Historical indicators"],private:"Private data snapshot",period:"Period",all:"All dates",last:"Last 90 days",table:"Latest observations",date:"Date",source:"Source: Central Bank",blank:"—",note:"Blank = unavailable, not zero. Structural liquidity is calculated only where all inputs are published. Local snapshot, not live.",unit:"bn UZS",rates:"UZONIA",index:"UZONIA index",deposit:"Deposits",repo:"REPO",balances:"Balances",deviation:"Reserve deviation",historical:"Monthly deposits",policy:"Policy / refinancing rate",weekly:"7 days",monthly:"30 days",quarter:"90 days",semiannual:"180 days",overnight:"Overnight",d27:"2–7 days",d830:"8–30 days",over30:"Over 30 days",corr:"Correspondent accounts",abs:"Absorption",prov:"Provision",turnover:"Turnover",balance:"Outstanding",weighted:"Weighted rate",nodata:"No observations in this period",asof:"Data date"},
+ru:{sub:"Денежный рынок и банковская ликвидность Узбекистана",tabs:["Обзор","Денежный рынок","Ликвидность","История"],titles:["Банковская ликвидность: главное","Межбанковские операции","Ликвидность банковской системы","Исторические показатели"],private:"Локальный снимок данных",period:"Период",all:"Все даты",last:"Последние 90 дней",table:"Последние наблюдения",date:"Дата",source:"Источник: Центральный банк",blank:"—",note:"Пустая ячейка — нет данных, не ноль. Структурная ликвидность рассчитывается только при наличии всех входных данных. Локальная копия, не онлайн.",unit:"млрд сум",rates:"UZONIA",index:"Индекс UZONIA",deposit:"Депозиты",repo:"РЕПО",balances:"Остатки",deviation:"Отклонение резервов",historical:"Месячные депозиты",policy:"Основная ставка / рефинансирование",weekly:"7 дней",monthly:"30 дней",quarter:"90 дней",semiannual:"180 дней",overnight:"Овернайт",d27:"2–7 дней",d830:"8–30 дней",over30:"Более 30 дней",corr:"Корреспондентские счета",abs:"Абсорбирование",prov:"Предоставление",turnover:"Оборот",balance:"Остаток",weighted:"Средневзвешенная ставка",nodata:"Нет наблюдений за период",asof:"Дата данных"}};
 Object.assign(I.uz,{concentration:"Konsentratsiya",concentrationTitle:"Banklararo bozor konsentratsiyasi",concentrationSub:"Eng faol uchta bankning jami ulushi (%)",borrow:"Likvidlik jalb etish",lend:"Likvidlik berish",others:"Qolgan banklar",change:"Avvalgi chorakka nisbatan",pp:"f.b.",ringHistory:"Choraklar bo‘yicha",ringInfo:"Halqalarda likvidlikni eng ko‘p jalb qilgan va bergan uchta bankning jami ulushi ko‘rsatilgan. Banklar o‘rtasidagi aloqalarni aniqlash uchun har bir bank juftligi bo‘yicha bitimlar ma’lumotlari kerak. Bunday ma’lumotlar bo‘lmagani sababli aloqalar tasvirlanmagan.",conflict:"Manbalardagi qiymatlar mos kelmagan davrlar grafikda aks ettirilmagan."});
 Object.assign(I.en,{concentration:"Concentration",concentrationTitle:"Interbank market concentration",concentrationSub:"Share of the three most active banks, %",borrow:"Liquidity borrowing",lend:"Liquidity lending",others:"Other banks",change:"Change from previous quarter",pp:"pp",ringHistory:"Quarterly history",ringInfo:"These rings show the combined share of the three most active banks. The CBU’s bank-to-bank chord diagrams require bilateral bank-level flows; such flows are not inferred here.",conflict:"Dates disputed between sources are excluded."});
 Object.assign(I.ru,{concentration:"Концентрация",concentrationTitle:"Концентрация межбанковского рынка",concentrationSub:"Доля трёх наиболее активных банков, %",borrow:"Привлечение ликвидности",lend:"Предоставление ликвидности",others:"Остальные банки",change:"Изменение к предыдущему кварталу",pp:"п.п.",ringHistory:"Динамика по кварталам",ringInfo:"Кольца показывают общую долю трёх наиболее активных банков. Для диаграмм межбанковских связей ЦБ нужны двусторонние данные по банкам; здесь они не оцениваются.",conflict:"Даты с расхождениями между источниками исключены."});
@@ -904,6 +921,160 @@ let curGroup=0;
 function groupOf(){if(GROUPS[curGroup].tabs.includes(tab))return curGroup;curGroup=GROUPS.findIndex(g=>g.tabs.includes(tab));return curGroup}
 function goTab(i){tab=i;analysisMode=0;choice=0;range=i===3?"all":"90";render()}
 
+const homeText={
+uz:{current:"Bugungi holat",structural:"Tarkibiy likvidlik",momentum:"Dinamika va moliyalashtirish bosimi",stance:"Pul-kredit siyosati holati",drivers:"Omillar",history:"Tarix: choraklik o‘rtacha tarkibiy likvidlik",outlook:"Prognoz",quality:"Ma’lumotlar sifati va dolzarbligi",
+spread:"UZONIA − asosiy stavka",certified:"Kunlik tarkibiy likvidlik (hisoblangan)",officialQ:"Rasmiy choraklik o‘rtacha",excess:"Ortiqcha korrespondent qoldiq (C−R)",
+coverage:"qamrov",days:"kun",unavailableOn:"qiymat mavjud emas (bo‘sh katak nol emas)",changeQ:"oldingi chorakka nisbatan",
+dL:"Tarkibiy likvidlik o‘zgarishi (sertifikatlangan kunlar)",uzonia30:"UZONIA o‘zgarishi, 30 kuzatuv",turnover:"Banklararo aylanma, e’lon qilingan kataklar yig‘indisi",
+turnoverNote:"Bo‘sh kataklar chiqarib tashlangan; yig‘indi to‘liq aylanma emas, pastki chegara. Taqqoslash — oldingi 20 kun medianasi",
+median20:"oldingi 20 kun medianasi",cells:"katak e’lon qilingan",concBorrow:"Eng faol 3 bank ulushi: jalb etish",concLend:"Eng faol 3 bank ulushi: berish",
+since:"amal qilish boshlanishi",absorption:"Absorbsiya qoldig‘i",provision:"Likvidlik berish qoldig‘i",lastNumeric:"so‘nggi sonli qiymat",
+corridor:"Foiz koridori chegaralari tekshirilgan nusxada yo‘q; faqat asosiy stavka va spred ko‘rsatilgan.",
+identified:"Aniqlangan avtonom omillar",residual:"Qoldiq (tushuntirilmagan qism)",completeness:"To‘liqlik",named:"nomlangan omil",
+driversNote:"Byudjet, naqd pul va qimmatli qog‘ozlar bo‘yicha e’lon qilingan ishorali hissalar; FX va oltin bo‘yicha ishorali oqim mavjud emas, shuning uchun hisob qisman.",
+quarter:"Chorak",benchmark:"Rasmiy o‘rtacha, trln so‘m",recon:"Solishtirish holati",
+reconStatus:{reconciled_provisional:"mos (shartli)",close:"yaqin",unresolved:"aniqlanmagan",reconciled:"mos"},
+outlookText:"Prognoz mavjud emas: model hali tekshirilmagan, shuning uchun kelajak qiymatlar e’lon qilinmaydi.",
+indicators:"ko‘rsatkich",dailyThrough:"Kunlik ma’lumotlar",samples:"namuna tekshiruvi",generated:"Nusxa yaratilgan",
+toLiquidity:"Likvidlik bo‘limi",toReports:"Hisobotlar",toMethods:"Metodologiya",source:"Manba",trln:"trln so‘m",pp:"f.b.",reserveNC:"Zaxira talabi: milliy valyuta",reserveFX:"Zaxira talabi: xorijiy valyuta",averaging:"O‘rtachalash koeffitsiyenti",bn:"mlrd so‘m"},
+en:{current:"Current conditions",structural:"Structural liquidity",momentum:"Momentum and funding pressure",stance:"Policy stance",drivers:"Drivers",history:"History: quarterly-average structural liquidity",outlook:"Outlook",quality:"Data quality and freshness",
+spread:"UZONIA − policy rate",certified:"Daily structural liquidity (derived)",officialQ:"Official quarterly average",excess:"Excess correspondent balances (C−R)",
+coverage:"coverage",days:"days",unavailableOn:"value unavailable (blank is not zero)",changeQ:"vs previous quarter",
+dL:"Change in structural liquidity (certified days)",uzonia30:"UZONIA change, 30 observations",turnover:"Interbank turnover, sum of reported cells",
+turnoverNote:"Blank cells excluded; the sum is a lower bound, not total turnover. Comparison: median of previous 20 reported days",
+median20:"previous 20-day median",cells:"cells reported",concBorrow:"Top-3 banks share: borrowing",concLend:"Top-3 banks share: lending",
+since:"effective from",absorption:"Absorption outstanding",provision:"Provision outstanding",lastNumeric:"last numeric value",
+corridor:"Interest-rate corridor bounds are not in the verified snapshot; only the policy rate and spread are shown.",
+identified:"Identified autonomous factors",residual:"Residual (unexplained part)",completeness:"completeness",named:"named factors",
+driversNote:"Signed contributions stated by CBU for budget, cash and securities; signed FX and gold-net flows are unavailable, so the account is partial.",
+quarter:"Quarter",benchmark:"Official average, trillion UZS",recon:"Reconciliation status",
+reconStatus:{reconciled_provisional:"reconciled (provisional)",close:"close",unresolved:"unresolved",reconciled:"reconciled"},
+outlookText:"No forecast published: models are not yet validated, so no future values are shown.",
+indicators:"indicators",dailyThrough:"Daily data through",samples:"sample checks",generated:"Snapshot generated",
+toLiquidity:"Liquidity section",toReports:"Reports",toMethods:"Methodology",source:"Source",trln:"trillion UZS",pp:"pp",reserveNC:"Reserve requirement: national currency",reserveFX:"Reserve requirement: foreign currency",averaging:"Reserve averaging ratio",bn:"bn UZS"},
+ru:{current:"Текущие условия",structural:"Структурная ликвидность",momentum:"Динамика и давление финансирования",stance:"Позиция денежно-кредитной политики",drivers:"Факторы",history:"История: квартальная средняя структурная ликвидность",outlook:"Прогноз",quality:"Качество и актуальность данных",
+spread:"UZONIA − основная ставка",certified:"Дневная структурная ликвидность (расчётная)",officialQ:"Официальная квартальная средняя",excess:"Избыточные корреспондентские остатки (C−R)",
+coverage:"охват",days:"дней",unavailableOn:"значение недоступно (пропуск — не ноль)",changeQ:"к предыдущему кварталу",
+dL:"Изменение структурной ликвидности (сертифицированные дни)",uzonia30:"Изменение UZONIA, 30 наблюдений",turnover:"Межбанковский оборот, сумма опубликованных ячеек",
+turnoverNote:"Пустые ячейки исключены; сумма — нижняя граница, а не полный оборот. Сравнение — медиана предыдущих 20 опубликованных дней",
+median20:"медиана предыдущих 20 дней",cells:"ячеек опубликовано",concBorrow:"Доля трёх активных банков: привлечение",concLend:"Доля трёх активных банков: предоставление",
+since:"действует с",absorption:"Остаток абсорбции",provision:"Остаток предоставления ликвидности",lastNumeric:"последнее числовое значение",
+corridor:"Границы процентного коридора отсутствуют в проверенном снимке; показаны только основная ставка и спред.",
+identified:"Выявленные автономные факторы",residual:"Остаток (необъяснённая часть)",completeness:"полнота",named:"названных факторов",
+driversNote:"Знаковые вклады, опубликованные ЦБ по бюджету, наличности и ценным бумагам; знаковые потоки FX и золота недоступны, поэтому счёт частичный.",
+quarter:"Квартал",benchmark:"Официальная средняя, трлн сум",recon:"Статус сверки",
+reconStatus:{reconciled_provisional:"сверено (предварительно)",close:"близко",unresolved:"не разрешено",reconciled:"сверено"},
+outlookText:"Прогноз не публикуется: модели ещё не проверены, поэтому будущие значения не показываются.",
+indicators:"показателей",dailyThrough:"Дневные данные до",samples:"выборочных проверок",generated:"Снимок создан",
+toLiquidity:"Раздел ликвидности",toReports:"Отчёты",toMethods:"Методология",source:"Источник",trln:"трлн сум",pp:"п.п.",reserveNC:"Резервное требование: национальная валюта",reserveFX:"Резервное требование: иностранная валюта",averaging:"Коэффициент усреднения",bn:"млрд сум"}};
+function renderHome(land,lt){
+ const w=homeText[lang]||homeText.uz;
+ const reg=new Map((DATA?.indicator_registry?.indicators||[]).map(x=>[x.id,x]));
+ const status=id=>{const s=reg.get(id)?.freshness?.status;return s?(freshnessText[lang]?.statuses?.[s]||s):null};
+ const pts=key=>(DATA?.series?.[key]?.points||[]).filter(p=>p[1]!=null);
+ const src=key=>DATA?.series?.[key]?.source;
+ const signed=v=>v==null?"—":(v>0?"+":"")+fmt(v);
+ const card=(label,value,unit,meta,url)=>{const c=el("div",undefined,"home-card");c.append(el("small",label));
+  const st=el("strong",value+" ");if(unit)st.append(el("span",unit));c.append(st);
+  if(meta)c.append(el("div",meta,"home-meta"));
+  if(url){const a=el("a",w.source+" ↗");a.href=url;a.target="_blank";a.rel="noopener";c.append(a)}return c};
+ const section=(title,cards,note,link)=>{const s=el("section",undefined,"home-sec");s.append(el("h2",title));
+  if(cards?.length){const g=el("div",undefined,"home-grid");g.append(...cards);s.append(g)}
+  if(note)s.append(el("p",note,"home-note"));
+  if(link){const d=el("div",undefined,"home-link");const b=el("button",link[1]);b.type="button";b.onclick=()=>goTab(link[0]);d.append(b);s.append(d)}
+  return s};
+ const meta=(date,id)=>[date,status(id)].filter(Boolean).join(" · ");
+ const uz=pts("uzonia/daily:rate"),uzLast=uz.at(-1);
+ const intervals=DATA?.policy?.intervals||[];
+ const polAt=d=>intervals.find(([a,b])=>a<=d&&d<=b);
+ const pol=uzLast?polAt(uzLast[0]):null;
+ const spread=uzLast&&pol?uzLast[1]-pol[2]:null;
+ const sl=DATA?.structural_liquidity,slLatest=sl?.latest_available,slCov=sl?.coverage;
+ const recon=DATA?.structural_reconciliation?.quarters||[],rq=recon.at(-1),rqPrev=recon.at(-2);
+ const excess=pts("aggregate_liquidity/daily:reserve_deviation").at(-1);
+ const pair=DATA?.liquidity_decomposition?.summary?.latest_daily_pair;
+ const uzPrev=uz.length>30?uz[uz.length-31]:null;
+ const totals=new Map();
+ for(const k of Object.keys(DATA?.series||{}))if(k.startsWith("interbank_"))
+  for(const[d,v]of DATA.series[k].points)if(v!=null){const x=totals.get(d)||{sum:0,cells:0};x.sum+=v;x.cells++;totals.set(d,x)}
+ const tDates=[...totals.keys()].sort(),tLast=tDates.at(-1);
+ const tPrev=tDates.slice(-21,-1).map(d=>totals.get(d).sum).sort((a,b)=>a-b);
+ const tMedian=tPrev.length?tPrev[Math.floor(tPrev.length/2)]:null;
+ const conc=(DATA?.concentration||[]).at(-1);
+ const absorption=pts("aggregate_liquidity/daily:absorption").at(-1);
+ const provisionAll=DATA?.series?.["aggregate_liquidity/daily:provision"]?.points||[];
+ const provision=provisionAll.filter(p=>p[1]!=null).at(-1);
+ const provisionBlank=provisionAll.at(-1)&&provisionAll.at(-1)[1]==null;
+ const dq=DATA?.liquidity_decomposition?.quarters?.at(-1),acc=dq?.autonomous_account;
+ const regSum=DATA?.indicator_registry?.summary,byStatus=regSum?.by_status||{};
+ const dailyRows=DATA?.release?.daily||[];
+ const dailyThrough=dailyRows.map(r=>r.last).sort().at(-1);
+ const samples=dailyRows.reduce((a,r)=>a+(r.sample_matches||0),0);
+ const nodes=[el("p",lt.landing,"home-intro")];
+ nodes.push(section(w.current,[
+  card("UZONIA",uzLast?fmt(uzLast[1]):"—","%",meta(uzLast?.[0],"uzonia/daily:rate"),src("uzonia/daily:rate")),
+  card(t("policy"),pol?fmt(pol[2]):"—","%",meta(uzLast?.[0],"policy"),DATA?.policy?.source),
+  card(w.spread,signed(spread),w.pp,meta(uzLast?.[0],"derived:uzonia_policy_spread"),null)]));
+ nodes.push(section(w.structural,[
+  card(w.certified,slLatest?fmt(slLatest.value_trillion_uzs):"—",w.trln,
+   [meta(slLatest?.date,"derived:structural_liquidity"),
+    slCov?w.coverage+": "+slCov.numeric+"/"+slCov.observations+" "+w.days:null,
+    slCov&&slLatest&&slCov.last>slLatest.date?slCov.last+": "+w.unavailableOn:null].filter(Boolean).join(" · "),
+   sl?.method_source),
+  card(w.officialQ,rq?fmt(rq.official_benchmark_trillion_uzs):"—",w.trln,
+   [rq?.quarter,rq&&rqPrev?w.changeQ+": "+signed(rq.official_benchmark_trillion_uzs-rqPrev.official_benchmark_trillion_uzs):null,
+    rq?w.recon+": "+(w.reconStatus[rq.status]||rq.status):null].filter(Boolean).join(" · "),rq?.official_source),
+  card(w.excess,excess?fmt(excess[1]/1000):"—",w.trln,meta(excess?.[0],"aggregate_liquidity/daily:reserve_deviation"),
+   src("aggregate_liquidity/daily:reserve_deviation"))],
+  sl?.formula?"L = C − R + A − P":null,[2,w.toLiquidity]));
+ nodes.push(section(w.momentum,[
+  card(w.dL,pair?signed(pair.change_trillion_uzs):"—",w.trln,
+   pair?pair.start_date+" → "+pair.end_date:null,null),
+  card(w.uzonia30,uzLast&&uzPrev?signed(uzLast[1]-uzPrev[1]):"—",w.pp,
+   uzLast&&uzPrev?uzPrev[0]+" → "+uzLast[0]:null,src("uzonia/daily:rate")),
+  card(w.turnover,tLast?fmt(totals.get(tLast).sum):"—",w.bn,
+   tLast?[tLast,totals.get(tLast).cells+"/8 "+w.cells,
+    tMedian!=null?w.median20+": "+fmt(tMedian):null].join(" · "):null,null),
+  card(w.concBorrow,conc?fmt(conc.borrow_top3):"—","%",meta(conc?.quarter,"review:concentration_borrow_top3:quarterly_average_share"),conc?.source),
+  card(w.concLend,conc?fmt(conc.lend_top3):"—","%",meta(conc?.quarter,"review:concentration_lend_top3:quarterly_average_share"),conc?.source)],
+  w.turnoverNote));
+ const param=id=>(DATA?.autonomous_factors?.observations||[]).filter(o=>o.factor===id).at(-1);
+ const rNC=param("reserve_ratio_national_currency"),rFX=param("reserve_ratio_foreign_currency"),rAvg=param("reserve_averaging_ratio");
+ nodes.push(section(w.stance,[
+  card(w.reserveNC,rNC?fmt(rNC.value):"—","%",rNC?w.since+" "+rNC.period:null,rNC?.source),
+  card(w.reserveFX,rFX?fmt(rFX.value):"—","%",rFX?w.since+" "+rFX.period:null,rFX?.source),
+  card(w.averaging,rAvg?fmt(rAvg.value):"—","",rAvg?w.since+" "+rAvg.period:null,rAvg?.source),
+  card(w.absorption,absorption?fmt(absorption[1]/1000):"—",w.trln,meta(absorption?.[0],"aggregate_liquidity/daily:absorption"),
+   src("aggregate_liquidity/daily:absorption")),
+  card(w.provision,provisionBlank?"—":provision?fmt(provision[1]/1000):"—",w.trln,
+   [provisionBlank?provisionAll.at(-1)[0]+": "+w.unavailableOn:null,
+    provision?w.lastNumeric+": "+provision[0]+" · "+fmt(provision[1]/1000)+" "+w.trln:null].filter(Boolean).join(" · "),
+   src("aggregate_liquidity/daily:provision"))],
+  w.corridor));
+ nodes.push(section(w.drivers,[
+  card(w.identified,acc?signed(acc.identified_total_trillion_uzs):"—",w.trln,dq?.quarter,null),
+  card(w.residual,acc?signed(acc.residual_vs_average_change_trillion_uzs):"—",w.trln,dq?.quarter,null),
+  card(w.completeness,acc?acc.completeness.named_signed_factors_present+"/"+acc.completeness.named_signed_factors_expected:"—",w.named,
+   acc?dq?.quarter||"":null,null)],
+  w.driversNote,[2,w.toLiquidity]));
+ const hist=section(w.history,null,null,[3,lt.entries[1]]);
+ if(recon.length){const tw=el("div",undefined,"home-table"),tb=el("table");
+  const th=el("tr");[w.quarter,w.benchmark,w.recon].forEach(x=>th.append(el("th",x)));tb.append(th);
+  for(const q of recon){const tr=el("tr");
+   tr.append(el("td",q.quarter),el("td",fmt(q.official_benchmark_trillion_uzs)),
+    el("td",w.reconStatus[q.status]||q.status));tb.append(tr)}
+  tw.append(tb);hist.insertBefore(tw,hist.querySelector(".home-link"))}
+ nodes.push(hist);
+ nodes.push(section(w.outlook,null,w.outlookText));
+ nodes.push(section(w.quality,[
+  card(w.indicators,regSum?fmt(regSum.indicators):"—","",
+   Object.entries(byStatus).map(([k,v])=>(freshnessText[lang]?.statuses?.[k]||k)+": "+v).join(" · ")||null,null),
+  card(w.dailyThrough,dailyThrough||"—","",samples?samples+" "+w.samples:null,null),
+  card(w.generated,DATA?.release?.generated_at?DATA.release.generated_at.slice(0,10):"—","",
+   DATA?.commentary?.as_of||null,null)],
+  null,[7,w.toMethods]));
+ land.replaceChildren(...nodes);
+}
 const dynText={
 uz:{chart:"Dinamik grafik",from:"Boshlanish",to:"Tugash",all:"Barchasi",csv:"Grafik CSV",png:"Grafik PNG",policyNote:"Asosiy stavka chizig‘i ko‘rsatilgan; foiz koridori ma’lumotlari tekshirilgan nusxada yo‘q.",right:"o‘ng o‘q",hint:"Grafik ustiga olib boring: aniq qiymatlar ko‘rinadi.",breaks:"Institutsional o‘zgarishlar"},
 en:{chart:"Dynamic chart",from:"From",to:"To",all:"All",csv:"Chart CSV",png:"Chart PNG",policyNote:"Policy-rate line shown; interest-rate corridor data are not in the verified snapshot.",right:"right axis",hint:"Hover or touch the chart for exact values.",breaks:"Institutional breaks"},
@@ -968,7 +1139,7 @@ E("nav").replaceChildren(...lt.groups.map((x,i)=>{let b=el("button",x);b.role="t
 const sub=E("subnav"),g=GROUPS[grp];
 if(g.sub){sub.hidden=false;sub.replaceChildren(...g.tabs.map((ti,i)=>{let b=el("button",lt.sub[g.sub][i]);b.setAttribute("aria-pressed",ti===tab);b.onclick=()=>goTab(ti);return b}))}else{sub.hidden=true;sub.replaceChildren()}
 const land=E("landing");
-if(tab===0){land.hidden=false;const entries=el("div",undefined,"entries");[[1,0],[5,1],[6,2]].forEach(([ti,ei])=>{let b=el("button",lt.entries[ei]);b.onclick=()=>goTab(ti);entries.append(b)});land.replaceChildren(el("p",lt.landing),entries)}else{land.hidden=true;land.replaceChildren()}E("research").hidden=tab!==8;if(tab!==8)E("research").replaceChildren();E("methods").hidden=tab!==7;if(tab!==7)E("methods").replaceChildren();E("reports").hidden=tab!==6;if(tab!==6)E("reports").replaceChildren();const structure=tab===1&&choice===2;E("marketView").hidden=!structure;if(!structure)E("marketView").replaceChildren();const flowing=tab===2&&choice===2;E("flow").hidden=!flowing;if(!flowing)E("flow").replaceChildren();const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=tab===8||tab===7||tab===6||structure||flowing||comparing||tab===5;E("transmission").hidden=tab!==5;if(tab!==5)E("transmission").replaceChildren();E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4;if(tab===8){E("standardPanels").hidden=E("kpis").hidden=true;renderResearch();return}if(tab===7){E("standardPanels").hidden=E("kpis").hidden=true;methods();return}if(tab===6){E("standardPanels").hidden=E("kpis").hidden=true;renderReports();return}if(tab===5){E("standardPanels").hidden=E("kpis").hidden=true;renderTransmission();return}if(tab===4){renderRings();return}
+if(tab===0){land.hidden=false;renderHome(land,lt)}else{land.hidden=true;land.replaceChildren()}E("research").hidden=tab!==8;if(tab!==8)E("research").replaceChildren();E("methods").hidden=tab!==7;if(tab!==7)E("methods").replaceChildren();E("reports").hidden=tab!==6;if(tab!==6)E("reports").replaceChildren();const structure=tab===1&&choice===2;E("marketView").hidden=!structure;if(!structure)E("marketView").replaceChildren();const flowing=tab===2&&choice===2;E("flow").hidden=!flowing;if(!flowing)E("flow").replaceChildren();const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=tab===8||tab===7||tab===6||structure||flowing||comparing||tab===5;E("transmission").hidden=tab!==5;if(tab!==5)E("transmission").replaceChildren();E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4||tab===0;if(tab===8){E("standardPanels").hidden=E("kpis").hidden=true;renderResearch();return}if(tab===7){E("standardPanels").hidden=E("kpis").hidden=true;methods();return}if(tab===6){E("standardPanels").hidden=E("kpis").hidden=true;renderReports();return}if(tab===5){E("standardPanels").hidden=E("kpis").hidden=true;renderTransmission();return}if(tab===4){renderRings();return}
 if(tab===3&&choice===2&&DATA?.policy?.disputed?.length)E("note").textContent=t("note")+" "+t("conflict");
 E("choices").replaceChildren(...options().map((k,i)=>{let b=el("button",t(k));b.setAttribute("aria-pressed",i===choice);b.onclick=()=>{choice=i;range=tab===3?"all":"90";render()};return b}));E("chartTitle").textContent=t(options()[choice]);
 if(structure){E("standardPanels").hidden=E("kpis").hidden=true;marketView();return}if(flowing){E("standardPanels").hidden=E("kpis").hidden=true;circulation();return}if(comparing){E("standardPanels").hidden=true;E("kpis").hidden=true;comparePeriods();const back=el("button","← "+t("historical"));back.onclick=()=>{choice=0;render()};E("explore").before(back);back.id="backExplore";return}const dyn=dynSeriesFor(),ss=dyn.series,dates=ss.flatMap(x=>x.points.map(p=>p[0])).sort();
@@ -985,6 +1156,7 @@ dynChart(E("dynControls"),{...dyn,canvas:E("plot"),defaultPreset:tab===3?"all":"
  let th=el("tr");[t("date"),...f.map(x=>x.label)].forEach(x=>th.append(el("th",x)));
  let maps=f.map(x=>new Map(x.points));E("table").replaceChildren(th,...allDates.map(d=>{let tr=el("tr");tr.append(el("td",d),...maps.map(m=>el("td",fmt(m.get(d)))));return tr}));
 }});
+if(tab===0&&DATA?.commentary?.as_of)E("coverage").textContent=(homeText[lang]||homeText.uz).dailyThrough+": "+DATA.commentary.as_of;
 releaseFooter();}
 function draw(ss,c=E("plot"),scale=null,marks=[]){
  if(c.parentElement&&!c.parentElement.classList.contains("dyn-wrap")&&!c.parentElement.classList.contains("chart-wrap")){
@@ -1074,7 +1246,7 @@ function uzScript(value,script){
  })
 }
 for(const id of ["uz-Cyrl","uz-Latn"]){
- for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText])dict[id]=uzScript(dict.uz,id)
+ for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText])dict[id]=uzScript(dict.uz,id)
 }
 function setLanguage(id){
  lang=id;E("lang").value=id;E("lang").title=E("lang").selectedOptions[0].textContent;E("nav").setAttribute("aria-label",({uz:"Bo‘limlar","uz-Cyrl":"Бўлимлар","uz-Latn":"Bölimlar",en:"Sections",ru:"Разделы"})[id]);
