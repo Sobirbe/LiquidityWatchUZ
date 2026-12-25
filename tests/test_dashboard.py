@@ -70,9 +70,14 @@ class AnalyticalHomepageTemplateTest(unittest.TestCase):
 
 class HomepageManifestTest(unittest.TestCase):
     def test_homepage_summary_and_tamper_rejection(self):
-        from liquiditywatch.release import HOMEPAGE, validate
+        from liquiditywatch.release import HOMEPAGE, WATERFALL, validate
         self.assertEqual(len(HOMEPAGE["sections"]), 8)
         self.assertEqual(HOMEPAGE["outlook"], "unavailable_not_validated")
+        self.assertEqual(WATERFALL["unavailable_step"],
+                         "breaks_bridge_not_zero")
+        with self.assertRaisesRegex(ValueError, "Waterfall manifest"):
+            validate({"release": {"waterfall": {"schema": 1,
+                                                "layers": []}}})
         with self.assertRaisesRegex(ValueError, "Homepage manifest"):
             validate({"release": {"homepage": {"schema": 1, "sections": [],
                                                 "outlook": "forecast"}}})
