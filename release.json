@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-cb832cd4fa68f2c08cc3",
-  "generated_at": "2026-12-25T12:10:26.805824+00:00",
+  "release_id": "lw-e4affa6aea22568b4c1a",
+  "generated_at": "2026-12-25T12:32:03.387043+00:00",
   "previous_release": {
-    "release_id": "lw-29c987bb4e7c7677b918",
-    "generated_at": "2026-12-25T10:58:23.933819+00:00",
+    "release_id": "lw-cb832cd4fa68f2c08cc3",
+    "generated_at": "2026-12-25T12:10:26.805824+00:00",
     "schema": 1,
-    "snapshot_sha256": "1f41a8cb41d7ca2bac1c6f206d28bccded8d248735326c78810df75ec7a66f0e",
+    "snapshot_sha256": "8571e7c81a261a95b07ae342ce4de8f3a699db9a892b28be3313b5ad10aaa3aa",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "8571e7c81a261a95b07ae342ce4de8f3a699db9a892b28be3313b5ad10aaa3aa",
-    "index.html": "6dc898a5e2537dcb944b27e7b5f2cce8eaa5813324ef826e05ee51bb6ad2d066"
+    "snapshot.json": "50433f6b692fd669605ca5ac9719292ada745ee7adfaa22c865559de69646460",
+    "index.html": "35cb734512ca8a79858cd52fdd9098757ad3eb14d949fe8a6033f058fcdc13f1"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T12:10:26.805824+00:00",
+    "generated_at": "2026-12-25T12:32:03.387043+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -522,7 +522,7 @@
       "quarterly_review_observations": 55
     },
     "liquidity_decomposition": {
-      "schema": 1,
+      "schema": 2,
       "unit": "trillion UZS",
       "formula_change": "dL = dC - dR + dA - dP",
       "summary": {
@@ -544,6 +544,12 @@
             "note": "Signed FX and gold-net channels are unavailable in every quarter, so the account is never complete."
           }
         },
+        "waterfall_layers": [
+          "quarterly_identity",
+          "autonomous_account",
+          "certified_daily_endpoints"
+        ],
+        "certified_daily_stocks": 352,
         "daily_endpoint_pairs": 9,
         "latest_daily_pair": {
           "label": "latest_vs_previous_certified",
@@ -572,7 +578,73 @@
           },
           "change_trillion_uzs": -0.4170000000000016,
           "residual_trillion_uzs": 2.6645352591003757e-15,
-          "status": "certified_exact"
+          "status": "certified_exact",
+          "waterfall": {
+            "layer": "certified_daily_endpoints",
+            "start": {
+              "label": "2026-12-16",
+              "value_trillion_uzs": 110.136
+            },
+            "steps": [
+              {
+                "id": "daily_C",
+                "kind": "contribution",
+                "value_trillion_uzs": 0.41199999999999903,
+                "cumulative_before_trillion_uzs": 110.136,
+                "cumulative_after_trillion_uzs": 110.548,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_R",
+                "kind": "contribution",
+                "value_trillion_uzs": -0.0,
+                "cumulative_before_trillion_uzs": 110.548,
+                "cumulative_after_trillion_uzs": 110.548,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_A",
+                "kind": "contribution",
+                "value_trillion_uzs": -1.2120000000000033,
+                "cumulative_before_trillion_uzs": 110.548,
+                "cumulative_after_trillion_uzs": 109.336,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_P",
+                "kind": "contribution",
+                "value_trillion_uzs": 0.383,
+                "cumulative_before_trillion_uzs": 109.336,
+                "cumulative_after_trillion_uzs": 109.719,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              }
+            ],
+            "end": {
+              "label": "2026-12-21",
+              "value_trillion_uzs": 109.719
+            },
+            "change_trillion_uzs": -0.4170000000000016,
+            "explained_end_trillion_uzs": 109.719,
+            "bridge_complete": true,
+            "end_difference_trillion_uzs": 0.0,
+            "status": "certified_exact",
+            "source": null,
+            "method": "dL = dC - dR + dA - dP",
+            "completeness": null,
+            "unit": "trillion UZS"
+          }
         }
       },
       "quarters": [
@@ -726,7 +798,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T12:09:24.035450+00:00",
+        "discovered_at": "2026-12-25T12:30:13.309915+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -1048,7 +1120,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T12:09:51.118525+00:00",
+      "retrieved_at": "2026-12-25T12:30:41.308247+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1698,7 +1770,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T12:10:23.350197+00:00",
+      "checked_at": "2026-12-25T12:31:12.518856+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -1767,8 +1839,8 @@
       ],
       "as_of": "2026-12-24",
       "latest_quarter": "2026-Q3",
-      "input_snapshot_id": "lw-input-06ad54160d861c441a8f",
-      "commentary_hash": "7e5666f6671d9443e9fcf3abf5cda039b266e6a554029e3e0b83c5186e6492cb"
+      "input_snapshot_id": "lw-input-b22cdfefcae7dd6a4252",
+      "commentary_hash": "8047b186e894f52e88f05a824cafed3df6c9854399a542dfa56c33d6a0d5563b"
     },
     "homepage": {
       "schema": 1,
@@ -1784,11 +1856,22 @@
       ],
       "outlook": "unavailable_not_validated"
     },
-    "previous_release": {
-      "release_id": "lw-29c987bb4e7c7677b918",
-      "generated_at": "2026-12-25T10:58:23.933819+00:00",
+    "waterfall": {
       "schema": 1,
-      "snapshot_sha256": "1f41a8cb41d7ca2bac1c6f206d28bccded8d248735326c78810df75ec7a66f0e",
+      "layers": [
+        "quarterly_identity",
+        "autonomous_account",
+        "certified_daily_endpoints"
+      ],
+      "unavailable_step": "breaks_bridge_not_zero",
+      "residual": "hatched_labelled",
+      "daily_endpoints": "certified_dates_only"
+    },
+    "previous_release": {
+      "release_id": "lw-cb832cd4fa68f2c08cc3",
+      "generated_at": "2026-12-25T12:10:26.805824+00:00",
+      "schema": 1,
+      "snapshot_sha256": "8571e7c81a261a95b07ae342ce4de8f3a699db9a892b28be3313b5ad10aaa3aa",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -1809,6 +1892,6 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-cb832cd4fa68f2c08cc3"
+    "release_id": "lw-e4affa6aea22568b4c1a"
   }
 }
