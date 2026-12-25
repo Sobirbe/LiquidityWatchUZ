@@ -8,11 +8,12 @@ policy_rate,CBU,interval,1994-05-02,2026-12-23,34,intervals,manifest_verified,P0
 concentration,CBU,quarterly,2025-Q1,2026-Q3,7,quarters,progress_documented,P1,Top-three shares only
 remittances,CBU via RemitWatch,monthly,2019-01,2026-09,93,months,progress_documented,P1,Pinned snapshot
 cbuss_catalogue,CBUSS,monthly_and_quarterly_announced,,,,,announced_not_directly_verified,P0,Direct access unavailable on 2026-12-25; historical coverage and export schemas unverified; bulletin fallback retained
-fiscal_deposits,CBU or CBUSS,unknown,,,,,candidate,P0,Verify definitions and history
-central_bank_balance_sheet,CBU or CBUSS,unknown,,,,,candidate,P0,Verify stocks and valuation effects
+fiscal_deposits,CBU,monthly,2020-01,2026-07,79,months,manifest_verified,P0,Central government balances at CBU table 2.1; TSA balance separately unavailable
+central_bank_balance_sheet,CBU,monthly,2020-01,2026-07,79,months,manifest_verified,P0,Table 2.1 stocks; gold/NFA are valuation stocks not flows
 policy_corridor,CBU,unknown,,,,,candidate,P0,Verify effective dates and instruments
 bank_ownership,CBU or CBUSS,unknown,,,,,candidate,P1,Track ownership changes
 bank_credit_deposits,CBU or CBUSS,unknown,,,,,candidate,P1,Verify currency and sector splits
 dollarization,CBU or CBUSS,unknown,,,,,candidate,P1,Verify denominators
 inflation,SIAT,unknown,,,,,candidate,P1,Verify release vintages
-fx_reserves,CBU or CBUSS,unknown,,,,,candidate,P1,Separate valuation from flows
+fx_reserves,CBU,monthly,2020-01,2026-07,79,months,manifest_verified,P1,Net foreign assets valuation stock; signed intervention flow unavailable
+autonomous_factors,CBU,quarterly_and_monthly,2020-01,2026-Q3,29,factors,manifest_verified,P0,Observed contributions separated from gross flows stocks proxies parameters and unavailable factors

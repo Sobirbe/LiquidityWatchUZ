@@ -51,6 +51,8 @@ INDICATORS = {
     "cash_circulation_liquidity_contribution": ("trillion UZS", "cumulative_quarterly_flow"),
     "government_securities_net_liquidity_impact": ("trillion UZS", "cumulative_quarterly_flow"),
     "government_securities_outstanding": ("trillion UZS", "end_period_stock"),
+    "government_securities_issuance": ("trillion UZS", "cumulative_quarterly_flow"),
+    "budget_organization_term_deposits_placed": ("trillion UZS", "cumulative_quarterly_flow"),
     "gold_purchases": ("trillion UZS", "cumulative_quarterly_flow"),
     "fx_net_interventions_volume": ("trillion UZS", "cumulative_quarterly_volume"),
     "concentration_borrow_top3": ("percent", "quarterly_average_share"),
@@ -240,6 +242,16 @@ PATTERNS = {
     ],
     "government_securities_outstanding": [
         rf"(?:residual amount of|outstanding balance as of .{{0,40}}?, amounting to|residual of) {NUM}\s+{TRLN}(?: as of [^.(]+)?",
+        rf"outstanding stock of the Ministry of Economy and Finance[^.]{{0,80}}?stood at {NUM}\s+{TRLN}",
+    ],
+    "government_securities_issuance": [
+        rf"Ministry of Economy and Finance issued government securities (?:totaling|worth a total of) {NUM}\s+{TRLN}",
+        rf"Ministry of Economy and Finance issued a total of {NUM}\s+{TRLN} of government securities",
+    ],
+    "budget_organization_term_deposits_placed": [
+        rf"total of {NUM}\s+{TRLN} of term deposits \([\d.,]+\s+{TRLN} in (?:the )?(?:\d{{4}} )?Q\d\) were placed",
+        rf"total amount of term deposits placed among commercial banks through auctions increased by [\d.,]+ percent reaching {NUM}\s+(?:trlnn|trln|trillion)\s+(?:soums|sums|soum|sum|som)",
+        rf"volume of term deposits placed with commercial banks through auctions increased by [\d.,]+ percent from Q\d to {NUM}\s+{TRLN}",
     ],
     "gold_purchases": [
         rf"purchases of precious metals from domestic producers totaled {NUM}\s+{TRLN}",

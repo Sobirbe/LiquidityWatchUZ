@@ -90,6 +90,9 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             expected_ids.add("derived:structural_liquidity")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
+        expected_ids.update(
+            f"factor:{factor['id']}" for factor in
+            (snapshot.get("autonomous_factors") or {}).get("factors", []))
         if len(ids) != len(set(ids)) or set(ids) != expected_ids:
             raise ValueError("Indicator registry completeness mismatch")
         statuses = {}
@@ -115,6 +118,24 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
         if [row["quarter"] for row in manifest_reconciliation.get("quarters", [])] != \
                 [row["quarter"] for row in reconciliation.get("quarters", [])]:
             raise ValueError("Structural reconciliation quarter coverage mismatch")
+    autonomous_report = None
+    autonomous = snapshot.get("autonomous_factors")
+    if autonomous is not None:
+        factors = autonomous.get("factors", [])
+        observations = autonomous.get("observations", [])
+        if autonomous.get("summary", {}).get("factors") != len(factors) or \
+                autonomous["summary"].get("observations") != len(observations):
+            raise ValueError("Autonomous-factor summary mismatch")
+        if meta.get("autonomous_factors") != autonomous["summary"]:
+            raise ValueError("Autonomous-factor manifest summary mismatch")
+        for obs in observations:
+            if obs["class"] != "observed_contribution" and \
+                    obs["signed_liquidity_contribution"] is not None:
+                raise ValueError(
+                    "Non-contribution factor carries a signed contribution")
+            if obs["class"] == "unavailable":
+                raise ValueError("Unavailable factor has observations")
+        autonomous_report = autonomous["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -125,6 +146,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "monthly_through":monthly, "concentration_through":meta["concentration_latest"],
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
             "indicator_registry":registry_report,
+            "autonomous_factors":autonomous_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),

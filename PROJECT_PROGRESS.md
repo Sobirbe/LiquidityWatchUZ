@@ -82,7 +82,8 @@ work only.
 | B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
-| B11–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B11 | Tested | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
+| B12–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -442,3 +443,54 @@ work only.
   2026-12-24, 50/50 samples, registry 55, reconciliation 7 quarters:
   5 reconciled provisional, 1 close, 1 unresolved).
 - Next actionable task: B11 autonomous factor database.
+
+### B11 increment record
+
+- Modified: `liquiditywatch/autonomous_factors.py` (new),
+  `liquiditywatch/liquidity_review.py` (government-securities issuance
+  and budget-organization term-deposit extraction; outstanding-stock
+  wording), `liquiditywatch/release.py`,
+  `liquiditywatch/indicator_registry.py`,
+  `liquiditywatch/public_monitor.py`, `dashboard/index.html`
+  (autonomous drivers table + CSV, catalogue factor entries; uz/en/ru
+  with generated Uzbek script variants),
+  `tests/test_autonomous_factors.py` (new),
+  `tests/test_bulletin_discovery.py` (selected-workbook return),
+  `docs/AUTONOMOUS_FACTORS.md` (new), source registry, data inventory,
+  `README.md`, `PROJECT_PROGRESS.md`. No workflow files touched.
+- Base commit: `e9805d98ac114e34c7632a2ffab79ccfd3aab07b` (B10 progress
+  merge).
+- Classification before use: observed contribution / gross flow /
+  unsigned volume / stock / valuation stock not flow / labelled proxy /
+  parameter / unavailable. Only observed contributions carry
+  `signed_liquidity_contribution`; validation rejects a signed
+  contribution on any stock, flow, volume, proxy or valuation series,
+  observations on unavailable factors, quarterly values differing from
+  review rows, gapped monthly coverage, schedule drift and coverage
+  regression vs the previous release.
+- Genuine source check 2026-12-25: latest bulletin workbook
+  (SHA-256 `e12226c7…`) tables 2.1/3.3 parsed with accounting-identity
+  checks, 553 monthly observations, 2020-01-01–2026-07-01; latest
+  central-government balances at CBU 120.739, currency in circulation
+  87.835, required-reserve balance 20.270, monetary base 116.092,
+  monetary gold valuation 672.477, net foreign assets valuation
+  764.484, proxy other liabilities to banks 76.656 trillion UZS.
+  Reserve page validated current ratios from 2026-07-01 (national
+  4%, foreign 7%, averaging 1.0); schedule foreign-currency ratio
+  14 → 10.5 → 9.5 → 8.5 → 7 percent. Review extraction verified on
+  all seven genuine PDFs: issuance 10.7/10.9/6.3/5/9.3/9.4/5.8,
+  outstanding 38.1/45.1/46.7/—/—/55.2/56.6, budget-organization
+  deposits —/—/5.7/6.3/8/14.8/— trillion UZS (2026Q3 value split
+  across a page break, unavailable). Total 623 factor observations,
+  35 signed-contribution observations.
+- Unavailable, never zero: gross government spending/receipts, TSA /
+  UFRD / agricultural-fund balances, gross redemption plus coupons,
+  signed FX intervention flow, reserve-base inclusion schedule.
+  Government expenditure is not assumed to create bank liquidity;
+  only documented channels are recorded. Gold/NFA revaluation is not
+  a flow.
+- Tests: 5 new targeted (classes/signs, tamper, baseline preservation,
+  reserve mismatch, extraction); full suite 104 passed; dashboard JS
+  syntax checked; local render with genuine factor data inspected
+  (registry 86 indicators).
+- Next actionable task: B12 liquidity-change decomposition.
