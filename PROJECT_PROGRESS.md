@@ -82,7 +82,7 @@ work only.
 | B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
-| B11 | Tested | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
+| B11 | Deployed and verified | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
 | B12–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -459,7 +459,10 @@ work only.
   `docs/AUTONOMOUS_FACTORS.md` (new), source registry, data inventory,
   `README.md`, `PROJECT_PROGRESS.md`. No workflow files touched.
 - Base commit: `e9805d98ac114e34c7632a2ffab79ccfd3aab07b` (B10 progress
-  merge).
+  merge); implementation commit
+  `7b3b344ae081f30077c07eb8940d23057a9e2bd5`; PR #22 (checks test +
+  browser passed) merged as
+  `99a9a90740bd61b1a257f88e594525dd7f7a3561`.
 - Classification before use: observed contribution / gross flow /
   unsigned volume / stock / valuation stock not flow / labelled proxy /
   parameter / unavailable. Only observed contributions carry
@@ -493,4 +496,13 @@ work only.
   reserve mismatch, extraction); full suite 104 passed; dashboard JS
   syntax checked; local render with genuine factor data inspected
   (registry 86 indicators).
+- Deployment verification: main release `lw-d2d981ff9e6c6a647760`
+  generated 2026-12-25T09:49:22Z, persisted public-data
+  `11f9b156c781c53daa238466a241767d8e552bcc`; live index/snapshot
+  hashes match manifest and persisted snapshot; public monitor passed
+  against live Pages (daily through 2026-12-24, 50/50 samples,
+  registry 86, autonomous factors 29 with 623 observations and 35
+  signed contributions, 21 validated / 8 unavailable). Rendered-table
+  verification rests on monitor/hash identity plus local render with
+  genuine factor data; CI browser check passed on the PR.
 - Next actionable task: B12 liquidity-change decomposition.
