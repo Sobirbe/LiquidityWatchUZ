@@ -89,8 +89,23 @@ work only.
 | B15 | Deployed and verified | Analytical homepage hierarchy in the existing 7-tab design (`dashboard/index.html` `renderHome`/`homeText`): current conditions (UZONIA, policy rate, spread), structural liquidity (certified daily L with coverage/unavailable latest date, official quarterly benchmark with change and reconciliation status, excess C−R), momentum/funding pressure (certified ΔL pair, UZONIA 30-observation change, reported-cell turnover sum labelled lower bound vs previous-20-day median, top-3 concentration), policy stance (reserve ratios NC/FX, averaging ratio, absorption/provision stocks, corridor bounds unavailable), drivers (identified autonomous, residual, completeness, partial-account note), history table of official quarterly averages, outlook explicitly unavailable (no validated forecast), data quality (registry status counts, daily coverage, sample checks, snapshot date). Every KPI carries date/period, unit, freshness status and source link where published; unavailable shown as unavailable, never zero. Generic KPI row hidden on Home to avoid duplication; centred section titles, one-line nav, uz/en/ru plus generated Uzbek Cyrillic/alternate-Latin. Full suite 122 tests. Next: B16 interactive contribution waterfall. |
 | B16 | Deployed and verified | Interactive contribution waterfall: cumulative SVG bridge (start, floating signed steps, connectors, hatched residual, end) for quarterly identity, autonomous flow account and certified daily endpoints with custom certified-date selectors; unavailable steps are dashed placeholders breaking the bridge, never zero; memo unavailable channels, completeness/residual/status/source-method visible; focusable bars, accessible table, selected-waterfall CSV/PNG, uz/en/ru+scripts, mobile panel scroll. Snapshot schema 2 waterfall model validated by recomputation and public monitor. Also fixed a pre-existing undefined global `link()` that crashed the liquidity circulation view at the reconciliation table with genuine data. Next: B17 historical liquidity regimes. |
 | B17 | Deployed and verified | Historical liquidity regimes (`liquidity_regimes.py`): LiquidityWatch descriptive rule-based classification, explicitly not an official CBU assessment or latent-state estimate. Deficit / near-balanced (|L| ≤ 2 trln UZS) / surplus split by accounting composition (absorption-led, excess-led, offsetting); monthly available-day means classified only with ≥10 certified days and ≥50% coverage, official quarterly averages separately, funding-pressure flags as overlays, sensitivity to 0/1/2/5 trln bands published. Genuine sample: daily 352 certified (absorption-led 259, near-balanced 32, offsetting 31, excess-led 30); monthly 17 eligible (absorption-led 15, excess-led 2024-04–05), no monthly regime after 2025-07 (coverage collapse); quarterly absorption-led 6/7, 2026-Q1 composition unavailable. Snapshot/manifest/registry (88)/home card/liquidity panel+CSV/catalogue/methodology uz/en/ru+scripts. Full suite 128 tests. Next: B18 indicator comparisons. |
-| B18 | Tested | Indicator comparisons (`comparisons.py`): matched-date descriptive comparison of 2–4 validated series within one frequency only (66 available in the 2026-12-25 snapshot: daily 25 incl. structural L/UZONIA/policy/spread/reserve parameters/turnover buckets, monthly 12 incl. monetary base/cash/government balances/reserves/valuation stocks/remittances/policy calendar mean, quarterly 29 review indicators + concentration; quarterly factors not duplicated). Exact-date/month/quarter intersection, no interpolation/forward-fill except definitionally effective policy/reserve steps, blank never zero, stock/flow classes labelled with mixing caution, units unconverted. Transforms level (single axis, same units only, no dual axes) / index100 (positive base only) / z-score (population sd) / standardised min–max on the matched sample with formulas; Pearson+Spearman association with matched n and coverage, not computed below n=8 (quarterly n=7 shows no coefficient), never causal; toggleable B13 break annotations with precision list; accessible matched table, matched CSV + chart CSV/PNG. Corridor bounds, inflation, FX rate, total deposits/loans, M1/M2, signed FX and gross spending explicitly unavailable with trilingual reasons. Snapshot/manifest/registry (89)/monitor/Research panel/methodology uz/en/ru+scripts. Genuine defaults: daily L/UZONIA/policy n=352, monthly base/cash/remittances n=79, quarterly n=7. Full suite 135 tests. Next: B19. |
-| B19–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B18 | Deployed and verified | Indicator comparisons (`comparisons.py`): matched-date descriptive comparison of 2–4 validated series within one frequency only (66 available in the 2026-12-25 snapshot: daily 25 incl. structural L/UZONIA/policy/spread/reserve parameters/turnover buckets, monthly 12 incl. monetary base/cash/government balances/reserves/valuation stocks/remittances/policy calendar mean, quarterly 29 review indicators + concentration; quarterly factors not duplicated). Exact-date/month/quarter intersection, no interpolation/forward-fill except definitionally effective policy/reserve steps, blank never zero, stock/flow classes labelled with mixing caution, units unconverted. Transforms level (single axis, same units only, no dual axes) / index100 (positive base only) / z-score (population sd) / standardised min–max on the matched sample with formulas; Pearson+Spearman association with matched n and coverage, not computed below n=8 (quarterly n=7 shows no coefficient), never causal; toggleable B13 break annotations with precision list; accessible matched table, matched CSV + chart CSV/PNG. Corridor bounds, inflation, FX rate, total deposits/loans, M1/M2, signed FX and gross spending explicitly unavailable with trilingual reasons. Snapshot/manifest/registry (89)/monitor/Research panel/methodology uz/en/ru+scripts. Genuine defaults: daily L/UZONIA/policy n=352, monthly base/cash/remittances n=79, quarterly n=7. Full suite 135 tests. Next: B19. |
+| B19 | Tested | Multilingual explanations: central dictionary `liquiditywatch/i18n.py` (all 29 review-indicator names incl. concentration, derived names, measure-type labels, unavailable names/reasons, `uz_script` converter, `audit_names`); registry and comparisons import from it, so the 58 uz/ru name slots missing at B06 are filled (`names_missing` 0). Frontend dictionaries registered in one `I18N` object generating Uzbek Cyrillic/latest Latin (ö, ğ, ş, ç) from base Uzbek; script fixes: formula symbols/proper names stay Latin in Cyrillic (no mixed-alphabet L = C − R + A − P), MB → МБ, all-caps preserved, cbu.uz intact, reconciliation/decomposition status labels convert script instead of falling back to old Latin, stock/flow parentheticals removed. Catalogue review labels from registry names in the selected language (were English slugs), localised unit labels, localised catalogue search. Dictionary parity audit: 18 frontend dictionaries uz/en/ru equal shape; no old-digraph leftovers in latest Latin except proper names. Full suite 146 tests; browser smoke passed locally; rendered audit desktop 1440px + mobile 390px, all tabs × uz-Cyrl/uz-Latn/en/ru: nav one line, no overflow, no [object Object]/undefined/NaN, no duplicated visible headings, catalogue labels/search verified per language. Implemented locally only 2026-12-25 night (no GitHub writes); not deployed. Native review pending for 5 flagged terms (docs/I18N.md). Next: B20. |
+| B20 | Tested | Downloads/codebooks: unified download centre in Data & methodology → catalogue generating tidy observation CSVs by frequency (daily/monthly/quarterly/interval; indicator_id, period, period_end, value, quality_flag, source_id), codebook (all registry indicators: uz/en/ru names, unit, measure type, definition, publisher/source/adapter, expected lag, latest observation/retrieval, coverage, revision policy, validation/freshness, dependencies, break ids), deduplicated sources with page/SHA where recorded, bounded revisions vs previous release, quality table, manifest JSON (release id, counts, revision summary, per-file bytes/SHA-256/rows, citation), methodology/citation text, Excel workbook (README/codebook/daily/monthly/quarterly/interval/sources/revisions/quality) and full ZIP bundle. Missing blank+flagged, never zero; source/unit/definition once in codebook, not per row; derived spread/implied target materialised on matched dates. `liquiditywatch/downloads.py` reference implementation + CLI, byte-reproducible (sorted rows, fixed zip timestamps, zip-normalised Excel), `validate_bundle` recomputes counts/values/hashes; release audit downloads summary checked by release validation and public monitor. Release package stays four files (workflows copy a fixed list), so generation is client-side. Full suite 151 tests; browser smoke download centre all languages + codebook/bundle/Excel downloads verified. Implemented locally only; not deployed. Next: B21. |
+| B21 | Tested | Mobile/performance/accessibility: measured before (pre-B20) vs after (B20+B21) in local Chromium, genuine-scale fixture — template 245,854→268,054 bytes (gzip 77,902→85,354, growth is B20 download centre), rendered 487,071→509,271 (gzip 121,536→128,717), snapshot unchanged 231,295 (gzip 42,316), load median 386.5→368.7 ms (incl. 300 ms harness wait), home DOM 287→288, methodology 306→368, sub-36px targets 17→7 checkboxes inside 40px labels (buttons/selects/links 0), zero overflow at 320/390/768px in uz-Cyrl/uz-Latn/en/ru, nav one line at 768px, scrollable tablist below. Optimisations: lazy tab panels (existing), bundle generated on click, pixel-bucket chart downsampling preserving extremes/null breaks with full hover/keyboard geometry, cached Date.parse, width-only resize re-render, content-visibility; cache headers not controllable on GitHub Pages (documented). Accessibility: localised skip link, main landmark, roving-tabindex Arrow/Home/End nav with focus restore, visible focus, ≥40px controls, th scope, aria-live waterfall detail, labelled keyboard charts, contrast ≥4.57:1, reduced-motion. Sprint 4 gate: targeted B15–B21 tests, full suite, browser smoke and rendered screenshots passed locally. Implemented locally only; not deployed. Next: B22. |
+| B22 | Tested | Forecast feasibility (`forecast_feasibility.py`): 32 candidate targets × horizons (daily 7/30/90 calendar days ≈5/21/63 observations, monthly 1/3/6, quarterly 1/2/4) judged under criteria stated before results (min train 250/36/12, preliminary origins 100/24/12, missing ≤20%, recent coverage ≥80%, current-origin age, definition/regime breaks, two seasonal cycles, excluded policy/valuation/proxy targets, pseudo-real-time basis with no vintage archive). Diagnostics: coverage/missing/recent/age, distribution, autocorrelations, pure-Python ADF (constant, BIC lag, asymptotic critical values; gap-free only), DOW/month eta-squared, month/quarter-end effects, B13 break segments, publication/leakage risks; reserve-maintenance/fiscal/policy-meeting calendars and FX signed series recorded unavailable. Genuine 2026-12-25 snapshot: 96 decisions = 6 go-research (correspondent/UZONIA/spread at 7/30d), 42 conditional, 42 no-go, 6 not-a-target; certified daily L no-go all horizons (352/740, 52.4% missing, 9.5% recent), quarterly no-go at 7 quarters, monthly bulletin stocks historical-only (end 2026-07). No forecast published; published forecast no-go until B25/B26. Snapshot/manifest/registry (90)/monitor/home outlook/Research panel+CSV/methodology uz/en/ru+scripts. Full suite 157 tests; browser smoke passed locally. Implemented locally only; not deployed. Next: B23. |
+| B23 | Tested | Forecast benchmarks (`forecast_benchmarks.py`): pure training-window functions — last, mean, moving average (20/6/4), seasonal naive (5/12/4, missing lag unavailable), drift, damped drift (phi 0.9), SES (alpha by one-step SSE inside training only), AR(1) (explosive root unavailable); parameters fixed in advance, statsmodels not added. Preliminary expanding-window rolling diagnostics (min train 250/36/12, daily origin stride 5, exact B22 steps, missing targets skipped, per-row origin counts, lowest-MAE only among full-sample methods) with MAE/RMSE/MASE (seasonal-naive denominator)/bias/directional accuracy; pseudo-real-time on final data, not B25. Genuine 2026-12-25: 16 targets evaluated / 16 excluded, 384 rows; UZONIA/spread 186 origins (7d lowest moving average MAE 0.199/0.182pp), components/turnover ~84, monthly stocks 38, historical 73, remittances 52; moving average lowest for correspondent/deviation/repo, drift-dominated absorption/reserve target with MASE >>1 at 90d. No current-origin future values published. Snapshot/manifest/registry (91)/monitor/Research panel+CSV/methodology uz/en/ru+scripts. Full suite 164 tests; browser smoke passed locally. Implemented locally only; not deployed. Next: B24. |
+| B24 | Tested | Forecast models (`forecast_models.py`): ARIMA(p,d,0)/seasonal-AR by BIC, direct ridge ARDL/dynamic regression with lagged origin-known predictors + origin calendar + B13 dummy-usable break dummies, VAR(1) in differences with BVAR-style ridge shrinkage for complete systems only (daily correspondent/absorption/deviation/UZONIA; monthly base/currency/government/required-reserve), Kalman local linear trend, damped Holt ETS — pure Python, statsmodels not added, selection inside each training window only; nonlinear ML rejected (small samples with breaks, no OOS justification), ARDL rejected for remittances (no validated predictor), VAR rejected outside systems. B22 no-go targets (daily L/provision, quarterly) not modelled. Genuine 2026-12-25: 16 targets modelled / 16 excluded, 87/96 specifications estimated; correspondent ARIMA(1,0), UZONIA (2,0), spread (3,0), absorption/implied (1,1). No current-origin future values published; selection vs benchmarks is B25. Snapshot/manifest/registry (92)/monitor/Research panel+CSV/methodology uz/en/ru+scripts. Full suite 170 tests; browser smoke passed locally. Implemented locally only; not deployed. Next: B25. |
+| B25 | Tested | Rolling-origin backtest (`forecast_backtest.py`): chronological expanding window (daily stride 5, monthly 1; min train 250/36; exact B22 steps; missing actuals skipped), benchmarks refit every origin, advanced models every 8 daily/3 monthly origins, monthly predictor embargo 1 month, conformal 50/80/95% intervals from past errors known by each origin only (min 30), MAE/RMSE/MASE/bias/directional/coverage/width, Diebold-Mariano (Newey-West) + block-bootstrap MAE-ratio CI vs champion benchmark, half-sample and break-split stability; pre-stated selection rule (MAE ratio ≤0.97, RMSE ≤1.02, DM p<0.10 or bootstrap CI<1, halves ≤1.05, n≥30) else benchmark retained; pseudo-real-time final data, no vintages; future-perturbation leakage tested. Genuine 2026-12-25: 16 targets, 672 rows, benchmark retained 44/48, complex selected 4 (absorption 7d ARDL 0.864; currency 1m/3m SARIMA 0.596/0.578; weighted rate 3m ARIMA 0.933 — all conditional/research-only); all 6 go-research cells (correspondent/UZONIA/spread 7/30d) retain moving-average/SES champions, eligible for B26 with 80% coverage 71.8–84.0%. No current-origin future values published. Snapshot/manifest/registry (93)/monitor/Research panel+CSV/methodology uz/en/ru+scripts. Full suite 177 tests; browser smoke passed locally. Implemented locally only; not deployed. Next: B26. |
+| B26 | Tested | Forecast publication (`forecast_publication.py`): model projection (not official) for B25-eligible cells only — correspondent/UZONIA/spread 7/30d, benchmark retained (moving average/SES); conformal 50/80/95% bands from past rolling-origin errors known by origin; origin 2026-12-24, estimated targets 2026-12-31/2027-01-22 (5/21 published observations, Mon-Fri estimate, holidays shift); central correspondent 24,744.7 bn UZS (last 46,009 year-end spike), UZONIA 13.749/13.739%, spread -0.251/-0.261pp; 80% coverage 71.8-84.0%. Conditional complex selections (4) research-only/suppressed; daily L/provision/quarterly unavailable (9 no-go listed). Pre-stated suppression: stale origin >7d, <30 past errors, coverage/width/recent-deterioration rules. Snapshot/manifest/registry (94)/monitor/home outlook cards/Research chart+table+CSV/methodology uz/en/ru+scripts. Full suite 183 tests; genuine validate+monitor+render desktop/mobile, no overflow/errors. Implemented locally only; not deployed. Next: B27. |
+| B27 | Tested | Scenario simulator (`scenario_simulator.py`): accounting simulation, not econometric prediction/causal estimate, on latest certified identity 2026-12-21 (C 22.618, R 22.324, A 109.536, P 0.111, L 109.719 tn UZS). Fiscal/TSA, FX/gold, cash move L one-for-one; absorption/provision reshuffle net-zero (waterfall gross steps); reserve-ratio ΔR only from labelled user-assumed base (missing base = partial flag, ΔR excluded); policy/UZONIA via user-assumed pass-through. Presets: fiscal +10tn ΔL+10, cash +5 ΔL-5, FX/gold +10 ΔL+10, absorption/provision +10 ΔL0, reserve NC 4→5% assumed base 400tn ΔL-4, policy +1pp passthrough 0.8 UZONIA 14.542%. Bounded sliders/inputs, infeasible flags, waterfall/table/CSV/PNG uz/en/ru+scripts. Snapshot/manifest/registry (95)/monitor/Research panel/methodology. Full suite 190 tests; genuine validate+monitor+render desktop/mobile. Implemented locally only; not deployed. Next: B28. |
+| B28 | Tested | Forecast operations (`forecast_operations.py`): refresh through existing release route (no workflow edits; separate schedule would need owner workflow change); benchmarks refit each origin, full B25 selection reruns each release, complex replaces benchmark only via pre-stated rule. Append-only vintages (hash, superseded, cap 365 recorded), realised-error monitoring vs actual step-th observation, degradation rules (last 20 matured, min 10: 80% coverage <50% or MAE >2x backtest → suppress recommended), last-known-good labelled stale/suppressed never current. Genuine: vintage fc-36520a8f8c80178b, 6 published, 0 matured, 0 degraded; degradation simulation (UZONIA +5pp past vintages) flags 2 cells. Snapshot/manifest/registry (96)/monitor/Research panel+CSV/methodology uz/en/ru+scripts. Sprint 5 gate: full suite 195 tests, browser smoke passed, genuine validate+monitor+render desktop/mobile. Implemented locally only; not deployed. Next: B29. |
+| B29 | Tested | Unit coverage audit + download-security hardening: stdlib `sys.monitoring` line coverage (`coverage_audit.py`, no new dep) 204 tests, 8,624/10,961 lines = 78.7% (79.5% excl. verify_live/coverage CLI; lowest public_monitor 25.9%, release 34.1% — CLI/orchestration covered end-to-end in B31; analytical modules 85–98%). Acquire/history fetch boundary: exact official HTTPS host (SSRF lookalikes/credentials/ports/fragments rejected), redirect+final URL revalidated, bounded size (declared+actual, oversized raises never truncates), payload-type validation (XLSX workbook ZIP/PDF/HTML/JSON; HTML-as-workbook quarantined), jittered exponential backoff honouring capped Retry-After, retry 408/425/429/5xx only. Deterministic fuzz (garbage never parses) + property tests (identity 200 random sets, transforms, benchmarks finite-or-unavailable, business days, timezones). Docs TESTING.md. Implemented locally only; not deployed. Next: B30. |
+| B30 | Tested | Regression suite: golden SHA-256 hashes for 11 deterministic download-bundle text members (fixture-pinned), ZIP reopen byte-equality, manifest inventory hash/byte verification, citation accuracy (release ID/date/publisher/derived label), legacy pre-B15 minimal snapshot still renders with missing=null, revision-log golden counts, structural-break citations all official cbu.uz/lex.uz with SHA-256 + trilingual titles, template panel/language/no-dual-axis/no-placeholder checks. Browser smoke extended with B30 matrix: 320/390/768px × en/ru/uz-Cyrl/uz-Latn × all tabs, zero horizontal overflow, no `[object Object]`. Defect fixed: Excel bundle was not byte-reproducible across seconds (openpyxl rewrites dcterms:modified on save) — core.xml dates normalised to release stamp, bundle now byte-identical across builds. Full suite 210 tests + browser smoke passed. Implemented locally only; not deployed. Next: B31. |
+| B31 | Tested | End-to-end genuine run (local temp root, production read-only): live B18 baseline `lw-2c94f07638f0c028d0b4` → full release build 4m10s exit 0 → candidate `lw-afc694a163d1524de9a7`, chain anchored, revision log all-zero, sample 50/50, daily through 2026-12-24 (UZONIA 1,240 dates), bulletin discovery 36 editions H1 2026 workbook `e12226c7…` unchanged, history 114 months/342 cells 0 conflicts, reviews 7 editions/154 obs, CBUSS unavailable fallback preserved, registry 96 names_missing 0, downloads 20,238 obs. New `e2e_audit.py` stages passed 26.4s (verify/monitor/recompute 22.8s/downloads build+reopen). Candidate frontend rendered Chromium desktop/mobile all languages, overflow 0, no page errors, screenshots inspected. Simulated failures: tamper/wrong-baseline/incomplete package rejected. Docs E2E.md. Implemented locally only; not deployed. Next: B32. |
+| B32 | Tested | Resilience chaos matrix (`test_b32_chaos.py`, production byte-identical asserted after every case): timeout/DNS/reset/429/5xx exhaust bounded jittered retries then fail closed, transient-then-success recovers, truncated/HTML-as-XLSX/PDF-as-XLSX/empty candidates quarantined, duplicate-conflict/future rows quarantined never averaged, partial deploy leaves no candidate/residue, diagnostics redacted+bounded. Defect fixed: `Authorization: Bearer <token>` leaked through failure_diagnostic (regex consumed 'Bearer' as the value) — now redacted. Stale/future/partial-deploy/shrink cases covered by monitor+release suites; runbook failure matrix in RECOVERY.md; separate alert channel needs owner workflow change (documented). Full suite 219 tests. Implemented locally only; not deployed. Next: B33. |
+| B33 | Tested | Independent live verification (not Actions status): live B18 release `lw-2c94f07638f0c028d0b4` hashes verified (snapshot `ec981044…`, index `9ebbfc50…`), monitor check passes, daily through 2026-12-24, sample 50/50; every live series point identical to fresh genuine CBU rebuild (0 differing, revision log zero); spot UZONIA 13.7419%, policy 14%, correspondent 46,009bn, absorption 89,413bn, provision blank not zero; live render Chromium all languages/mobile overflow 0/no errors; live download bundle validates (20,145 obs); live publishes no forecast (outlook unavailable), candidate labels model-projection-not-official. Finding: live registry names_missing 62 pre-B19, fixed in local stack (96/0) pending push approval. Docs LIVE_VERIFICATION.md. Next: B34. |
+| B34 | Implemented, unverified | Final certification pack (`docs/CERTIFICATION.md`): B01–B18 deployed/verified live; B19–B33 local stack `feat/b19-i18n` (53 files, +9,088/−270 vs B18 base), 219 tests, browser matrix, coverage 78.7%, genuine candidate `lw-afc694a163d1524de9a7`; limitations and maintenance documented; exact deploy procedure (push→PR→checks→merge→release run→live hash/e2e/render verification→progress PR). Deployment itself NOT done — needs Sobir's GitHub approval cards; live site remains B18. Next: Sobir approves push. |
 
 ### B01–B02 increment record
 
@@ -836,4 +851,343 @@ work only.
   series; review-indicator Uzbek/Russian labels are LiquidityWatch
   translations pending native review; corridor/inflation/FX/deposit-
   loan/broad-aggregate series remain un-ingested and unavailable.
+- Shipped: PR #37 merged `1820806` (implementation `2d48ff0`, plus
+  browser-wait `3b06f98` and lazy-pandas `8065c84` fixes: the CI
+  browser job installs only playwright, and B18's import chain pulled
+  pandas at module level via `daily.py`; pandas is now lazy-imported
+  in `parse`, clean-venv import verified, browser smoke passes
+  locally). PR checks test×2 + audit green; full suite 135 tests.
+- Live verification 2026-12-25: release `lw-2c94f07638f0c028d0b4`
+  generated 2026-12-25T15:46:52Z, public-data `9fdb1e5`, live
+  manifest `comparisons` series_available 66 (daily 25, monthly 12,
+  quarterly 29), unavailable 8, default matched n daily 352 /
+  monthly 79 / quarterly 7; daily through 2026-12-24.
 - Next actionable task: B19.
+
+### B19 increment record
+
+- Base: local HEAD `f9496c1` (B18 progress record, unpushed; preserved
+  as parent). Branch `feat/b19-i18n`, local only — no GitHub writes or
+  approval cards started, per instruction for the night of 2026-12-25.
+- Audit findings: frontend strings already lived in 18 uz/en/ru
+  dictionaries with exact key/length parity, but unregistered and
+  scattered; review/derived names existed only inside comparisons
+  (27 of 29 review indicators) while the registry still reported the
+  B06-era 58 missing uz/ru slots; catalogue review labels were English
+  slugs in every language; reconciliation/decomposition status labels
+  fell back to old Latin in Cyrillic/latest-Latin modes; Cyrillic
+  conversion mixed alphabets in formulas (Л = C − Р + A − П), rendered
+  MB as Мб and cbu.uz as cбу.уз; trillion-unit catalogue labels were
+  not localised; no catalogue search.
+- Implementation: `liquiditywatch/i18n.py` central dictionary +
+  converter + audit; registry/comparisons wired to it (comparisons
+  re-exports for compatibility); dashboard `I18N` registry, script
+  fixes, registry-name catalogue labels, `unitLabel`, localised
+  catalogue search; `docs/I18N.md`; README note.
+- Tests: 11 new targeted (`tests/test_i18n.py`), 1 stale registry
+  assertion updated (gold names filled); full suite 146 passed;
+  browser smoke (`tests/dashboard_browser.py`) passed locally in a
+  /tmp venv with cached Chromium; rendered audit (synthetic fixture +
+  decomposition/regimes/comparisons/commentary/breaks/registry) at
+  1440px and 390px across all tabs and uz-Cyrl/uz-Latn/en/ru: nav one
+  line, no horizontal overflow, no placeholder/undefined/NaN text, no
+  duplicated visible headings, catalogue label + search verified in
+  each language; screenshots inspected (home uz-Latn desktop, home
+  uz-Cyrl mobile, catalogue mobile).
+- Limitations: translations editorial; native review pending for the
+  five terms in `NATIVE_REVIEW_PENDING`; base Uzbek remains old Latin
+  internally by design (single source, converted at render); B19 is
+  Tested, not deployed — live site unchanged.
+- Resume step: push branch `feat/b19-i18n` (includes B18 progress
+  `f9496c1` as parent), open PR, merge if checks pass, verify release
+  deploy/live hashes/monitor/render, then progress-record PR marking
+  B19 deployed/verified. Next milestone after shipping: B20.
+
+### B20 increment record
+
+- Audit: downloads were scattered per-panel CSV/PNG buttons; catalogue
+  CSV repeated source URL/unit/frequency/snapshot on every row; no
+  Excel, codebook, sources/revisions/quality tables, manifest, citation
+  or bundle. Release package is exactly four files and publish
+  workflows copy a fixed list (cannot be edited via the GitHub App), so
+  the bundle is generated client-side from the embedded snapshot.
+- Implementation: `liquiditywatch/downloads.py` (collect/codebook/
+  sources/quality/revisions, deterministic CSV/Excel/ZIP, manifest,
+  citation, `validate_bundle`, CLI), dashboard download centre
+  (`downloadText` registered in `I18N`, tidy rows from catalogue +
+  remittances + derived spread/implied target, stored-zip writer,
+  SpreadsheetML Excel writer, WebCrypto manifest hashes, inventory
+  table), release-audit downloads summary + validation, public-monitor
+  check, `docs/DOWNLOADS.md`, README note.
+- Tests: 4 new targeted (`tests/test_downloads.py`: tidy/missing/
+  dedup, byte-reproducibility + tamper rejection, Excel sheets/values,
+  summary counts), 1 template test, browser smoke extended (centre in
+  all languages, codebook/bundle/Excel downloads opened and checked);
+  full suite 151 passed.
+- Limitations: dashboard Excel is generated SpreadsheetML (values only,
+  no styling beyond frozen header); Python CLI Excel uses openpyxl.
+  B20 Tested, not deployed — live site unchanged.
+- Resume step: push stack `feat/b19-i18n` + B20/B21 commits, open PR,
+  merge if checks pass, verify release deploy/live hashes/monitor/
+  render, then progress-record PR. Next milestone: B21.
+
+### B21 increment record
+
+- Baseline (pre-B20, genuine-scale fixture, local Chromium): template
+  245,854 bytes (gzip 77,902), rendered 487,071 (121,536), snapshot
+  231,295 (42,316), load median 386.5 ms incl. 300 ms harness wait,
+  DOM home 287 / reports 1,040 / methodology 306, 17 sub-36px targets,
+  no overflow 320/390/768 × 4 languages, nav scrollable below 768px.
+- Implementation: chart pixel-bucket downsampling (first/min/max/last
+  per bucket, null breaks kept, hover geometry full), cached
+  Date.parse, loop min/max, width-only resize guard + passive listener,
+  content-visibility, skip link + main id, roving-tabindex keyboard
+  nav/subnav with focus restore, th-scope/aria-live MutationObserver,
+  40px controls / 36px links / 24px checkboxes, focus-visible,
+  reduced-motion; `docs/PERFORMANCE.md`; README note.
+- After: template 268,054 (gzip 85,354; growth is B20), rendered
+  509,271 (128,717), snapshot unchanged, load median 368.7 ms, home
+  DOM 288, methodology 368, sub-36px targets 7 (checkboxes in 40px
+  labels), overflow still 0 everywhere, no page errors.
+- Sprint 4 gate: full suite + browser smoke (incl. B20 downloads, B21
+  keyboard/targets/scope assertions) + desktop/mobile screenshots
+  inspected. B21 Tested, not deployed — live site unchanged.
+- Resume step: push stack `feat/b19-i18n` + B20 + B21 commits, open
+  PR, merge if checks pass, verify release deploy/live hashes/monitor/
+  render, then progress-record PR marking B19–B21 deployed/verified.
+  Note the dashboard-release workflow stale catalogue-count assertion
+  (hardcoded 24) still needs Sobir's workflow edit; release route works.
+  Next milestone: B22 forecast feasibility.
+
+### B22 increment record
+
+- Base: local stack `3a1ee60` (B21). Genuine check against live B18
+  snapshot release `lw-2c94f07638f0c028d0b4` fetched read-only from
+  `public-data` (9fdb1e5); augmented bundle release-validate + public
+  monitor passed, registry 89→90, names_missing 0.
+- Implementation: `liquiditywatch/forecast_feasibility.py`, docs,
+  release/registry/monitor integration, dashboard Research panel +
+  CSV + home outlook counts, central i18n name, methodology entry.
+- Tests: 4 new targeted (ADF stationary vs random walk, sparse-L /
+  quarterly / policy decisions, tamper + published-forecast gating),
+  1 template test, browser smoke extended (panel all languages + CSV
+  download); full suite 157 passed; JS syntax checked; genuine render
+  desktop/mobile, no overflow/page errors.
+- Limitations: ADF asymptotic critical values, constant-only;
+  calendar month-end is a proxy for the unpublished reserve
+  maintenance calendar; no vintages, so evaluation is
+  pseudo-real-time. B22 Tested, not deployed — live unchanged.
+- Resume step: push stack incl. B22, PR, merge if checks pass, verify
+  live, progress PR. Next milestone: B23 benchmarks.
+
+### B23 increment record
+
+- Base: local B22 commit `2b978e3`. Genuine check on live B18
+  snapshot augmented with B22+B23: release validate + public monitor
+  passed, registry 90→91, names_missing 0.
+- Implementation: `liquiditywatch/forecast_benchmarks.py`, docs,
+  release/registry/monitor integration, dashboard Research benchmark
+  panel (target/horizon selectors, table, CSV), central i18n name,
+  methodology entry.
+- Tests: 6 new targeted (exact methods, missing/seasonal gap, SES
+  no-lookahead, AR(1) explosive, rolling metrics, gating/tamper),
+  1 template test, browser smoke extended (panel/selectors/all
+  languages/CSV); full suite 164 passed; JS syntax checked; genuine
+  render desktop/mobile, no overflow/page errors.
+- Limitations: preliminary diagnostics, not B25; pseudo-real-time
+  final data; MASE seasonal denominator makes trending monthly
+  stocks look favourable — read with MAE in target units. B23
+  Tested, not deployed — live unchanged.
+- Resume step: push stack incl. B22+B23, PR, merge if checks pass,
+  verify live, progress PR. Next milestone: B24 model evaluation.
+
+### B24 increment record
+
+- Base: local B23 commit `609d94a`. Genuine check on live B18
+  snapshot augmented with B22+B23+B24: release validate + public
+  monitor passed, registry 91→92, names_missing 0.
+- Implementation: `liquiditywatch/forecast_models.py`, docs,
+  release/registry/monitor integration, dashboard Research model
+  panel + CSV, central i18n name, methodology entry.
+- Families: ARIMA/SARIMA (BIC), direct ridge ARDL, VAR/BVAR-style
+  shrinkage in differences, Kalman state-space, damped ETS
+  accepted for backtest/research; nonlinear ML rejected, ARDL
+  rejected for remittances, VAR rejected outside complete systems;
+  no-go targets not modelled. Predictors lagged origin-known only.
+- Tests: 5 new targeted (AR recovery, future-perturbation
+  invariance, predictor/system gating, verdicts, build/tamper),
+  1 template test, browser smoke extended (panel all languages +
+  CSV); full suite 170 passed; JS syntax checked; genuine render
+  desktop/mobile, no overflow/page errors.
+- Limitations: MA terms omitted; full-sample orders/residuals are
+  in-sample diagnostics, not forecast skill; calendar month-end is
+  a proxy for the unpublished reserve-maintenance calendar. B24
+  Tested, not deployed — live unchanged.
+- Resume step: push stack incl. B24, PR, merge if checks pass,
+  verify live, progress PR. Next milestone: B25 backtesting.
+
+### B25 increment record
+
+- Base: local B24 commit `bc19422`. Genuine check on live B18
+  snapshot augmented with B22–B25: release validate (20.4 s,
+  includes backtest recomputation) + public monitor passed,
+  registry 92→93, names_missing 0. Backtest build ~15 s genuine.
+- Implementation: `liquiditywatch/forecast_backtest.py`, docs,
+  release/registry/monitor integration, dashboard Research
+  backtest panel (target/horizon selectors, table, CSV), central
+  i18n name, methodology entry.
+- Result: benchmark retained 44/48; complex selected 4, all
+  conditional (absorption 7d ARDL, currency 1m/3m SARIMA, weighted
+  rate 3m ARIMA); go-research correspondent/UZONIA/spread 7/30d
+  retain moving-average/SES, eligible for B26. Advanced models
+  systematically worse for turnover/remittances/UZONIA-90d.
+- Tests: 6 new targeted (chronology, future-perturbation
+  invariance, known-error interval rule, selection rule, DM,
+  build/tamper), 1 template test, browser smoke extended;
+  full suite 177 passed; JS syntax checked; genuine render
+  desktop/mobile, no overflow/page errors.
+- Limitations: pseudo-real-time final data (no vintages);
+  champion chosen on same backtest (conservative multiplicity);
+  interval coverage poor for hard-trending conditional targets
+  (absorption 90d 26.2%) — B26 must suppress unreliable
+  intervals. B25 Tested, not deployed — live unchanged.
+- Resume step: push stack incl. B24+B25, PR, merge if checks
+  pass, verify live, progress PR. Next milestone: B26 intervals.
+
+### B26 increment record
+
+- Base: local B25 commit `932d3c9`. Genuine check on live B18
+  snapshot augmented with B22–B26: release validate + public
+  monitor passed, registry 93→94, names_missing 0.
+- Implementation: `liquiditywatch/forecast_publication.py`, docs,
+  release/registry/monitor integration, home outlook cards,
+  Research chart/table/CSV, central i18n name, methodology entry;
+  homepage manifest outlook now
+  `model_projection_eligible_cells_only`.
+- Published (origin 2026-12-24): correspondent 7d/30d central
+  24,744.65 bn UZS, 80% bands 21,711.8–26,999.5 / 21,397.8–26,767.9;
+  UZONIA 13.749% (13.448–14.090) / 13.739% (13.264–14.240);
+  spread -0.251pp (-0.552–0.015) / -0.261pp (-0.705–0.144).
+  Estimated target dates 2026-12-31 / 2027-01-22.
+- Suppressed: 4 conditional complex selections research-only;
+  9 no-go targets unavailable. Stale-origin suppression tested.
+- Tests: 5 targeted + 1 template, browser smoke extended;
+  full suite 183 passed; JS syntax checked; genuine render
+  desktop/mobile inspected, no overflow/page errors.
+- Limitations: pseudo-real-time backtest basis; year-end
+  correspondent spike makes central value far below last
+  observation — bands carry the information. B26 Tested, not
+  deployed — live unchanged.
+- Resume step: push stack incl. B26, PR, merge if checks pass,
+  verify live, progress PR. Next milestone: B27 scenario simulator.
+
+### B27 increment record
+
+- Base: local B26 commit `28b98c9`. Genuine augmented snapshot:
+  release validate + public monitor passed, registry 94→95,
+  names_missing 0.
+- Implementation: `liquiditywatch/scenario_simulator.py`, docs,
+  release/registry/monitor integration, Research simulator panel
+  (presets, sliders+numeric inputs, waterfall canvas, component
+  table, CSV/PNG), central i18n name, methodology entry; JS
+  mirrors the Python accounting exactly.
+- Examples above in the B27 row; reserve-base-missing and
+  out-of-bounds/infeasible cases tested.
+- Tests: 6 targeted + 1 template, browser smoke extended
+  (preset, languages, CSV/PNG); full suite 190 passed; JS syntax
+  checked; genuine render desktop/mobile, no overflow/errors.
+- Limitations: identity arithmetic only — behavioural responses,
+  timing and second-round effects are outside the simulator by
+  design and labelled as such. B27 Tested, not deployed.
+- Resume step: push stack incl. B27, PR, merge if checks pass,
+  verify live, progress PR. Next milestone: B28 automated updates.
+
+### B28 increment record / Sprint 5 gate
+
+- Base: local B27 commit `a6ce988`. Genuine augmented snapshot:
+  release validate + public monitor passed, registry 95→96,
+  names_missing 0.
+- Implementation: `liquiditywatch/forecast_operations.py`, docs,
+  release (previous-vintage carry from baseline)/registry/monitor
+  integration, Research operations panel + CSV, central i18n
+  name, methodology entry.
+- Simulations: append-only/superseded/idempotent vintage;
+  degraded UZONIA cells from fabricated matured vintages
+  (coverage 0%, MAE ~4.99pp); tamper rejection. Stale-origin
+  suppression covered in B26 tests.
+- Sprint 5 gate (B22–B28): feasibility no-go honoured, benchmarks
+  retained 44/48, only 6 eligible cells published with conformal
+  bands, simulator accounting-only, operations monitoring live
+  in snapshot. Full suite 195 passed; browser smoke passed
+  locally; JS syntax checked; genuine renders desktop/mobile,
+  no overflow/page errors.
+- Limitations: no matured vintages yet (first horizon not
+  elapsed); pseudo-real-time backtest basis; separate forecast
+  schedule needs owner workflow change. B28 Tested, not deployed.
+- Resume step: push stack incl. B26–B28, PR, merge if checks
+  pass, verify live, progress PR. Next milestone: B29 unit tests.
+
+### B29 increment record
+
+- Base: local B28 commit `5ef3ca5`. No GitHub writes; live unchanged.
+- Coverage: `python -m liquiditywatch.coverage_audit` (stdlib
+  `sys.monitoring`, line coverage only, ~95 s) — 204 tests passed,
+  8,624/10,961 = 78.7%. Plain suite ~20 s. Low-coverage modules are
+  CLI/orchestration (`verify_live`, `public_monitor`, `release`,
+  `history`) exercised genuinely in B31; not hidden.
+- Defects/gaps fixed: `acquire.fetch` previously read a sentinel limit
+  without enforcing it, never revalidated the final URL, retried without
+  jitter/Retry-After and skipped 408/425; `history.Fetcher` robots fetch
+  was unretried, strict-decode and size-sentinel only; workbook candidates
+  were accepted on `PK` prefix alone (now full XLSX ZIP structure);
+  daily HTML exports had no type check.
+- Tests: 9 new (`test_b29_unit_hardening.py`); full suite 204 passed.
+- Limitations: line coverage only; browser JS covered by smoke/render,
+  not line-instrumented. B29 Tested, not deployed. Next: B30 regression.
+
+### B30 increment record
+
+- Base: local B29 commit `d76954b`. No GitHub writes; live unchanged.
+- Golden fixture hashes pin download text members; XLSX/ZIP reopened and
+  value/byte-checked. Manifest golden initially failed across builds —
+  root cause openpyxl wall-clock `dcterms:modified`; fixed in
+  `downloads._excel_bytes` (core.xml normalised), verified byte-identical
+  bundles 1.2 s apart.
+- Schema compatibility: legacy minimal snapshot renders; revision-log
+  counts golden; break citations official+hashed+trilingual.
+- Browser matrix 320/390/768 × 4 languages × all tabs: no overflow, no
+  placeholder leakage; full smoke 43 s passed.
+- Tests: 6 new; full suite 210 passed. B30 Tested, not deployed.
+  Next: B31 end-to-end.
+
+### B31 increment record
+
+- Base: local B30 commit `c88d7f8`. Genuine build against live baseline
+  fetched read-only; candidate in `/tmp/lw-b31/candidate`, production
+  untouched. Full evidence in `docs/E2E.md`.
+- New `liquiditywatch/e2e_audit.py` (read-only staged audit CLI).
+- Tests: 3 new simulated-failure; full suite 213 passed (see B32 record
+  if recount differs). B31 Tested, not deployed. Next: B32 resilience.
+
+### B32 increment record
+
+- Base: local B31 commit `6ec04b9`. Chaos matrix in
+  `tests/test_b32_chaos.py` (6 tests) + existing monitor/release/package
+  suites; runbook matrix appended to `docs/RECOVERY.md`.
+- Defect found/fixed: bearer-token redaction leak in
+  `failure_diagnostic`.
+- Full suite 219 passed. B32 Tested, not deployed. Next: B33 independent
+  live verification.
+
+### B33 increment record
+
+- Base: local B32 commit `1692be8`. Live files fetched read-only and
+  compared with B31 genuine candidate; evidence in
+  `docs/LIVE_VERIFICATION.md`. No code change needed; B33 Tested.
+  Next: B34 final certification (requires push/deploy approval).
+
+### B34 increment record
+
+- Base: local B33 commit `89b75b6`. Certification pack written; status
+  **Implemented, unverified** — deployment is the only remaining step and
+  requires Sobir's approval cards. No GitHub writes were started.

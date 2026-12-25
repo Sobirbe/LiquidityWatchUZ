@@ -15,7 +15,7 @@ import time
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
-from liquiditywatch.acquire import SafeRedirect, check_url
+from liquiditywatch.acquire import SafeRedirect, check_url, retry_delay, validate_payload_type
 from liquiditywatch.bulletin import ARCHIVES, import_bulletin, SERIES, parse
 from liquiditywatch.history_reconcile import reconcile_import
 from liquiditywatch.bulletin_discovery import (
@@ -34,28 +34,39 @@ ARCHIVES.update({
 AGENT = "LiquidityWatchUZ (https://github.com/Sobirbe/LiquidityWatchUZ)"
 
 class Fetcher:
-    def __init__(self):
-        self.opener=build_opener(SafeRedirect())
+    """Official-host fetcher: robots first, bounded size, jittered backoff."""
+    def __init__(self, opener=None, sleep=time.sleep):
+        self.opener=opener or build_opener(SafeRedirect())
+        self.sleep=sleep
         self.robots=RobotFileParser()
-        with self.opener.open(Request("https://cbu.uz/robots.txt",headers={"User-Agent":AGENT}),timeout=30) as r:
-            self.robots.parse(r.read(1_000_000).decode().splitlines())
+        payload=self._open("https://cbu.uz/robots.txt",1_000_000,30)
+        self.robots.parse(payload.decode("utf-8","replace").splitlines())
+    def _open(self,url,limit,timeout):
+        check_url(url)
+        last=None
+        for attempt in range(4):
+            try:
+                with self.opener.open(Request(url,headers={"User-Agent":AGENT}),timeout=timeout) as r:
+                    check_url(r.geturl())
+                    payload=r.read(limit+1)
+                if len(payload)>limit: raise ValueError("Response exceeds size limit")
+                return payload
+            except HTTPError as exc:
+                if exc.code not in (408,425,429,500,502,503,504): raise
+                last=exc
+            except (URLError,TimeoutError,ConnectionError) as exc:
+                last=exc
+            if attempt<3: self.sleep(retry_delay(attempt,last,base=3.0))
+        raise last
     def fetch(self,url,limit=50_000_000):
         check_url(url)
         if not self.robots.can_fetch(AGENT,url):
             raise PermissionError("CBU robots.txt disallows source")
-        for attempt in range(4):
-            if attempt:
-                time.sleep((3,15,30)[attempt-1])
-            try:
-                with self.opener.open(Request(url,headers={"User-Agent":AGENT}),timeout=90) as r:
-                    check_url(r.geturl())
-                    payload=r.read(limit+1)
-                break
-            except HTTPError as exc:
-                if exc.code not in (429,500,502,503,504) or attempt==3: raise
-            except (URLError,TimeoutError,ConnectionError):
-                if attempt==3: raise
-        if not payload or len(payload)>limit: raise ValueError("Invalid response size")
+        payload=self._open(url,limit,90)
+        if not payload: raise ValueError("Empty response")
+        path=url.split("?",1)[0].lower()
+        if path.endswith(".xlsx"): validate_payload_type(payload,"xlsx")
+        elif path.endswith(".pdf"): validate_payload_type(payload,"pdf")
         return payload
 
 def find_page(pdf, year):

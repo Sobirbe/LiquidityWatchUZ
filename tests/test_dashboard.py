@@ -59,9 +59,9 @@ class AnalyticalHomepageTemplateTest(unittest.TestCase):
                      "Динамика и давление финансирования",
                      "Policy stance", "Pul-kredit siyosati holati",
                      "Позиция денежно-кредитной политики",
-                     "No forecast published: models are not yet validated",
-                     "Prognoz mavjud emas: model hali tekshirilmagan",
-                     "Прогноз не публикуется: модели ещё не проверены",
+                     "No forecast published: feasibility audit only",
+                     "Prognoz e’lon qilinmaydi: faqat imkoniyat auditi",
+                     "Прогноз не публикуется: только аудит возможности",
                      "Data quality and freshness",
                      "Ma’lumotlar sifati va dolzarbligi",
                      "Качество и актуальность данных",
@@ -72,7 +72,8 @@ class HomepageManifestTest(unittest.TestCase):
     def test_homepage_summary_and_tamper_rejection(self):
         from liquiditywatch.release import HOMEPAGE, WATERFALL, validate
         self.assertEqual(len(HOMEPAGE["sections"]), 8)
-        self.assertEqual(HOMEPAGE["outlook"], "unavailable_not_validated")
+        self.assertEqual(HOMEPAGE["outlook"],
+                         "model_projection_eligible_cells_only")
         self.assertEqual(WATERFALL["unavailable_step"],
                          "breaks_bridge_not_zero")
         with self.assertRaisesRegex(ValueError, "Waterfall manifest"):
@@ -95,4 +96,83 @@ class ComparisonTemplateTest(unittest.TestCase):
                      "not causal, not significance-tested",
                      "comparisonPanel", "comparisonAssocTable",
                      "appendComparisons", "compCompare"):
+            self.assertIn(text, html)
+
+
+class DownloadCentreTemplateTest(unittest.TestCase):
+    def test_download_centre_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Download centre", "Yuklab olish markazi",
+                     "Центр загрузок", "Full bundle (ZIP)",
+                     "Excel workbook", "Codebook (CSV)",
+                     "Missing values are blank with a quality flag, never zero",
+                     "downloadCentre", "dlBundle", "dlExcel",
+                     "observations_${f}.csv", "manifest.json"):
+            self.assertIn(text, html)
+
+
+class AccessibilityTemplateTest(unittest.TestCase):
+    def test_b21_accessibility_and_performance_hooks(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("skip-link", 'id="main"', "prefers-reduced-motion",
+                     "content-visibility:auto", "min-height:40px",
+                     "ArrowRight", "MutationObserver", "bucket"):
+            self.assertIn(text, html)
+
+
+class ForecastFeasibilityTemplateTest(unittest.TestCase):
+    def test_feasibility_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Forecast feasibility audit",
+                     "Prognoz imkoniyati auditi",
+                     "Аудит возможности прогноза",
+                     "No future values are shown",
+                     "forecastPanel", "forecastFeasibilityTable",
+                     "appendForecastFeasibility",
+                     "LiquidityWatch-forecast-feasibility.csv"):
+            self.assertIn(text, html)
+
+
+class ForecastBenchmarkTemplateTest(unittest.TestCase):
+    def test_benchmark_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Forecast benchmarks (experimental)",
+                     "Prognoz benchmarklari (eksperimental)",
+                     "Прогнозные бенчмарки (экспериментально)",
+                     "no current-origin future values are shown",
+                     "benchmarkPanel", "benchmarkTable",
+                     "appendForecastBenchmarks",
+                     "LiquidityWatch-forecast-benchmarks.csv"):
+            self.assertIn(text, html)
+
+
+class ForecastModelTemplateTest(unittest.TestCase):
+    def test_model_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Forecast models (experimental)",
+                     "Prognoz modellari (eksperimental)",
+                     "Прогнозные модели (экспериментально)",
+                     "No current-origin future values are shown",
+                     "modelPanel", "modelTable",
+                     "appendForecastModels",
+                     "LiquidityWatch-forecast-models.csv"):
+            self.assertIn(text, html)
+
+
+class ForecastBacktestTemplateTest(unittest.TestCase):
+    def test_backtest_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Forecast backtest (rolling-origin)",
+                     "Prognoz backtesti (rolling-origin)",
+                     "Бэктест прогноза (rolling-origin)",
+                     "No current-origin future values are shown",
+                     "backtestPanel", "backtestTable",
+                     "appendForecastBacktest",
+                     "LiquidityWatch-forecast-backtest.csv"):
             self.assertIn(text, html)

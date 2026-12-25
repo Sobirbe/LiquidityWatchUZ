@@ -101,10 +101,13 @@ class RegistryBuildTest(unittest.TestCase):
         gold = by_id["review:gold_purchases:cumulative_quarterly_flow"]
         self.assertEqual(gold["freshness"]["status"], "awaiting_publication")
         self.assertEqual(gold["validation_status"], "validated_sparse_narrative")
-        # Multilingual names: dashboard labels reused; review uz/ru missing.
+        # Multilingual names: central dictionary (B19) fills review and
+        # derived uz/ru; no missing slots in the fixture registry.
         self.assertEqual(by_id["uzonia/daily:rate"]["names"]["ru"], "UZONIA")
-        self.assertEqual(gold["name_missing"], ["uz", "ru"])
-        self.assertTrue(gold["names"]["en"])
+        self.assertEqual(gold["name_missing"], [])
+        self.assertIn("Oltin xaridlari", gold["names"]["uz"])
+        self.assertIn("Покупки золота", gold["names"]["ru"])
+        self.assertEqual(registry["summary"]["names_missing"], 0)
         # Derived dependencies explicit.
         spread = by_id["derived:uzonia_policy_spread"]
         self.assertEqual(spread["dependencies"], ["uzonia/daily:rate", "policy"])

@@ -109,4 +109,82 @@ matched counts (not computed below n=8, never causal), toggleable
 institutional-break annotations, accessible matched table and
 CSV/PNG downloads. Corridor bounds, inflation, the exchange rate,
 total bank deposits/loans and broad aggregates stay explicitly
-unavailable. See docs/COMPARISONS.md.
+unavailable. See docs/COMPARISONS.md. B19 centralises multilingual
+names in `liquiditywatch/i18n.py` (review/derived/unavailable names,
+measure labels, Uzbek script conversion) and registers every frontend
+dictionary in one `I18N` object; Uzbek Cyrillic and latest Latin
+(ö, ğ, ş, ç) are generated from base Uzbek, catalogue labels/search and
+units are localised, and no uz/ru name slots remain missing. See
+docs/I18N.md. B20 adds a download centre (Data & methodology →
+catalogue): tidy observation CSVs by frequency, codebook, deduplicated
+sources, revisions, quality, manifest with SHA-256 hashes, citation,
+methodology, an Excel workbook and a full ZIP bundle, generated
+client-side from the verified snapshot; missing values stay blank with
+a quality flag, never zero, and unit/definition/source appear once in
+the codebook. `python -m liquiditywatch.downloads --snapshot
+snapshot.json --out dist-data` regenerates the same bundle
+deterministically. See docs/DOWNLOADS.md. B21 is the mobile/performance/accessibility
+pass: lazy tab rendering, pixel-bucket chart downsampling with full
+hover/keyboard geometry, resize guard, content-visibility, skip link,
+roving-tabindex keyboard nav, 40px touch targets, table header scope,
+reduced-motion support; measured before/after in docs/PERFORMANCE.md.
+B22 adds `forecast_feasibility`: a target-by-target, horizon-by-horizon
+go/conditional/no-go audit for forecast research under criteria stated
+before judging (sample, missing share, recent coverage, origin age,
+breaks, seasonality, ADF stationarity, publication lag, leakage). No
+forecast is published; a published forecast stays no-go until B25
+backtesting and B26 interval validation. Certified daily structural
+liquidity and every quarterly target are no-go in the 2026-12-25
+snapshot; only correspondent balances, UZONIA and the spread are
+go-research at 7/30 days. See docs/FORECAST_FEASIBILITY.md.
+B23 adds `forecast_benchmarks`: experimental parsimonious benchmarks
+(last, mean, moving average, seasonal naive, drift, damped drift,
+exponential smoothing, AR(1)) as pure training-window functions with
+preliminary expanding-window rolling diagnostics (MAE/RMSE/MASE/bias/
+directional accuracy) for B22 go/conditional targets only. No
+current-origin future values are published and lowest-MAE labels are
+descriptive, not model selection. See docs/FORECAST_BENCHMARKS.md.
+B24 adds `forecast_models`: experimental advanced-model
+specifications (ARIMA/SARIMA by BIC, direct ridge ARDL with lagged
+origin-known predictors, VAR in differences with BVAR-style
+shrinkage for complete systems, Kalman local linear trend, damped
+Holt ETS; nonlinear ML rejected with reasons) for B22 go/conditional
+targets only, pure Python, selection inside each training window.
+No current-origin future values are published; model-vs-benchmark
+selection is the B25 backtest. See docs/FORECAST_MODELS.md.
+B25 adds `forecast_backtest`: chronological expanding-window
+rolling-origin evaluation of benchmarks and advanced models
+(MAE/RMSE/MASE/bias/directional accuracy, conformal interval
+coverage from past errors known by each origin, Diebold-Mariano and
+block-bootstrap comparisons, half-sample/break-split stability)
+under a pre-stated selection rule. On the 2026-12-25 snapshot the
+benchmark is retained in 44 of 48 target-horizon cells; the four
+complex-model selections are conditional/research-only, and all six
+go-research cells retain a benchmark eligible for B26. No
+current-origin future values are published. See
+docs/FORECAST_BACKTEST.md.
+B26 adds `forecast_publication`: a LiquidityWatch model
+projection (not an official CBU statistic or forecast) for the six
+B25-eligible cells only — correspondent balances, UZONIA and the
+spread at 7/30 days, benchmark retained — with conformal 50/80/95%
+bands from past rolling-origin errors, origin/target dates,
+backtest MAE/coverage and input hashes. Conditional complex
+models stay research-only; daily structural liquidity stays
+unavailable; stale origins and unreliable intervals are suppressed
+under pre-stated rules. See docs/FORECAST_PUBLICATION.md.
+B27 adds `scenario_simulator`: an accounting simulation (not an
+econometric prediction or causal estimate) on the latest certified
+identity L = C - R + A - P. Fiscal/TSA, FX/gold and cash shocks move
+L one-for-one; absorption/provision reshuffle composition and leave
+L unchanged; reserve-ratio scenarios require a labelled
+user-assumed reservable base (unavailable in the snapshot) and
+UZONIA pass-through is a user assumption. Presets, bounded custom
+sliders/inputs, waterfall, component table, CSV/PNG. See
+docs/SCENARIO_SIMULATOR.md.
+B28 adds `forecast_operations`: append-only projection vintages
+with content hashes, realised-error monitoring of matured vintages,
+pre-stated degradation rules (coverage/MAE) recommending
+suppression, and last-known-good recovery that labels stale or
+degraded vintages suppressed rather than republishing them as
+current. Refresh runs through the existing release route; no
+workflow files are edited. See docs/FORECAST_OPERATIONS.md.

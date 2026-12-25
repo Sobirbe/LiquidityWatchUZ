@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from liquiditywatch.daily import SOURCES
+from liquiditywatch.i18n import DERIVED_NAMES, review_name
 from liquiditywatch.daily_definitions import daily_definition, validate_daily_definitions
 from liquiditywatch.liquidity_review import INDICATORS as REVIEW_INDICATORS, REQUIRED as REVIEW_REQUIRED
 from liquiditywatch.autonomous_factors import FACTORS as AUTONOMOUS_FACTORS
@@ -26,11 +27,10 @@ STATUSES = (
 TASHKENT = ZoneInfo("Asia/Tashkent")
 BASIS = "operational_threshold_not_official_deadline"
 
-# Names copied from the dashboard's existing uz/en/ru dictionaries.  Uzbek
-# Cyrillic and alternate Latin are generated in the dashboard from `uz` by its
-# existing script converter; they are not separately invented here.  Review
-# indicators currently have only the English catalogue label, so uz/ru stay
-# explicitly missing.
+# Names copied from the dashboard's existing uz/en/ru dictionaries; review
+# and derived names come from the central dictionary (liquiditywatch.i18n,
+# B19).  Uzbek Cyrillic and latest Latin are generated in the dashboard
+# from `uz` by its script converter; they are not separately invented.
 NAMES = {
     "uzonia/daily:rate": ("UZONIA", "UZONIA", "UZONIA"),
     "uzonia/daily:rate_7d": ("UZONIA · 7 kunlik", "UZONIA · 7 days", "UZONIA · 7 дней"),
@@ -51,8 +51,9 @@ NAMES = {
     "remittances": ("O‘zbekistonga kelib tushgan transchegaraviy pul o‘tkazmalari",
                     "Inward cross-border transfers to Uzbekistan",
                     "Входящие трансграничные переводы в Узбекистан"),
-    "derived:uzonia_policy_spread": (None, "UZONIA–policy spread", None),
-    "derived:implied_reserve_averaging_target": (None, "Implied reserve averaging target", None),
+    "derived:uzonia_policy_spread": DERIVED_NAMES["derived:uzonia_policy_spread"],
+    "derived:implied_reserve_averaging_target":
+        DERIVED_NAMES["derived:implied_reserve_averaging_target"],
     "derived:structural_liquidity": (
         "Tarkibiy likvidlik (hisoblangan)", "Structural liquidity (derived)",
         "Структурная ликвидность (расчётная)"),
@@ -66,6 +67,20 @@ NAMES = {
     "derived:indicator_comparisons": (
         "Ko‘rsatkichlar taqqoslanishi", "Indicator comparisons",
         "Сравнение показателей"),
+    "derived:forecast_feasibility": DERIVED_NAMES[
+        "derived:forecast_feasibility"],
+    "derived:forecast_benchmarks": DERIVED_NAMES[
+        "derived:forecast_benchmarks"],
+    "derived:forecast_models": DERIVED_NAMES[
+        "derived:forecast_models"],
+    "derived:forecast_backtest": DERIVED_NAMES[
+        "derived:forecast_backtest"],
+    "derived:forecast_publication": DERIVED_NAMES[
+        "derived:forecast_publication"],
+    "derived:scenario_simulator": DERIVED_NAMES[
+        "derived:scenario_simulator"],
+    "derived:forecast_operations": DERIVED_NAMES[
+        "derived:forecast_operations"],
 }
 for _row in AUTONOMOUS_FACTORS:
     NAMES[f"factor:{_row[0]}"] = _row[1]
@@ -111,6 +126,13 @@ REVISION_POLICIES = {
 
 
 def _names(identifier, english_fallback=None):
+    if identifier.startswith("review:"):
+        _, indicator, measure = identifier.split(":", 2)
+        named = review_name(indicator, measure)
+        if named:
+            uz, en, ru = named
+            names = {"uz": uz, "en": en, "ru": ru}
+            return names, [lang for lang, value in names.items() if not value]
     uz, en, ru = NAMES.get(identifier, (None, english_fallback, None))
     names = {"uz": uz, "en": en, "ru": ru}
     return names, [lang for lang, value in names.items() if not value]
@@ -243,6 +265,20 @@ def expected_indicator_ids(data, research=None):
         ids.add("derived:liquidity_regime")
     if data.get("comparisons"):
         ids.add("derived:indicator_comparisons")
+    if data.get("forecast_feasibility"):
+        ids.add("derived:forecast_feasibility")
+    if data.get("forecast_benchmarks"):
+        ids.add("derived:forecast_benchmarks")
+    if data.get("forecast_models"):
+        ids.add("derived:forecast_models")
+    if data.get("forecast_backtest"):
+        ids.add("derived:forecast_backtest")
+    if data.get("forecast_publication"):
+        ids.add("derived:forecast_publication")
+    if data.get("scenario_simulator"):
+        ids.add("derived:scenario_simulator")
+    if data.get("forecast_operations"):
+        ids.add("derived:forecast_operations")
     for factor in (data.get("autonomous_factors") or {}).get("factors", []):
         ids.add(f"factor:{factor['id']}")
     return ids
@@ -341,7 +377,9 @@ def build_registry(data, meta, research=None, today=None):
         age = completed_quarters_behind(periods[-1], today)
         entry = _entry(
             f"review:{indicator}:{measure}", kind="published",
-            english=f"{indicator.replace('_', ' ')} · {measure.replace('_', ' ')}",
+            english=(review_name(indicator, measure) or
+                     (None, f"{indicator.replace('_', ' ')} · "
+                            f"{measure.replace('_', ' ')}", None))[1],
             source_url=rows[-1].get("source"), adapter="liquidity_review_extraction",
             frequency="quarterly", unit=rows[-1]["unit"], measure_type=measure,
             definition=(f"CBU Money Market and Liquidity Review indicator '{indicator}' "
@@ -640,6 +678,338 @@ def build_registry(data, meta, research=None, today=None):
                     "series listed, never zero-filled"),
         )
         entries.append(entry)
+
+    feasibility = data.get("forecast_feasibility")
+    if feasibility:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:structural_liquidity", "uzonia/daily:rate",
+            "derived:uzonia_policy_spread",
+            "review:structural_liquidity:quarterly_average_stock",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_feasibility", kind="derived",
+            english="Forecast feasibility audit",
+            source_url=None, adapter="forecast_feasibility",
+            frequency="daily_monthly_quarterly",
+            unit="go/conditional/no-go decision",
+            measure_type="derived_forecast_feasibility_audit",
+            definition=(
+                "Target-by-target, horizon-by-horizon go/conditional/"
+                "no-go audit for forecast research under criteria "
+                "stated before judging: sample, missing share, recent "
+                "coverage, current-origin age, definition/regime "
+                "breaks, seasonality, stationarity, publication lag "
+                "and leakage. No forecast is published; published "
+                "forecasts stay no-go until B25 backtesting and B26 "
+                "interval validation. Certified daily structural "
+                "liquidity is no-go while blank provision collapses "
+                "coverage; quarterly targets are no-go at seven "
+                "quarters; monthly stocks are historical-diagnostic "
+                "only while the bulletin lags the daily origin."),
+            rule="daily", age=0, latest=feasibility.get("asof"),
+            retrieval=retrieval,
+            coverage={"first": None, "last": feasibility.get("asof"),
+                      "observations": feasibility["summary"]["targets"],
+                      "numeric": feasibility["summary"]["targets"],
+                      "missing": feasibility["summary"][
+                          "unavailable_targets"]},
+            revision="derived",
+            validation="validated_no_forecast_published",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("feasibility only; no future values published, "
+                    "pseudo-real-time basis (no vintage archive)"),
+        ))
+
+    benchmarks = data.get("forecast_benchmarks")
+    if benchmarks:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:forecast_feasibility", "uzonia/daily:rate",
+            "aggregate_liquidity/daily:correspondent",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_benchmarks", kind="derived",
+            english="Forecast benchmarks (experimental)",
+            source_url=None, adapter="forecast_benchmarks",
+            frequency="daily_monthly_quarterly",
+            unit="diagnostic error (target units / MASE)",
+            measure_type="derived_benchmark_diagnostics",
+            definition=(
+                "Experimental parsimonious benchmarks (last, mean, "
+                "moving average, seasonal naive, drift, damped drift, "
+                "SES, AR(1)) with preliminary expanding-window "
+                "rolling-origin diagnostics (MAE/RMSE/MASE/bias/"
+                "directional accuracy, per-row origin counts) for "
+                "B22 go/conditional targets only. Not an official "
+                "forecast and not the B25 backtest; no current-origin "
+                "future values are published, and diagnostics are "
+                "pseudo-real-time on final revised data."),
+            rule="daily", age=0,
+            latest=(data.get("forecast_feasibility") or {}).get("asof"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": (data.get("forecast_feasibility")
+                               or {}).get("asof"),
+                      "observations": benchmarks["summary"][
+                          "targets_evaluated"],
+                      "numeric": benchmarks["summary"][
+                          "targets_evaluated"],
+                      "missing": benchmarks["summary"][
+                          "targets_excluded"]},
+            revision="derived",
+            validation="validated_experimental_no_forecast_values",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("experimental diagnostics; lowest-MAE labels are "
+                    "descriptive, not model selection"),
+        ))
+
+    models = data.get("forecast_models")
+    if models:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:forecast_feasibility",
+            "derived:forecast_benchmarks", "uzonia/daily:rate",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_models", kind="derived",
+            english="Forecast models (experimental)",
+            source_url=None, adapter="forecast_models",
+            frequency="daily_monthly",
+            unit="model specification / verdict",
+            measure_type="derived_model_specifications",
+            definition=(
+                "Experimental advanced-model specifications for B22 "
+                "go/conditional targets only: ARIMA(p,d,0) and "
+                "seasonal-AR by BIC, direct ridge ARDL/dynamic "
+                "regression with lagged origin-known predictors, "
+                "VAR(1) in differences with BVAR-style shrinkage for "
+                "complete systems, Kalman local linear trend and "
+                "damped Holt ETS, all pure Python with selection "
+                "inside each training window. Nonlinear ML is "
+                "rejected (small samples with breaks, no "
+                "out-of-sample justification). No current-origin "
+                "future values are published; model-vs-benchmark "
+                "selection is the B25 backtest and a published "
+                "forecast stays no-go until B26."),
+            rule="daily", age=0,
+            latest=(data.get("forecast_feasibility") or {}).get("asof"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": (data.get("forecast_feasibility")
+                               or {}).get("asof"),
+                      "observations": models["summary"][
+                          "targets_modelled"],
+                      "numeric": models["summary"][
+                          "estimated_specifications"],
+                      "missing": models["summary"][
+                          "targets_excluded"]},
+            revision="derived",
+            validation="validated_experimental_no_forecast_values",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("experimental specifications; no forecast "
+                    "values, selection deferred to B25 backtest"),
+        ))
+
+    backtest = data.get("forecast_backtest")
+    if backtest:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:forecast_feasibility",
+            "derived:forecast_benchmarks",
+            "derived:forecast_models",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_backtest", kind="derived",
+            english="Forecast backtest (rolling-origin)",
+            source_url=None, adapter="forecast_backtest",
+            frequency="daily_monthly",
+            unit="backtest error / selection verdict",
+            measure_type="derived_backtest_diagnostics",
+            definition=(
+                "Chronological expanding-window rolling-origin "
+                "backtest of B23 benchmarks and B24 advanced models "
+                "for B22 go/conditional targets: MAE/RMSE/MASE/"
+                "bias/directional accuracy and conformal interval "
+                "coverage from past errors known by each origin, "
+                "Diebold-Mariano and block-bootstrap comparisons "
+                "against the champion benchmark, half-sample and "
+                "break-split stability, and a pre-stated selection "
+                "rule (complex model only if materially and "
+                "stably better; otherwise benchmark retained). "
+                "Pseudo-real-time on final revised data (no "
+                "vintage archive); monthly predictors embargoed "
+                "one month for bulletin lag. No current-origin "
+                "future values are published; publication with "
+                "intervals is decided in B26."),
+            rule="daily", age=0,
+            latest=(data.get("forecast_feasibility") or {}).get("asof"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": (data.get("forecast_feasibility")
+                               or {}).get("asof"),
+                      "observations": backtest["summary"][
+                          "targets_evaluated"],
+                      "numeric": backtest["summary"][
+                          "backtest_rows"],
+                      "missing": backtest["summary"][
+                          "targets_excluded"]},
+            revision="derived",
+            validation="validated_experimental_no_forecast_values",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("experimental backtest; benchmark retained "
+                    "unless pre-stated selection rule passes"),
+        ))
+
+    publication = data.get("forecast_publication")
+    if publication:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:forecast_feasibility",
+            "derived:forecast_benchmarks",
+            "derived:forecast_backtest",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_publication", kind="derived",
+            english="Forecast (model projection)",
+            source_url=None, adapter="forecast_publication",
+            frequency="daily",
+            unit="projection in target units with conformal bands",
+            measure_type="derived_model_projection",
+            definition=(
+                "LiquidityWatch model projection, not an official "
+                "CBU statistic or forecast. Only B22 go-research "
+                "cells that passed B25 backtesting with validated "
+                "intervals are published (correspondent balances, "
+                "UZONIA and spread at 7/30 days, benchmark "
+                "retained); conditional complex-model selections "
+                "are research-only and daily structural liquidity "
+                "stays unavailable while blank provision collapses "
+                "coverage. Central values are the chosen benchmark "
+                "at the origin; 50/80/95% bands are conformal "
+                "quantiles of past rolling-origin errors. Stale "
+                "origins and unreliable intervals are suppressed "
+                "under pre-stated rules."),
+            rule="daily", age=0,
+            latest=publication["summary"].get("origin"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": publication["summary"].get("origin"),
+                      "observations": publication["summary"]
+                      ["published"],
+                      "numeric": publication["summary"]["published"],
+                      "missing": publication["summary"]
+                      ["suppressed"]},
+            revision="derived",
+            validation="validated_model_projection_not_official",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("model projection only; pseudo-real-time "
+                    "backtest basis, suppression rules apply"),
+        ))
+
+    simulator = data.get("scenario_simulator")
+    if simulator:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:structural_liquidity", "uzonia/daily:rate",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:scenario_simulator", kind="derived",
+            english="Scenario simulator (accounting)",
+            source_url=None, adapter="scenario_simulator",
+            frequency="daily",
+            unit="trillion UZS scenario components",
+            measure_type="derived_accounting_simulation",
+            definition=(
+                "Accounting simulation on the latest certified "
+                "identity L = C - R + A - P, not an econometric "
+                "prediction or causal estimate. Fiscal/TSA, "
+                "FX/gold and cash shocks move L one-for-one by "
+                "identity; absorption/provision reshuffle "
+                "composition and leave L unchanged. The "
+                "reservable base is unavailable in the verified "
+                "snapshot, so reserve-ratio scenarios require a "
+                "labelled user-assumed base; UZONIA pass-through "
+                "is likewise a user assumption."),
+            rule="daily", age=0,
+            latest=simulator["summary"].get("baseline_date"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": simulator["summary"]
+                      .get("baseline_date"),
+                      "observations": simulator["summary"]
+                      .get("presets", 0),
+                      "numeric": simulator["summary"]
+                      .get("presets", 0),
+                      "missing": 0},
+            revision="derived",
+            validation="validated_accounting_simulation",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("accounting simulation only; assumed bases "
+                    "and pass-through labelled"),
+        ))
+
+    operations = data.get("forecast_operations")
+    if operations:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:forecast_publication",
+            "derived:forecast_backtest",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:forecast_operations", kind="derived",
+            english="Forecast operations and monitoring",
+            source_url=None, adapter="forecast_operations",
+            frequency="daily",
+            unit="vintage / realised error",
+            measure_type="derived_forecast_operations",
+            definition=(
+                "Append-only archive of B26 projection vintages "
+                "with content hashes, realised-error monitoring "
+                "of matured vintages against actual step-th "
+                "published observations, and pre-stated "
+                "degradation rules (80% coverage below 50% or "
+                "MAE above twice backtest over the last 20 "
+                "matured vintages recommends suppression). "
+                "Refresh runs through the existing release route; "
+                "benchmarks refit each origin and a complex model "
+                "replaces one only via the B25 selection rule. "
+                "Stale/degraded vintages are suppressed, never "
+                "republished as current."),
+            rule="daily", age=0,
+            latest=(data.get("forecast_publication") or {})
+            .get("summary", {}).get("origin"),
+            retrieval=retrieval,
+            coverage={"first": None,
+                      "last": (data.get("forecast_publication")
+                               or {}).get("summary", {})
+                      .get("origin"),
+                      "observations": operations["summary"]
+                      ["vintages"],
+                      "numeric": operations["summary"]
+                      ["matured_cells"],
+                      "missing": operations["summary"]
+                      ["degraded_cells"]},
+            revision="derived",
+            validation="validated_forecast_operations",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("operations monitoring; first vintage has no "
+                    "matured cells yet"),
+        ))
 
     break_map = {}
     for record in (data.get("structural_breaks") or {}).get("breaks", []):

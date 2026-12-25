@@ -9,6 +9,10 @@ from test_dashboard import fixture
 from liquiditywatch.liquidity_decomposition import build_decomposition
 from liquiditywatch.liquidity_regimes import build_regimes
 from liquiditywatch.comparisons import build_comparisons
+from liquiditywatch.forecast_feasibility import build_feasibility
+from liquiditywatch.forecast_benchmarks import build_benchmarks
+from liquiditywatch.forecast_models import build_models
+from liquiditywatch.forecast_backtest import build_backtest
 from liquiditywatch.indicator_registry import load_research_input
 from test_liquidity_decomposition import fixture as decomposition_fixture
 
@@ -150,6 +154,33 @@ with tempfile.TemporaryDirectory() as td:
             "source":"https://cbu.uz/uzonia",
             "points":[["2026-03-31",13.9],["2026-06-30",14.1]]}
         data["comparisons"]=build_comparisons(data,load_research_input())
+        data["forecast_feasibility"]=build_feasibility(data,load_research_input())
+        data["forecast_benchmarks"]=build_benchmarks(data,load_research_input(),data["forecast_feasibility"])
+        data["forecast_models"]=build_models(data,load_research_input(),data["forecast_feasibility"])
+        data["forecast_backtest"]=build_backtest(data,load_research_input(),data["forecast_feasibility"])
+        _band=lambda lo,hi:{"low":lo,"high":hi,"backtest_coverage":0.8,"backtest_coverage_n":50}
+        data["forecast_publication"]={"schema":1,"classification":"model_projection_not_official",
+         "summary":{"published":1,"suppressed":0,"origin":"2026-06-30"},
+         "forecasts":[{"id":"uzonia/daily:rate","names":{"uz":"UZONIA","en":"UZONIA","ru":"UZONIA"},
+          "unit":"percent","horizon":"7d","steps":5,"origin":"2026-06-30",
+          "estimated_target_date":"2026-07-07","last_observed":14.1,"central":14.0,
+          "bands":{"50":_band(13.9,14.1),"80":_band(13.8,14.2),"95":_band(13.6,14.4)},
+          "method":"moving_average","status":"published",
+          "backtest":{"mae":0.2},"input_sha256":"x","label":"model_projection_not_official"}],
+         "suppressed_research_only":[],"unavailable":[]}
+        from liquiditywatch.scenario_simulator import BOUNDS as _SB
+        data["scenario_simulator"]={"schema":1,"classification":"accounting_simulation_not_prediction",
+         "baseline":{"date":"2026-06-30","C_tn":20.0,"R_tn":18.0,"A_tn":50.0,"P_tn":1.0,"L_tn":51.0,
+          "policy_rate_percent":14.0,"reserve_ratio_nc_percent":4.0,"reserve_ratio_fx_percent":7.0,
+          "averaging_ratio":1.0,"uzonia_percent":13.9,"uzonia_date":"2026-06-30"},
+         "bounds":_SB,"presets":[{"id":"baseline","inputs":{},"result":{}},
+          {"id":"fiscal_injection_10tn","inputs":{"fiscal_tsa_tn":10.0},"result":{}}],
+         "summary":{"status":"available","baseline_date":"2026-06-30","baseline_L_tn":51.0,"presets":2}}
+        data["forecast_operations"]={"schema":1,"classification":"forecast_operations_monitoring",
+         "state":"published","current_vintage_id":"fc-test","vintages":[],"vintages_truncated":0,
+         "monitoring":{"matured":[],"verdicts":[]},
+         "summary":{"state":"published","vintages":1,"current_vintage_id":"fc-test",
+          "matured_cells":0,"degraded_cells":0,"published_cells":1}}
         out4=Path(td)/"comparisons.html"; render_data(data,out4)
         page.goto(out4.as_uri()); page.wait_for_timeout(400)
         page.evaluate("goTab(8)")
@@ -177,6 +208,144 @@ with tempfile.TemporaryDirectory() as td:
             page.locator("#lang").select_option(lang)
             page.wait_for_timeout(250)
             assert page.locator("#comparisonPanel h2").inner_text().strip()
+        # B22: forecast feasibility panel, no future values
+        assert page.locator("#forecastPanel").count()==1
+        assert page.locator("#forecastFeasibilityTable tr").count()>=2
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#forecastPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#forecastFeasibilityCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-feasibility.csv"
+        # B23: benchmark diagnostics panel, selectors + CSV
+        assert page.locator("#benchmarkPanel").count()==1
+        assert page.locator("#benchmarkTable tr").count()==9
+        assert page.locator("#benchmarkTarget").count()==1
+        assert page.locator("#benchmarkHorizon").count()==1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#benchmarkPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#benchmarkCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-benchmarks.csv"
+        # B24: model specifications panel, no future values
+        assert page.locator("#modelPanel").count()==1
+        assert page.locator("#modelTable tr").count()>=2
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#modelPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#modelCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-models.csv"
+        # B25: rolling-origin backtest panel, no future values
+        assert page.locator("#backtestPanel").count()==1
+        assert page.locator("#backtestTable tr").count()==15
+        assert page.locator("#backtestTarget").count()==1
+        assert page.locator("#backtestHorizon").count()==1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#backtestPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#backtestCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-backtest.csv"
+        # B26: forecast publication panel + CSV
+        assert page.locator("#publicationPanel").count()==1
+        assert page.locator("#publicationTable tr").count()==2
+        assert page.locator("#publicationChart").count()==1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#publicationPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#publicationCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-publication.csv"
+        # B27: scenario simulator panel, preset + CSV/PNG
+        assert page.locator("#simulatorPanel").count()==1
+        assert page.locator("#simulatorTable tr").count()==8
+        assert page.locator("#simulatorChart").count()==1
+        page.locator("#simulatorPreset").select_option("fiscal_injection_10tn")
+        page.wait_for_timeout(300)
+        assert "61" in page.locator("#simulatorTable").inner_text()
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#simulatorPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#simulatorCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-scenario.csv"
+        with page.expect_download() as dl:
+            page.locator("#simulatorPng").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-scenario.png"
+        # B28: forecast operations panel + CSV
+        assert page.locator("#operationsPanel").count()==1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#operationsPanel h2").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#operationsCsv").click()
+        assert dl.value.suggested_filename=="LiquidityWatch-forecast-operations.csv"
+        # B20: download centre in Methods catalogue
+        page.evaluate("goTab(7)"); page.wait_for_timeout(400)
+        assert page.locator("#downloadCentre").count()==1
+        assert page.locator("#downloadInventory tr").count()==14
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
+            assert page.locator("#downloadCentre h3").inner_text().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#downloadCentre button").filter(has_text="Codebook").click()
+        assert dl.value.suggested_filename=="codebook.csv"
+        assert "indicator_id" in open(dl.value.path(),encoding="utf-8").readline()
+        with page.expect_download() as dl:
+            page.locator("#downloadBundle").click()
+        assert dl.value.suggested_filename=="liquiditywatch-data.zip"
+        import zipfile as _zf
+        with _zf.ZipFile(dl.value.path()) as _z:
+            names=_z.namelist()
+            assert "codebook.csv" in names and "manifest.json" in names
+            assert "liquiditywatch-data.xlsx" in names
+            assert "observations_daily.csv" in names
+        with page.expect_download() as dl:
+            page.locator("#downloadCentre button").filter(has_text="Excel").click()
+        assert dl.value.suggested_filename=="liquiditywatch-data.xlsx"
+        with _zf.ZipFile(dl.value.path()) as _z:
+            assert "xl/workbook.xml" in _z.namelist()
+        # B21: accessibility basics
+        assert page.locator("#skipLink").count()==1
+        assert page.locator("main#main").count()==1
+        assert page.evaluate("document.querySelectorAll('th:not([scope])').length")==0
+        assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)')!==null")
+        page.evaluate("goTab(0)"); page.wait_for_timeout(300)
+        small=page.evaluate("""[...document.querySelectorAll('button,select')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<36).length""")
+        assert small==0, small
+        page.locator("#nav button").first.focus()
+        page.keyboard.press("ArrowRight"); page.wait_for_timeout(300)
+        assert page.evaluate("document.activeElement===document.querySelectorAll('#nav button')[1]")
+        # B30 regression matrix: widths x languages x tabs, no overflow,
+        # no placeholder leakage, headings present in every language.
+        for width in (320,390,768):
+            page.set_viewport_size({"width":width,"height":844})
+            for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+                page.locator("#lang").select_option(lang)
+                for tab in range(page.locator("#nav button").count()):
+                    page.evaluate(f"goTab({tab})")
+                    page.wait_for_timeout(120)
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth <= window.innerWidth+1"), (width,lang,tab)
+                    body=page.locator("body").inner_text()
+                    assert "[object Object]" not in body, (width,lang,tab)
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

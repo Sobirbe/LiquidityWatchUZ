@@ -8,7 +8,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from liquiditywatch.db import connect
-from liquiditywatch.acquire import LISTS, acquire
+from liquiditywatch.acquire import LISTS, acquire, validate_payload_type
 from liquiditywatch.source_store import store_immutable
 
 BASE = "https://cbu.uz/uz/monetary-policy/money-market-operations/"
@@ -25,6 +25,7 @@ def page_url(source):
     return BASE+SOURCES[source][0]+"/"
 
 def parse(source, payload):
+    validate_payload_type(payload, "html")
     import pandas as pd  # lazy: metadata importers need no pandas
     _, headers, series, start = SOURCES[source]
     tables = pd.read_html(io.BytesIO(payload), keep_default_na=False, encoding="utf-8", thousands=None)

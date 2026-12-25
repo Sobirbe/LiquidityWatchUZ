@@ -53,6 +53,32 @@ from liquiditywatch.liquidity_regimes import (
 from liquiditywatch.comparisons import (
     build_comparisons,summary as comparisons_summary,validate_comparisons,
 )
+from liquiditywatch.downloads import summary as downloads_summary
+from liquiditywatch.forecast_feasibility import (
+    build_feasibility,summary as feasibility_summary,
+    validate_feasibility,
+)
+from liquiditywatch.forecast_benchmarks import (
+    build_benchmarks,summary as benchmarks_summary,
+    validate_benchmarks,
+)
+from liquiditywatch.forecast_models import (
+    build_models,summary as models_summary,validate_models,
+)
+from liquiditywatch.forecast_backtest import (
+    build_backtest,summary as backtest_summary,validate_backtest,
+)
+from liquiditywatch.forecast_publication import (
+    build_publication,summary as publication_summary,
+    validate_publication,
+)
+from liquiditywatch.scenario_simulator import (
+    build_simulator,summary as simulator_summary,validate_simulator,
+)
+from liquiditywatch.forecast_operations import (
+    build_operations,summary as operations_summary,
+    validate_operations,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -60,10 +86,11 @@ from liquiditywatch.release_package import (
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
 # B15 analytical homepage hierarchy, in display order. The outlook section
-# stays explicitly unavailable until Sprint 5 forecast validation.
+# stays explicitly unavailable: B22 feasibility/B23 benchmarks publish no
+# future values until B25 backtesting and B26 interval validation.
 HOMEPAGE={"schema":1,"sections":["current_conditions","structural_liquidity",
  "momentum_funding_pressure","policy_stance","drivers","history","outlook",
- "data_quality"],"outlook":"unavailable_not_validated"}
+ "data_quality"],"outlook":"model_projection_eligible_cells_only"}
 # B16 interactive contribution waterfall: three separate layers, an
 # unavailable step breaks the bridge and is never entered as zero.
 WATERFALL={"schema":1,"layers":["quarterly_identity","autonomous_account",
@@ -223,6 +250,84 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("comparisons")
         if manifest_summary is not None and manifest_summary!=comparisons_summary(comparisons):
             raise ValueError("Indicator comparison manifest summary mismatch")
+    feasibility=data.get("forecast_feasibility")
+    if previous and previous.get("forecast_feasibility") and feasibility is None:
+        raise ValueError("Forecast feasibility coverage regressed")
+    if feasibility is not None:
+        validate_feasibility(
+            feasibility,data,load_research_input(),
+            previous.get("forecast_feasibility") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_feasibility")
+        if manifest_summary is not None and manifest_summary!=feasibility_summary(feasibility):
+            raise ValueError("Forecast feasibility manifest summary mismatch")
+    benchmarks=data.get("forecast_benchmarks")
+    if previous and previous.get("forecast_benchmarks") and benchmarks is None:
+        raise ValueError("Forecast benchmark coverage regressed")
+    if benchmarks is not None:
+        if feasibility is None:
+            raise ValueError("Forecast benchmarks without feasibility audit")
+        validate_benchmarks(
+            benchmarks,data,load_research_input(),feasibility,
+            previous.get("forecast_benchmarks") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_benchmarks")
+        if manifest_summary is not None and manifest_summary!=benchmarks_summary(benchmarks):
+            raise ValueError("Forecast benchmark manifest summary mismatch")
+    models=data.get("forecast_models")
+    if previous and previous.get("forecast_models") and models is None:
+        raise ValueError("Forecast model coverage regressed")
+    if models is not None:
+        if feasibility is None:
+            raise ValueError("Forecast models without feasibility audit")
+        validate_models(
+            models,data,load_research_input(),feasibility,
+            previous.get("forecast_models") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_models")
+        if manifest_summary is not None and manifest_summary!=models_summary(models):
+            raise ValueError("Forecast model manifest summary mismatch")
+    backtest=data.get("forecast_backtest")
+    if previous and previous.get("forecast_backtest") and backtest is None:
+        raise ValueError("Forecast backtest coverage regressed")
+    if backtest is not None:
+        if feasibility is None:
+            raise ValueError("Forecast backtest without feasibility audit")
+        validate_backtest(
+            backtest,data,load_research_input(),feasibility,
+            previous.get("forecast_backtest") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_backtest")
+        if manifest_summary is not None and manifest_summary!=backtest_summary(backtest):
+            raise ValueError("Forecast backtest manifest summary mismatch")
+    publication=data.get("forecast_publication")
+    if previous and previous.get("forecast_publication") and publication is None:
+        raise ValueError("Forecast publication coverage regressed")
+    if publication is not None:
+        if feasibility is None or backtest is None:
+            raise ValueError("Forecast publication without feasibility/backtest")
+        validate_publication(
+            publication,data,load_research_input(),feasibility,backtest,
+            previous.get("forecast_publication") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_publication")
+        if manifest_summary is not None and manifest_summary!=publication_summary(publication):
+            raise ValueError("Forecast publication manifest summary mismatch")
+    simulator=data.get("scenario_simulator")
+    if previous and previous.get("scenario_simulator") and simulator is None:
+        raise ValueError("Scenario simulator coverage regressed")
+    if simulator is not None:
+        validate_simulator(simulator,data)
+        manifest_summary=data.get("release",{}).get("scenario_simulator")
+        if manifest_summary is not None and manifest_summary!=simulator_summary(simulator):
+            raise ValueError("Scenario simulator manifest summary mismatch")
+    operations=data.get("forecast_operations")
+    if previous and previous.get("forecast_operations") and operations is None:
+        raise ValueError("Forecast operations coverage regressed")
+    if operations is not None:
+        if publication is None:
+            raise ValueError("Forecast operations without publication")
+        validate_operations(
+            operations,data,load_research_input(),publication,
+            previous.get("forecast_operations") if previous else None)
+        manifest_summary=data.get("release",{}).get("forecast_operations")
+        if manifest_summary is not None and manifest_summary!=operations_summary(operations):
+            raise ValueError("Forecast operations manifest summary mismatch")
     commentary=data.get("commentary")
     if previous and previous.get("commentary") and commentary is None:
         raise ValueError("Commentary coverage regressed")
@@ -239,6 +344,10 @@ def validate(data,previous=None,today=None):
         summary=data.get("release",{}).get("indicator_registry")
         if summary is not None and summary!=registry["summary"]:
             raise ValueError("Indicator registry manifest summary mismatch")
+    downloads=data.get("release",{}).get("downloads")
+    if downloads is not None and downloads!=downloads_summary(
+            data,load_research_input()):
+        raise ValueError("Downloads manifest summary mismatch")
     cbuss=data.get("release",{}).get("cbuss_compatibility")
     if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
                               cbuss.get("integration")!="not_integrated"):
@@ -413,6 +522,29 @@ def build(root,output,previous=None,full=False):
     comparisons=build_comparisons(data,load_research_input())
     data["comparisons"]=comparisons
     print(json.dumps({"comparisons":comparisons["summary"]}),flush=True)
+    feasibility=build_feasibility(data,load_research_input())
+    data["forecast_feasibility"]=feasibility
+    print(json.dumps({"forecast_feasibility":feasibility["summary"]}),flush=True)
+    benchmarks=build_benchmarks(data,load_research_input(),feasibility)
+    data["forecast_benchmarks"]=benchmarks
+    print(json.dumps({"forecast_benchmarks":benchmarks["summary"]}),flush=True)
+    models=build_models(data,load_research_input(),feasibility)
+    data["forecast_models"]=models
+    print(json.dumps({"forecast_models":models["summary"]}),flush=True)
+    backtest=build_backtest(data,load_research_input(),feasibility)
+    data["forecast_backtest"]=backtest
+    print(json.dumps({"forecast_backtest":backtest["summary"]}),flush=True)
+    publication=build_publication(data,load_research_input(),feasibility,backtest)
+    data["forecast_publication"]=publication
+    print(json.dumps({"forecast_publication":publication["summary"]}),flush=True)
+    simulator=build_simulator(data)
+    data["scenario_simulator"]=simulator
+    print(json.dumps({"scenario_simulator":simulator["summary"]}),flush=True)
+    operations=build_operations(
+        data,load_research_input(),publication,
+        baseline.get("forecast_operations") if baseline else None)
+    data["forecast_operations"]=operations
+    print(json.dumps({"forecast_operations":operations["summary"]}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
@@ -422,6 +554,13 @@ def build(root,output,previous=None,full=False):
           "structural_breaks":breaks_summary(breaks),
           "liquidity_regimes":regimes_summary(regimes),
           "comparisons":comparisons_summary(comparisons),
+          "forecast_feasibility":feasibility_summary(feasibility),
+          "forecast_benchmarks":benchmarks_summary(benchmarks),
+          "forecast_models":models_summary(models),
+          "forecast_backtest":backtest_summary(backtest),
+          "forecast_publication":publication_summary(publication),
+          "scenario_simulator":simulator_summary(simulator),
+          "forecast_operations":operations_summary(operations),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,
@@ -432,6 +571,8 @@ def build(root,output,previous=None,full=False):
     commentary=build_commentary(data)
     data["commentary"]=commentary
     meta["commentary"]=commentary_summary(commentary)
+    meta["downloads"]=downloads_summary(data,load_research_input())
+    print(json.dumps({"downloads":meta["downloads"]}),flush=True)
     meta["homepage"]=HOMEPAGE
     meta["waterfall"]=WATERFALL
     print(json.dumps({"commentary":meta["commentary"]}),flush=True)

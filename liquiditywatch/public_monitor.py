@@ -94,6 +94,20 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             expected_ids.add("derived:liquidity_regime")
         if snapshot.get("comparisons"):
             expected_ids.add("derived:indicator_comparisons")
+        if snapshot.get("forecast_feasibility"):
+            expected_ids.add("derived:forecast_feasibility")
+        if snapshot.get("forecast_benchmarks"):
+            expected_ids.add("derived:forecast_benchmarks")
+        if snapshot.get("forecast_models"):
+            expected_ids.add("derived:forecast_models")
+        if snapshot.get("forecast_backtest"):
+            expected_ids.add("derived:forecast_backtest")
+        if snapshot.get("forecast_publication"):
+            expected_ids.add("derived:forecast_publication")
+        if snapshot.get("scenario_simulator"):
+            expected_ids.add("derived:scenario_simulator")
+        if snapshot.get("forecast_operations"):
+            expected_ids.add("derived:forecast_operations")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
         expected_ids.update(
@@ -116,6 +130,20 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
         if meta.get("indicator_registry") != registry["summary"]:
             raise ValueError("Indicator registry manifest summary mismatch")
         registry_report = registry["summary"]
+    downloads = meta.get("downloads")
+    downloads_report = None
+    if downloads is not None:
+        if downloads.get("schema") != 1 or \
+                downloads.get("missing_value_rule") != \
+                "blank with quality_flag, never zero" or \
+                "liquiditywatch-data.xlsx" not in downloads.get("files", []) or \
+                "codebook.csv" not in downloads.get("files", []):
+            raise ValueError("Downloads manifest summary mismatch")
+        if registry is not None and downloads.get("indicators") != \
+                len(registry.get("indicators", [])):
+            raise ValueError("Downloads indicator count mismatch")
+        downloads_report = {k: downloads.get(k) for k in
+                            ("indicators", "observations", "missing_values")}
     reconciliation = snapshot.get("structural_reconciliation")
     if reconciliation is not None:
         manifest_reconciliation = meta.get("structural_reconciliation") or {}
@@ -326,6 +354,124 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
                     raise ValueError(
                         f"Correlation below minimum n: {frequency}")
         comparisons_report = comparisons["summary"]
+    feasibility_report = None
+    feasibility = snapshot.get("forecast_feasibility")
+    if feasibility is not None:
+        if feasibility.get("classification") != \
+                "forecast_feasibility_audit_no_forecast_published":
+            raise ValueError("Feasibility must publish no forecast")
+        if "no forecast is published" not in \
+                feasibility.get("disclaimer", ""):
+            raise ValueError("Feasibility disclaimer missing")
+        if meta.get("forecast_feasibility") != feasibility["summary"]:
+            raise ValueError("Feasibility manifest summary mismatch")
+        if feasibility.get("published_forecast") != \
+                "unavailable_no_go_until_b25_b26":
+            raise ValueError("Published forecast not gated")
+        for target in feasibility.get("targets", []):
+            for decision in target.get("decisions", {}).values():
+                if decision.get("published_forecast") != \
+                        "no_go_until_b25_b26":
+                    raise ValueError(
+                        "Published forecast not gated: "
+                        f"{target.get('id')}")
+        feasibility_report = feasibility["summary"]
+    benchmarks_report = None
+    benchmarks = snapshot.get("forecast_benchmarks")
+    if benchmarks is not None:
+        if benchmarks.get("classification") != \
+                "experimental_benchmark_diagnostics_no_forecast":
+            raise ValueError("Benchmarks must stay experimental")
+        if benchmarks.get("current_origin_forecast_values") != \
+                "not_published":
+            raise ValueError("Current-origin forecast values published")
+        if meta.get("forecast_benchmarks") != benchmarks["summary"]:
+            raise ValueError("Benchmark manifest summary mismatch")
+        for target in benchmarks.get("targets", []):
+            if not any(d in ("go_research", "conditional_research")
+                       for d in target.get("decisions", {}).values()):
+                raise ValueError(
+                    f"No-go target evaluated: {target.get('id')}")
+        benchmarks_report = benchmarks["summary"]
+    models_report = None
+    models = snapshot.get("forecast_models")
+    if models is not None:
+        if models.get("classification") != \
+                "experimental_model_specifications_no_forecast":
+            raise ValueError("Models must stay experimental")
+        if models.get("current_origin_forecast_values") != \
+                "not_published":
+            raise ValueError("Current-origin forecast values published")
+        if meta.get("forecast_models") != models["summary"]:
+            raise ValueError("Model manifest summary mismatch")
+        for target in models.get("targets", []):
+            if not any(d in ("go_research", "conditional_research")
+                       for d in target.get("decisions", {}).values()):
+                raise ValueError(
+                    f"No-go target modelled: {target.get('id')}")
+        models_report = models["summary"]
+    backtest_report = None
+    backtest = snapshot.get("forecast_backtest")
+    if backtest is not None:
+        if backtest.get("classification") != \
+                "experimental_backtest_no_forecast_published":
+            raise ValueError("Backtest must stay experimental")
+        if backtest.get("current_origin_forecast_values") != \
+                "not_published":
+            raise ValueError("Current-origin forecast values published")
+        if meta.get("forecast_backtest") != backtest["summary"]:
+            raise ValueError("Backtest manifest summary mismatch")
+        for target in backtest.get("targets", []):
+            if not any(d in ("go_research", "conditional_research")
+                       for d in target.get("decisions", {}).values()):
+                raise ValueError(
+                    f"No-go target backtested: {target.get('id')}")
+            for selection in target.get("selections", {}).values():
+                if selection.get("eligibility") == \
+                        "eligible_for_b26" and selection.get(
+                        "decision") != "go_research":
+                    raise ValueError(
+                        "Conditional target eligible for B26")
+        backtest_report = backtest["summary"]
+    publication_report = None
+    publication = snapshot.get("forecast_publication")
+    if publication is not None:
+        if publication.get("classification") != \
+                "model_projection_not_official":
+            raise ValueError("Projection must not claim official status")
+        if meta.get("forecast_publication") != publication["summary"]:
+            raise ValueError("Publication manifest summary mismatch")
+        for forecast in publication.get("forecasts", []):
+            if forecast.get("label") != \
+                    "model_projection_not_official":
+                raise ValueError("Unlabelled projection published")
+            if forecast.get("status") == "published" and \
+                    set(forecast.get("bands") or {}) != \
+                    {"50", "80", "95"}:
+                raise ValueError("Published cell without bands")
+        publication_report = publication["summary"]
+    simulator_report = None
+    simulator = snapshot.get("scenario_simulator")
+    if simulator is not None:
+        if simulator.get("classification") != \
+                "accounting_simulation_not_prediction":
+            raise ValueError("Simulator must stay accounting-only")
+        if meta.get("scenario_simulator") != simulator["summary"]:
+            raise ValueError("Simulator manifest summary mismatch")
+        simulator_report = simulator["summary"]
+    operations_report = None
+    operations = snapshot.get("forecast_operations")
+    if operations is not None:
+        if operations.get("classification") != \
+                "forecast_operations_monitoring":
+            raise ValueError("Operations classification mismatch")
+        if meta.get("forecast_operations") != operations["summary"]:
+            raise ValueError("Operations manifest summary mismatch")
+        vintage_ids = [v.get("vintage_id")
+                       for v in operations.get("vintages", [])]
+        if len(vintage_ids) != len(set(vintage_ids)):
+            raise ValueError("Duplicate forecast vintage")
+        operations_report = operations["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -342,6 +488,14 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "commentary":commentary_report,
             "liquidity_regimes":regimes_report,
             "comparisons":comparisons_report,
+            "forecast_feasibility":feasibility_report,
+            "forecast_benchmarks":benchmarks_report,
+            "forecast_models":models_report,
+            "forecast_backtest":backtest_report,
+            "forecast_publication":publication_report,
+            "scenario_simulator":simulator_report,
+            "forecast_operations":operations_report,
+            "downloads":downloads_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),

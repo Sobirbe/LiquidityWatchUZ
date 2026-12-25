@@ -14,7 +14,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 
-from liquiditywatch.acquire import check_url
+from liquiditywatch.acquire import check_url, validate_payload_type
 
 STATISTICS_PAGE = "https://cbu.uz/en/statistics/"
 BULLETIN_PATH = re.compile(r"^/en/statistics/buleten/(\d+)/?$")
@@ -226,8 +226,7 @@ def select_validated_workbook(editions, fetcher, validator, today=None):
         seen.add(key)
         try:
             payload = fetcher.fetch(url, 10_000_000)
-            if not payload.startswith(b"PK"):
-                raise ValueError("Workbook candidate is not an XLSX ZIP file")
+            validate_payload_type(payload, "xlsx")
             rows = validator(payload, edition.reporting_end, today)
             if not rows or max(rows) != edition.reporting_end.isoformat():
                 raise ValueError("Workbook coverage does not end at the edition reporting period")

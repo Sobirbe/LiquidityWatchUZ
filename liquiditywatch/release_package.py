@@ -267,7 +267,7 @@ def promote_package(candidate, target, replace_existing=False):
 
 _SECRET = re.compile(
     r"(?i)\b(authorization|bearer|token|password|passwd|secret|api[_-]?key|cookie)"
-    r"(\s*[:=]\s*|\s+)\S+")
+    r"(\s*[:=]\s*|\s+)(?:bearer\s+)?\S+")
 _URL_QUERY = re.compile(r"(https?://[^\s?'\"]+)\?[^\s'\"]*")
 
 
