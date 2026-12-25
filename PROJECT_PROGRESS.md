@@ -76,8 +76,9 @@ work only.
 | B02 | Deployed and verified | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
 | B03 | Deployed and verified | Idempotent revision-preserving reconciliation: observation_revision provenance (period, indicator, original/revised, publication/reporting dates, retrieval, URL/hash, reason, status), historical_current view, newer-edition precedence, same-edition conflicts quarantined, older editions superseded, missing periods preserved, rounding-compatible PDF/XLSX preserved without replacing print, transactional imports. Next after shipping: B04. |
 | B04 | Deployed and verified | Automatic discovery/extraction of official CBU Money Market and Liquidity Reviews (2025Q1–2026Q3, 141 validated observations): structural liquidity, reserve averaging, correspondent balances, excess liquidity, net policy position, deposit/repo/intraday operations, interbank turnover, concentration/HHI, budget/cash/government-securities/gold/FX autonomous factors where stated. Measure types separated (quarterly-average stock/daily balance, cumulative quarterly flow/volume, end-period); page references, evidence, SHA-256 provenance; conflicts and arithmetic failures quarantined; missing fields unavailable, never zero. Release import with baseline preservation on source failure; snapshot/catalogue integration. Next: B05 CBUSS compatibility. |
-| B05 | Tested | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
-| B06–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B05 | Deployed and verified | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
+| B06 | Tested | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
+| B07–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -192,3 +193,38 @@ work only.
   based. A future accessible catalogue requires shadow export validation
   (schema, units, dates, definitions and bulletin overlap) before any switch.
 - Next actionable task: B06 indicator-specific freshness monitoring.
+
+### B06 increment record
+
+- Modified: `liquiditywatch/indicator_registry.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/public_monitor.py`,
+  `dashboard/index.html`, `tests/test_indicator_registry.py` (new),
+  `docs/DATA_REFRESH_POLICY.md`, `README.md`, `PROJECT_PROGRESS.md`.
+- Base commit: `ed7049ada033e5b8d3dd25ff5b8f8af2b3de1ac4` (B05 merge);
+  implementation/merge SHAs recorded after shipping.
+- Registry contract: every published catalogue indicator (21 series, policy,
+  2 concentration, 27 quarterly-review groups), the pinned remittance research
+  input, and 2 derived indicators (UZONIA–policy spread, implied reserve
+  averaging target) with explicit dependencies. Completeness validation rejects
+  missing/phantom/duplicate entries and unknown statuses.
+- Freshness rules (operational thresholds, not CBU deadlines): daily current
+  ≤1 business day, awaiting ≤3; monthly bulletin current ≤4 months, awaiting
+  ≤9; remittance current ≤3 months, awaiting ≤5; quarterly current when latest
+  is the last completed quarter, awaiting one completed quarter behind;
+  policy interval current while it covers the retrieval date. Source-unavailable
+  overrides age while preserving the latest verified observation;
+  under-review/discontinued only from explicit flags (none currently).
+- Genuine live-snapshot check 2026-12-25: 54 indicators, 44 current,
+  10 awaiting publication (3 monthly bulletin series through 2026-06 and
+  7 sparse review fields), 0 delayed/source-unavailable. Daily through
+  2026-12-24 current; quarterly through 2026-Q3 current.
+- Tests: targeted registry/release/monitor/dashboard suite passed; full unit
+  suite passed (70 tests). Dashboard JS syntax checked with the live-snapshot
+  registry rendered.
+- Limitations: review/derived indicator names exist only in English in the
+  current catalogue; uz/ru are recorded missing rather than invented.
+  Concentration and remittance retrieval timestamps are not recorded (null).
+  Derived coverage observation counts are not materialized (dependencies and
+  latest/first bounds are).
+- Next actionable task: ship and verify B06, then B07 historical revisions
+  and recovery.

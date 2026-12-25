@@ -62,12 +62,40 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
     monthly_series = [s["points"] for k,s in snapshot["series"].items() if k.startswith("historical/monthly:")]
     if len(monthly_series) != 3 or any(not points or points[-1][0] != monthly for points in monthly_series):
         raise ValueError("Monthly endpoint and audit disagree")
+    registry_report = None
+    registry = snapshot.get("indicator_registry")
+    if registry is not None:
+        entries = registry.get("indicators", [])
+        ids = [entry.get("id") for entry in entries]
+        expected_ids = set(snapshot["series"]) | {"policy", "borrow_top3", "lend_top3",
+            "remittances", "derived:uzonia_policy_spread",
+            "derived:implied_reserve_averaging_target"}
+        expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
+                            for row in snapshot.get("quarterly_reviews", []))
+        if len(ids) != len(set(ids)) or set(ids) != expected_ids:
+            raise ValueError("Indicator registry completeness mismatch")
+        statuses = {}
+        for entry in entries:
+            status = entry["freshness"]["status"]
+            if status not in ("current", "awaiting_publication", "delayed",
+                              "source_unavailable", "under_review", "discontinued"):
+                raise ValueError(f"Unknown indicator freshness status: {entry['id']}")
+            statuses[status] = statuses.get(status, 0) + 1
+            if entry["expected_publication_lag"]["basis"] != "operational_threshold_not_official_deadline":
+                raise ValueError(f"Unlabelled expected-lag basis: {entry['id']}")
+        if registry.get("summary", {}).get("indicators") != len(entries) or \
+                registry["summary"].get("by_status") != dict(sorted(statuses.items())):
+            raise ValueError("Indicator registry summary mismatch")
+        if meta.get("indicator_registry") != registry["summary"]:
+            raise ValueError("Indicator registry manifest summary mismatch")
+        registry_report = registry["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
     return {"snapshot_utc":meta["generated_at"], "daily_through":cutoffs,
             "monthly_through":monthly, "concentration_through":meta["concentration_latest"],
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
+            "indicator_registry":registry_report,
             "snapshot_sha256":files["snapshot.json"]}
 
 

@@ -22,6 +22,7 @@ from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
 from liquiditywatch.diagnostics import diagnose
 from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
+from liquiditywatch.indicator_registry import build_registry,load_research_input,validate_registry
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
 def validate(data,previous=None,today=None):
@@ -81,6 +82,12 @@ def validate(data,previous=None,today=None):
             raise ValueError(f"Invalid quarterly review value: {key}")
     if previous and len(reviews)<len(previous.get("quarterly_reviews",[])):
         raise ValueError("Quarterly review coverage regressed")
+    registry=data.get("indicator_registry")
+    if registry is not None:
+        validate_registry(registry,data,load_research_input())
+        summary=data.get("release",{}).get("indicator_registry")
+        if summary is not None and summary!=registry["summary"]:
+            raise ValueError("Indicator registry manifest summary mismatch")
     cbuss=data.get("release",{}).get("cbuss_compatibility")
     if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
                               cbuss.get("integration")!="not_integrated"):
@@ -196,6 +203,9 @@ def build(root,output,previous=None,full=False):
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,
           "cbuss_compatibility":cbuss_audit}
+    registry=build_registry(data,meta,load_research_input())
+    meta["indicator_registry"]=registry["summary"]
+    data["indicator_registry"]=registry
     data["release"]=meta
     validate(data,baseline)
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
@@ -205,7 +215,7 @@ def build(root,output,previous=None,full=False):
     manifest={"generated_at":meta["generated_at"],"files":{name:hashlib.sha256((output/name).read_bytes()).hexdigest() for name in ("snapshot.json","index.html")},"audit":meta}
     (output/"release.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
     (output/".nojekyll").touch()
-    print(json.dumps({"release":meta["generated_at"],"series":len(data["series"]),"historic_months":history["distinct_months"],"policy_conflicts":len(policy["conflict_periods"]),"sample_matches":50}),flush=True)
+    print(json.dumps({"release":meta["generated_at"],"series":len(data["series"]),"indicator_registry":registry["summary"],"historic_months":history["distinct_months"],"policy_conflicts":len(policy["conflict_periods"]),"sample_matches":50}),flush=True)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
