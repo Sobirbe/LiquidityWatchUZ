@@ -22,6 +22,7 @@ from urllib.parse import urljoin, urlsplit
 from liquiditywatch.acquire import check_url
 from liquiditywatch.concentration import load_concentration
 from liquiditywatch.db import connect
+from liquiditywatch.source_store import store_immutable
 
 REVIEW_PAGE = "https://cbu.uz/en/monetary-policy/publications/money-market/"
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4}
@@ -574,8 +575,7 @@ def import_reviews(root, fetcher, today=None):
                 source_id = f"cbu_liquidity_review_{edition.quarter.replace('-', '_').lower()}"
                 raw_path = root / "raw" / source_id / digest
                 raw_path.parent.mkdir(parents=True, exist_ok=True)
-                if not raw_path.exists():
-                    raw_path.write_bytes(payload)
+                store_immutable(raw_path,payload,digest)
                 db.execute(
                     "INSERT INTO source(id,url,definition) VALUES(?,?,?) "
                     "ON CONFLICT(id) DO UPDATE SET url=excluded.url,definition=excluded.definition",

@@ -14,6 +14,7 @@ from liquiditywatch.history import Fetcher
 from liquiditywatch.acquire import check_url
 from liquiditywatch.db import connect
 from liquiditywatch.policy import DATE
+from liquiditywatch.source_store import store_immutable
 
 PAGE="https://cbu.uz/en/monetary-policy/refinancing-rate/"
 
@@ -113,7 +114,7 @@ def import_workbook(root,url,payload,as_of):
     root=Path(root)
     target=root/"raw"/source/digest
     target.parent.mkdir(parents=True,exist_ok=True)
-    if not target.exists(): target.write_bytes(payload)
+    store_immutable(target,payload,digest)
     with connect(root/"observations.sqlite") as db:
         compared,conflicts=compare_bulletin(db,rows)
         db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES(?,?,?)",(source,url,"Policy/refinancing intervals from current CBU workbook; open end capped at retrieval date"))

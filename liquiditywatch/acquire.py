@@ -10,6 +10,7 @@ from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.db import connect
+from liquiditywatch.source_store import store_immutable
 
 LISTS = {"uzonia":874, "interbank_deposits":908, "interbank_repo":909, "aggregate_liquidity":910}
 
@@ -57,10 +58,7 @@ def acquire(source, page, root, contact):
     root = Path(root)
     path = root / "raw" / source / digest
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        temp = path.with_suffix(".tmp")
-        temp.write_bytes(payload)
-        temp.replace(path)
+    store_immutable(path,payload,digest)
     with connect(root / "observations.sqlite") as db:
         db.execute("INSERT OR IGNORE INTO source(id,url) VALUES (?,?)",(source,url))
         db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES (?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(path)))

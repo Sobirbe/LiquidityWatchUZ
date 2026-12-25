@@ -23,10 +23,18 @@ from liquiditywatch.diagnostics import diagnose
 from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
 from liquiditywatch.indicator_registry import build_registry,load_research_input,validate_registry
+from liquiditywatch.release_package import (
+    atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
+    revision_log,sha256_bytes,
+)
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
 def validate(data,previous=None,today=None):
     today=today or date.today()
+    if data.get("release",{}).get("schema",1)!=1:
+        raise ValueError("Unexpected candidate release schema")
+    if previous and previous.get("release",{}).get("schema",1)>1:
+        raise ValueError("Candidate schema regresses the verified baseline")
     series=data["series"]
     expected={source+"/daily:"+name for source,(_,_,names,_) in SOURCES.items() for name in names}
     if set(series)!=expected|HISTORICAL: raise ValueError("Unexpected or missing release series")
@@ -55,15 +63,23 @@ def validate(data,previous=None,today=None):
             raise ValueError(f"Stale or incomplete daily series: {key}")
         if previous and key in previous["series"]:
             old=previous["series"][key]["points"]
-            if dates[-1]<date.fromisoformat(old[-1][0]) or len(dates)<len(old)*0.98:
+            if (dates[0]>date.fromisoformat(old[0][0])
+                    or dates[-1]<date.fromisoformat(old[-1][0])
+                    or len(dates)<len(old)):
                 raise ValueError(f"Coverage regressed: {key}")
     intervals=data["policy"]["intervals"]
     if not intervals or date.fromisoformat(intervals[-1][1])<today:
         raise ValueError("Policy coverage not current")
     for a,b,v in intervals:
         if a>b or not 0<v<=1000: raise ValueError("Invalid policy interval")
-    if previous and len(data["concentration"])<len(previous["concentration"]):
-        raise ValueError("Quarterly coverage regressed")
+    if previous:
+        old_quarters={r["quarter"] for r in previous["concentration"]}
+        if not old_quarters<={r["quarter"] for r in data["concentration"]}:
+            raise ValueError("Quarterly coverage regressed")
+        old_intervals=previous["policy"]["intervals"]
+        if old_intervals and (intervals[0][0]>old_intervals[0][0]
+                              or intervals[-1][1]<old_intervals[-1][1]):
+            raise ValueError("Policy coverage regressed")
     reviews=data.get("quarterly_reviews",[])
     seen=set()
     for row in reviews:
@@ -80,8 +96,16 @@ def validate(data,previous=None,today=None):
             raise ValueError(f"Quarterly review source lacks official page reference: {key}")
         if not isinstance(row["value"],(float,int)) or not math.isfinite(row["value"]):
             raise ValueError(f"Invalid quarterly review value: {key}")
-    if previous and len(reviews)<len(previous.get("quarterly_reviews",[])):
-        raise ValueError("Quarterly review coverage regressed")
+    if previous:
+        old_keys={(r["quarter"],r["indicator"],r["measure_type"])
+                  for r in previous.get("quarterly_reviews",[])}
+        if not old_keys<=seen:
+            raise ValueError("Quarterly review coverage regressed")
+        old_registry=previous.get("indicator_registry")
+        if old_registry and data.get("indicator_registry") is not None:
+            old_ids={e["id"] for e in old_registry.get("indicators",[])}
+            if not old_ids<={e["id"] for e in data["indicator_registry"].get("indicators",[])}:
+                raise ValueError("Indicator registry coverage regressed")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -95,10 +119,14 @@ def validate(data,previous=None,today=None):
     return True
 
 def read_previous(path):
-    if path is None: return None
-    data=json.loads(path.read_text())
+    """Return (baseline, snapshot_sha256); the hash anchors the release chain."""
+    if path is None: return None,None
+    payload=Path(path).read_bytes()
+    if not payload: raise ValueError("Empty baseline snapshot")
+    data=json.loads(payload)
     if data.get("release",{}).get("schema")!=1: raise ValueError("Unexpected baseline schema")
-    return data
+    if not data.get("series"): raise ValueError("Baseline snapshot has no series")
+    return data,sha256_bytes(payload)
 
 def history_refresh_decision(baseline,fetcher,today=None):
     """Decide from the live listing whether verified history must be rebuilt.
@@ -136,7 +164,7 @@ def history_refresh_decision(baseline,fetcher,today=None):
 
 def build(root,output,previous=None,full=False):
     root=Path(root)
-    baseline=read_previous(previous)
+    baseline,baseline_sha256=read_previous(previous)
     fetcher=Fetcher()
     daily=[]
     payloads={}
@@ -205,17 +233,37 @@ def build(root,output,previous=None,full=False):
           "cbuss_compatibility":cbuss_audit}
     registry=build_registry(data,meta,load_research_input())
     meta["indicator_registry"]=registry["summary"]
+    meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
+    meta["revision_log"]=revision_log(baseline,data)
+    meta["release_id"]=make_release_id(meta)
     data["indicator_registry"]=registry
     data["release"]=meta
     validate(data,baseline)
-    output=Path(output);output.mkdir(parents=True,exist_ok=False)
-    snapshot=output/"snapshot.json"
-    snapshot.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False))
-    render_data(data,output/"index.html")
-    manifest={"generated_at":meta["generated_at"],"files":{name:hashlib.sha256((output/name).read_bytes()).hexdigest() for name in ("snapshot.json","index.html")},"audit":meta}
-    (output/"release.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False))
-    (output/".nojekyll").touch()
-    print(json.dumps({"release":meta["generated_at"],"series":len(data["series"]),"indicator_registry":registry["summary"],"historic_months":history["distinct_months"],"policy_conflicts":len(policy["conflict_periods"]),"sample_matches":50}),flush=True)
+    def write_package(staging):
+        (staging/"snapshot.json").write_text(
+            json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False))
+        render_data(data,staging/"index.html")
+        manifest={"release_id":meta["release_id"],
+                  "generated_at":meta["generated_at"],
+                  "previous_release":meta["previous_release"],
+                  "revision_log":meta["revision_log"],
+                  "files":{name:hashlib.sha256((staging/name).read_bytes()).hexdigest()
+                           for name in ("snapshot.json","index.html")},
+                  "audit":meta}
+        (staging/"release.json").write_text(
+            json.dumps(manifest,indent=2,ensure_ascii=False))
+        (staging/".nojekyll").touch()
+    # Staged, verified, then renamed: a failed candidate never touches the
+    # last-known-good package, and an existing output is never overwritten.
+    package=atomic_package(output,write_package)
+    print(json.dumps({"release":meta["generated_at"],"release_id":meta["release_id"],
+                      "previous_release_id":(meta["previous_release"] or {}).get("release_id"),
+                      "revision_log":{k:v for k,v in meta["revision_log"].items() if k!="examples"},
+                      "package":package,"series":len(data["series"]),
+                      "indicator_registry":registry["summary"],
+                      "historic_months":history["distinct_months"],
+                      "policy_conflicts":len(policy["conflict_periods"]),
+                      "sample_matches":50}),flush=True)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
@@ -223,5 +271,12 @@ if __name__=="__main__":
     p.add_argument("--previous",type=Path)
     p.add_argument("--full",action="store_true")
     a=p.parse_args()
-    with tempfile.TemporaryDirectory(prefix="liquiditywatch-private-") as work:
-        build(Path(work),a.output,a.previous,a.full)
+    try:
+        with tempfile.TemporaryDirectory(prefix="liquiditywatch-private-") as work:
+            build(Path(work),a.output,a.previous,a.full)
+    except Exception as exc:
+        # Bounded structured diagnostic for the Actions log; the verified
+        # production snapshot is untouched because persistence never ran.
+        print(json.dumps({"failure":failure_diagnostic("release_build",exc)}),
+              file=sys.stderr,flush=True)
+        raise

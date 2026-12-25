@@ -22,6 +22,7 @@ from liquiditywatch.bulletin_discovery import (
     STATISTICS_PAGE, discover_editions, latest_editions, select_validated_workbook,
     workbook_candidates,
 )
+from liquiditywatch.source_store import store_immutable
 
 ARCHIVES.update({
     2020: ("https://cbu.uz/upload/medialibrary/de1/Statistical-bulletin-of-the-Central-bank-_-January_December-2020.pdf", None),
@@ -214,7 +215,7 @@ def import_bulletin_workbook(root,fetcher,editions,today=None):
     source=f"bulletin_interbank_workbook_{selected.edition.reporting_end:%Y_%m}"
     path=Path(root)/"raw"/source/digest
     path.parent.mkdir(parents=True,exist_ok=True)
-    if not path.exists(): path.write_bytes(selected.payload)
+    store_immutable(path,selected.payload,digest)
     retrieved_at=datetime.now(timezone.utc).isoformat()
     # One transaction: failed reconciliation preserves the verified dataset.
     # All workbook cells are recorded for provenance; reconciliation decides
