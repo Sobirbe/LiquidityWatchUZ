@@ -26,14 +26,33 @@ def load_data(db_path):
             if source.startswith("bulletin_interbank_"): continue
             key=source+"/"+name
             result[key]={"source":sources[source],"points":[[d,float(v) if v is not None else None] for d,v in points.items()]}
-        historical=defaultdict(lambda:defaultdict(set))
-        for (source,name),points in series.items():
-            if source.startswith("bulletin_interbank_"):
-                for d,v in points.items(): historical[name][d].add(v)
-        for name,points in historical.items():
-            conflicts=[d for d,vs in points.items() if len(vs)!=1]
-            result["historical/"+name]={"source":"https://cbu.uz/en/statistics/","conflicts":sorted(conflicts),
-                "points":[[d,float(next(iter(vs))) if len(vs)==1 and None not in vs else None] for d,vs in sorted(points.items())]}
+        # B03 reconciled current view takes precedence over the legacy
+        # latest-raw-per-source combination when present.
+        reconciled=[]
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='historical_current'").fetchone():
+            reconciled=db.execute("SELECT indicator,period,value FROM historical_current ORDER BY indicator,period").fetchall()
+        if reconciled:
+            by_indicator=defaultdict(list)
+            for name,period,value in reconciled:
+                by_indicator[name].append([period,float(Decimal(value))])
+            quarantined=defaultdict(set)
+            for name,period in db.execute(
+                    "SELECT indicator,period FROM observation_revision "
+                    "WHERE validation_status='quarantined_conflict'"):
+                quarantined[name].add(period)
+            for name,points in by_indicator.items():
+                result["historical/"+name]={"source":"https://cbu.uz/en/statistics/",
+                    "conflicts":sorted(quarantined.get(name,())),
+                    "points":points}
+        else:
+            historical=defaultdict(lambda:defaultdict(set))
+            for (source,name),points in series.items():
+                if source.startswith("bulletin_interbank_"):
+                    for d,v in points.items(): historical[name][d].add(v)
+            for name,points in historical.items():
+                conflicts=[d for d,vs in points.items() if len(vs)!=1]
+                result["historical/"+name]={"source":"https://cbu.uz/en/statistics/","conflicts":sorted(conflicts),
+                    "points":[[d,float(next(iter(vs))) if len(vs)==1 and None not in vs else None] for d,vs in sorted(points.items())]}
         policy=[]
         disputed=[]
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='policy_interval'").fetchone():

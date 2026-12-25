@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 from liquiditywatch.db import connect
+from liquiditywatch.history_reconcile import reconcile_import
 
 ARCHIVES={
   2018:("https://cbu.uz/upload/medialibrary/1ae/Statistical-bulletin-of-the-Central-bank-of-Uzbekistan-_-2018-year.pdf",32),
@@ -49,11 +50,21 @@ def import_bulletin(root,pdf,year):
     path=root/"raw"/source/digest
     path.parent.mkdir(parents=True,exist_ok=True)
     if not path.exists(): path.write_bytes(payload)
+    retrieved_at=datetime.now(timezone.utc).isoformat()
+    source_url=url+f"#page={page}"
+    # One transaction: a failed reconciliation rolls back source, raw-file,
+    # observation and revision writes, preserving the verified dataset.
     with connect(root/"observations.sqlite") as db:
-        db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES (?,?,?)",(source,url+f"#page={page}","Table 4.1.1, monthly deposits in national currency"))
-        db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES (?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(path)))
+        db.execute("""INSERT INTO source(id,url,definition) VALUES (?,?,?)
+                      ON CONFLICT(id) DO UPDATE SET url=excluded.url,definition=excluded.definition""",
+                   (source,source_url,"Table 4.1.1, monthly deposits in national currency"))
+        db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES (?,?,?,?)",(source,digest,retrieved_at,str(path)))
         rid=db.execute("SELECT id FROM raw_file WHERE source_id=? AND sha256=?",(source,digest)).fetchone()[0]
-        db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES (?,?,?,?,?)",[(source,k,"monthly:"+name,str(v),rid) for k,values in rows.items() for name,v in zip(SERIES,values)])
+        cells=[(k,"monthly:"+name,v) for k,values in rows.items() for name,v in zip(SERIES,values)]
+        db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES (?,?,?,?,?)",[(source,k,name,str(v),rid) for k,name,v in cells])
+        reconcile_import(db,source_id=source,raw_id=rid,source_url=source_url,
+                         source_sha256=digest,retrieved_at=retrieved_at,
+                         reporting_end=f"{year}-12-01",cells=cells)
     return rows
 
 if __name__=="__main__":

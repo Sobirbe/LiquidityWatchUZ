@@ -17,6 +17,7 @@ from urllib.error import HTTPError, URLError
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.acquire import SafeRedirect, check_url
 from liquiditywatch.bulletin import ARCHIVES, import_bulletin, SERIES, parse
+from liquiditywatch.history_reconcile import reconcile_import
 from liquiditywatch.bulletin_discovery import (
     STATISTICS_PAGE, discover_editions, latest_editions, select_validated_workbook,
     workbook_candidates,
@@ -214,13 +215,22 @@ def import_bulletin_workbook(root,fetcher,editions,today=None):
     path=Path(root)/"raw"/source/digest
     path.parent.mkdir(parents=True,exist_ok=True)
     if not path.exists(): path.write_bytes(selected.payload)
+    retrieved_at=datetime.now(timezone.utc).isoformat()
+    # One transaction: failed reconciliation preserves the verified dataset.
+    # All workbook cells are recorded for provenance; reconciliation decides
+    # which become current (rounding-compatible print values stay current).
     with connect(Path(root)/"observations.sqlite") as db:
         db.execute("""INSERT INTO source(id,url,definition) VALUES(?,?,?)
                       ON CONFLICT(id) DO UPDATE SET url=excluded.url,definition=excluded.definition""",
-                   (source,selected.url,"Table 4.1.1, new months and disputed overlap cells; compatible overlap remains in older editions"))
-        db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES(?,?,?,?)",(source,digest,datetime.now(timezone.utc).isoformat(),str(path)))
+                   (source,selected.url,"Table 4.1.1 monthly deposits; revision-preserving reconciliation, rounding-compatible overlap remains in older editions"))
+        db.execute("INSERT OR IGNORE INTO raw_file(source_id,sha256,fetched_at,path) VALUES(?,?,?,?)",(source,digest,retrieved_at,str(path)))
         rid=db.execute("SELECT id FROM raw_file WHERE source_id=? AND sha256=?",(source,digest)).fetchone()[0]
-        db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES(?,?,?,?,?)",[(source,m,"monthly:"+n,str(v),rid) for m,n,v in observations])
+        cells=[(m,"monthly:"+n,v) for m,values in sorted(rows.items()) for n,v in zip(SERIES,values)]
+        db.executemany("INSERT OR IGNORE INTO observation(source_id,period,series,value,raw_id) VALUES(?,?,?,?,?)",[(source,m,n,str(v),rid) for m,n,v in cells])
+        audit["reconciliation"]=reconcile_import(
+            db,source_id=source,raw_id=rid,source_url=selected.url,
+            source_sha256=digest,retrieved_at=retrieved_at,
+            reporting_end=selected.edition.reporting_end.isoformat(),cells=cells)
     audit.update(selected.audit)
     audit.update({"comparison":"Half unit at older printed precision; material differences quarantined",
                   "listing_quarantined":list(discovery.quarantined),
