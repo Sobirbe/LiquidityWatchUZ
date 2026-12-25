@@ -71,6 +71,20 @@ nav{justify-content:space-between;overflow-x:visible}
 nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)}
 @media(max-width:800px){nav{overflow-x:auto;justify-content:flex-start}body{font-size:16px}}
 
+
+/* B16 interactive contribution waterfall */
+#decompositionPanel h2{text-align:center}
+.wf-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.wf-controls button,.wf-controls select{background:#fff;border:1px solid var(--line);padding:7px 12px;cursor:pointer;font-size:14px;max-width:100%}
+.wf-controls button[aria-pressed=true]{background:#214b6d;color:#fff;border-color:#214b6d}
+.wf-controls label{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
+.wf-scroll{overflow-x:auto}
+.wf-scroll svg{display:block;min-width:560px;width:100%;height:auto}
+.wf-scroll svg rect[data-step]{cursor:pointer}
+.wf-scroll svg rect[data-step]:focus{outline:none;stroke:#147c85;stroke-width:2.5}
+.wf-detail{font-size:14px;background:#edf2f0;padding:9px 12px;margin:8px 0;overflow-wrap:anywhere}
+.wf-meta{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+
 /* Dynamic interactive charts (better than CBU UZONIA graph) */
 .dyn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .dyn .dyn-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px;background:#fff;max-width:100%}
@@ -305,6 +319,7 @@ function options(){return tab===0?["rates","index"]:tab===1?["deposit","repo","s
 function selected(){const unit=t("unit");if(tab===0)return choice===1?[series("uzonia/daily:index","index","")]:[series("uzonia/daily:rate","rates","%"),...["7","30","90","180"].map((x,i)=>series("uzonia/daily:rate_"+x+"d",["weekly","monthly","quarter","semiannual"][i],"%"))];if(tab===1){let s=choice===0?"interbank_deposits":"interbank_repo";return ["overnight","days_2_7","days_8_30","over_30"].map((x,i)=>series(s+"/daily:"+x,["overnight","d27","d830","over30"][i],unit))}if(tab===2)return choice===1?[series("aggregate_liquidity/daily:reserve_deviation","deviation",unit)]:["correspondent","absorption","provision"].map((x,i)=>series("aggregate_liquidity/daily:"+x,["corr","abs","prov"][i],unit));if(choice===2){return policySeries()}return choice===1?[series("historical/monthly:weighted_rate_percent","weighted","%")]:[series("historical/monthly:turnover_bn_uzs","turnover",unit),series("historical/monthly:outstanding_bn_uzs","balance",unit)]}
 function latest(s){for(let i=s.points.length-1;i>=0;i--)if(s.points[i][1]!=null)return s.points[i];return [null,null]}
 function el(tag,text,className){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(className)x.className=className;return x}
+function link(name,url){const a=el("a",name);a.href=url;a.target="_blank";a.rel="noopener";return a}
 const policyLabels={
 uz:["Pul-kredit siyosati","Asosiy stavka va UZONIA","Stavkalar farqi","Ketma-ket kuzatuvlar","Qaror sanasi","Kun","Oldin","Keyin","O‘rtacha farq","Boshqa qarorlar","UZONIA − amaldagi asosiy stavka, foiz bandida. Musbat qiymat bozor stavkasi yuqoriligini bildiradi. Davomiylik bir xil ishoraga ega ketma-ket kuzatuvlar soni bilan o‘lchanadi.","Qarordan oldingi 30 kunlik davr bilan taqqoslanadi. Qaror qabul qilingan kun o‘rtacha qiymat hisobiga kiritilmaydi. Bu taqqoslash sabab-oqibat bog‘liqligini isbotlamaydi.","Oxirgi 90 kun","O‘rtacha UZONIA","Kuzatuvlar","Qaror","To‘liq bo‘lmagan davr"],
 en:["Policy transmission","Policy rate and UZONIA","Spread","Consecutive observations","Announcement","Days","Before","After","Mean spread","Other decisions","UZONIA minus the effective policy rate, in percentage points. Positive means the market rate is higher. The streak counts consecutive observations on the same side of zero.","Compared with the preceding 30 calendar days. Announcement day excluded. Changes do not establish causality.","Latest 90 days","Mean UZONIA","Observations","Decision","Partial window"],
@@ -369,11 +384,11 @@ function renderTransmission(){
  const overlaps=marks.filter(([d])=>d!==day);if(overlaps.length){root.append(el("strong",w[9]+" "));for(const [d,r,u] of overlaps)root.append(link(d+" "+r+" ",u))}}
  const csv=el("button","CSV");csv.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([["date,uzonia_pct,effective_policy_pct,spread_pp,announcement",...view.map(r=>[...r,r[0]===day?1:0].join(","))].join("\n")],{type:"text/csv"}));a.download="transmission-"+start+"-"+end+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};root.append(csv)
 }
-let liquidityDate="",component=0,decompositionQuarter="";
+let liquidityDate="",component=0,decompositionQuarter="",decompositionLayer="quarterly_identity",waterfallStart="",waterfallEnd="";
 const liquidityWords={
-uz:["Likvidlik harakati","Davlat operatsiyalari","Naqd pul","Boshqa omillar","Bank tizimi","Banklararo qayta taqsimlash","Sana bo‘yicha qoldiqlar","Oldingi kuzatuvga nisbatan","Tarixiy persentil","Oylik o‘rtacha","Diagrammadagi yo‘nalishlar shartli. Qoldiqlar kunlik pul oqimini ifodalamaydi. Tire ma’lumot mavjud emasligini bildiradi. Tarkibiy likvidlik faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi; bo‘sh qiymat nol emas.","Zaxiralarni o‘rtachalash talabi (hisoblangan)","Qoldiq − zaxira tafovuti","Ko‘rsatkichni tanlang. Persentil tanlangan sanagacha kuzatilgan qiymatlar asosida hisoblanadi. To‘q rang yuqoriroq qiymatni bildiradi.","Kuzatuvlar","Grafiklarga qaytish","Tarkibiy likvidlik (hisoblangan)","L = C − R + A − P. Faqat barcha kirish qiymatlari e’lon qilingan kunlarda hisoblanadi; bo‘sh likvidlik berish qiymati mavjud emas deb olinadi, nol emas. Qator uzlukli.","Choraklik rasmiy o‘rtacha bilan solishtirish (trln so‘m)","Rasmiy","Kalendar bo‘yicha ko‘chirish (shartli)","Tafovut","E’lon qilingan kunlar o‘rtachasi (shartli)","Tasdiqlangan kunlar o‘rtachasi","Holat","Chorak","Kalendar usuli dam olish va e’lon qilinmagan kunlarga oxirgi qoldiqni ko‘chiradi; bo‘sh likvidlik berish shartli ravishda nol deb olinadi. Bu rasmiy usul emas. Tasdiqlangan o‘rtacha qamrov 90% dan past bo‘lsa solishtirish uchun mavjud emas. Tafovut ≤0,05 trln — yaxlitlash doirasida mos.","Avtonom omillar (trln so‘m, parametrlar bundan mustasno)","Faqat MB aniq ko‘rsatgan hissalar ishorali hissa sifatida beriladi. Qoldiqlar, yalpi oqimlar, hajmlar, proksilar va baholash qoldiqlari oqim hissasi emas. Mavjud emas — nol emas.","Omil","Turi","So‘nggi qiymat","Qamrov","Holat","Likvidlik o‘zgarishi dekompozitsiyasi (trln so‘m)","ΔL = ΔC − ΔR + ΔA − ΔP. Choraklik o‘rtacha o‘zgarish va avtonom ishorali oqimlar alohida qatlamlar: oqimlar chorak oxiri qoldig‘ini to‘liq, choraklik o‘rtachani faqat qisman o‘zgartiradi. Byudjet tarkibiy qismlari faqat eslatma sifatida beriladi va jami bilan qo‘shilmaydi. Ishorali valyuta va oltin kanallari mavjud emas; qoldiq hamda to‘liqlik ochiq ko‘rsatiladi. Mavjud emas — nol emas.","Boshlanish (oldingi chorak o‘rtachasi)","Yakun (chorak o‘rtachasi)","Δ ortiqcha likvidlik (C−R)","Δ sof pozitsiya (A−P)","Ayniyat qoldig‘i","Aniqlangan avtonom oqimlar","ΔL ga nisbatan qoldiq","To‘liqlik","Tasdiqlangan kunlik nuqtalar (ΔC, −ΔR, ΔA, −ΔP)","Byudjet operatsiyalari","Naqd pul muomalasi","Davlat qog‘ozlari sof ta’siri","Mavjud bo‘lmagan ishorali omillar","ΔL"],
-en:["Liquidity circulation","Government operations","Cash movements","Other factors","Banking system","Interbank redistribution","Balances on selected date","Change from previous observation","Historical percentile","Monthly mean","Arrows show relationships. Balances are stocks. Daily flows are unavailable. A dash indicates missing data. Structural liquidity is shown only where all inputs are published; a blank provision cell is unavailable, not zero.","Implied reserve averaging target","Balance − reserve deviation","Select a component. Percentiles use observations through the selected date. Darker cells indicate higher values.","Observations","Back to charts","Structural liquidity (derived)","L = C − R + A − P. Calculated only where every input is published; blank provision is unavailable, not zero. The series is sparse.","Reconciliation to official quarterly averages (tn UZS)","Official","Calendar carry-forward (provisional)","Difference","Published-day mean (provisional)","Certified-day mean","Status","Quarter","Calendar method carries the last balance over weekends and non-publication days and treats blank provision as zero conditionally. It is not an official method. Certified means below 90% coverage are unavailable for reconciliation. Difference within 0.05 tn reconciles at official rounding.","Autonomous factors (tn UZS, parameters excepted)","Only contributions CBU states explicitly carry a signed contribution. Stocks, gross flows, volumes, proxies and valuation stocks are not flow contributions. Unavailable is not zero.","Factor","Class","Latest","Coverage","Status","Liquidity change decomposition (tn UZS)","ΔL = ΔC − ΔR + ΔA − ΔP. The quarterly-average change and autonomous signed flows are separate layers: flows move the end-quarter stock fully but the quarterly average only partly. Budget components are memo only and are never added to the budget total. Signed FX and gold-net channels are unavailable; the residual and completeness are shown. Unavailable is not zero.","Start (previous quarter average)","End (quarter average)","Δ excess liquidity (C−R)","Δ net position (A−P)","Identity residual","Identified autonomous flows","Residual vs ΔL","Completeness","Certified daily endpoints (ΔC, −ΔR, ΔA, −ΔP)","Budget operations","Cash circulation","Government securities net impact","Unavailable signed factors","ΔL"],
-ru:["Движение ликвидности","Операции государства","Наличные деньги","Прочие факторы","Банковская система","Межбанковское перераспределение","Остатки на выбранную дату","Изменение к предыдущему наблюдению","Исторический процентиль","Среднее за месяц","Стрелки показывают связи. Указаны остатки. Дневные потоки недоступны. Прочерк означает отсутствие данных. Структурная ликвидность показана только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю.","Расчётная норма усреднения","Остаток − отклонение резервов","Выберите показатель. Процентиль учитывает наблюдения по выбранную дату включительно. Более тёмный цвет означает более высокое значение.","Наблюдения","К графикам","Структурная ликвидность (расчётная)","L = C − R + A − P. Рассчитывается только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю. Ряд разреженный.","Сверка с официальными квартальными средними (трлн сум)","Официально","Календарный перенос (условно)","Разница","Среднее по опубликованным дням (условно)","Среднее по подтверждённым дням","Статус","Квартал","Календарный метод переносит последний остаток на выходные и дни без публикации и условно принимает пустое предоставление за ноль. Это не официальный метод. Подтверждённые средние при охвате ниже 90% недоступны для сверки. Разница в пределах 0,05 трлн соответствует официальному округлению.","Автономные факторы (трлн сум, кроме параметров)","Знаковый вклад имеют только вклады, прямо указанные ЦБ. Остатки, валовые потоки, объёмы, прокси и оценочные остатки не являются вкладами потоков. Недоступно — не ноль.","Фактор","Тип","Последнее","Охват","Статус","Декомпозиция изменения ликвидности (трлн сум)","ΔL = ΔC − ΔR + ΔA − ΔP. Изменение квартального среднего и автономные знаковые потоки — отдельные слои: потоки полностью меняют остаток на конец квартала, но квартальное среднее — лишь частично. Компоненты бюджета даны только справочно и не прибавляются к итогу. Знаковые валютный и золотой каналы недоступны; остаток и полнота показаны. Недоступно — не ноль.","Начало (среднее предыдущего квартала)","Конец (среднее квартала)","Δ избыточная ликвидность (C−R)","Δ чистая позиция (A−P)","Остаток тождества","Выявленные автономные потоки","Остаток относительно ΔL","Полнота","Подтверждённые дневные точки (ΔC, −ΔR, ΔA, −ΔP)","Бюджетные операции","Наличное обращение","Чистое влияние государственных бумаг","Недоступные знаковые факторы","ΔL"]};
+uz:["Likvidlik harakati","Davlat operatsiyalari","Naqd pul","Boshqa omillar","Bank tizimi","Banklararo qayta taqsimlash","Sana bo‘yicha qoldiqlar","Oldingi kuzatuvga nisbatan","Tarixiy persentil","Oylik o‘rtacha","Diagrammadagi yo‘nalishlar shartli. Qoldiqlar kunlik pul oqimini ifodalamaydi. Tire ma’lumot mavjud emasligini bildiradi. Tarkibiy likvidlik faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi; bo‘sh qiymat nol emas.","Zaxiralarni o‘rtachalash talabi (hisoblangan)","Qoldiq − zaxira tafovuti","Ko‘rsatkichni tanlang. Persentil tanlangan sanagacha kuzatilgan qiymatlar asosida hisoblanadi. To‘q rang yuqoriroq qiymatni bildiradi.","Kuzatuvlar","Grafiklarga qaytish","Tarkibiy likvidlik (hisoblangan)","L = C − R + A − P. Faqat barcha kirish qiymatlari e’lon qilingan kunlarda hisoblanadi; bo‘sh likvidlik berish qiymati mavjud emas deb olinadi, nol emas. Qator uzlukli.","Choraklik rasmiy o‘rtacha bilan solishtirish (trln so‘m)","Rasmiy","Kalendar bo‘yicha ko‘chirish (shartli)","Tafovut","E’lon qilingan kunlar o‘rtachasi (shartli)","Tasdiqlangan kunlar o‘rtachasi","Holat","Chorak","Kalendar usuli dam olish va e’lon qilinmagan kunlarga oxirgi qoldiqni ko‘chiradi; bo‘sh likvidlik berish shartli ravishda nol deb olinadi. Bu rasmiy usul emas. Tasdiqlangan o‘rtacha qamrov 90% dan past bo‘lsa solishtirish uchun mavjud emas. Tafovut ≤0,05 trln — yaxlitlash doirasida mos.","Avtonom omillar (trln so‘m, parametrlar bundan mustasno)","Faqat MB aniq ko‘rsatgan hissalar ishorali hissa sifatida beriladi. Qoldiqlar, yalpi oqimlar, hajmlar, proksilar va baholash qoldiqlari oqim hissasi emas. Mavjud emas — nol emas.","Omil","Turi","So‘nggi qiymat","Qamrov","Holat","Likvidlik o‘zgarishi dekompozitsiyasi (trln so‘m)","ΔL = ΔC − ΔR + ΔA − ΔP. Choraklik o‘rtacha o‘zgarish va avtonom ishorali oqimlar alohida qatlamlar: oqimlar chorak oxiri qoldig‘ini to‘liq, choraklik o‘rtachani faqat qisman o‘zgartiradi. Byudjet tarkibiy qismlari faqat eslatma sifatida beriladi va jami bilan qo‘shilmaydi. Ishorali valyuta va oltin kanallari mavjud emas; qoldiq hamda to‘liqlik ochiq ko‘rsatiladi. Mavjud emas — nol emas.","Boshlanish (oldingi chorak o‘rtachasi)","Yakun (chorak o‘rtachasi)","Δ ortiqcha likvidlik (C−R)","Δ sof pozitsiya (A−P)","Ayniyat qoldig‘i","Aniqlangan avtonom oqimlar","ΔL ga nisbatan qoldiq","To‘liqlik","Tasdiqlangan kunlik nuqtalar (ΔC, −ΔR, ΔA, −ΔP)","Byudjet operatsiyalari","Naqd pul muomalasi","Davlat qog‘ozlari sof ta’siri","Mavjud bo‘lmagan ishorali omillar","ΔL","Choraklik ayniyat","Avtonom oqimlar hisobi","Tasdiqlangan kunlik nuqtalar","Boshlanish sanasi","Yakun sanasi","Jami (kumulyativ)","Qadam","Mavjud emas","Manba va usul","Sharshara CSV","Holat","Qoldiq rasmiy nomuvofiqlikni ham o‘z ichiga oladi"],
+en:["Liquidity circulation","Government operations","Cash movements","Other factors","Banking system","Interbank redistribution","Balances on selected date","Change from previous observation","Historical percentile","Monthly mean","Arrows show relationships. Balances are stocks. Daily flows are unavailable. A dash indicates missing data. Structural liquidity is shown only where all inputs are published; a blank provision cell is unavailable, not zero.","Implied reserve averaging target","Balance − reserve deviation","Select a component. Percentiles use observations through the selected date. Darker cells indicate higher values.","Observations","Back to charts","Structural liquidity (derived)","L = C − R + A − P. Calculated only where every input is published; blank provision is unavailable, not zero. The series is sparse.","Reconciliation to official quarterly averages (tn UZS)","Official","Calendar carry-forward (provisional)","Difference","Published-day mean (provisional)","Certified-day mean","Status","Quarter","Calendar method carries the last balance over weekends and non-publication days and treats blank provision as zero conditionally. It is not an official method. Certified means below 90% coverage are unavailable for reconciliation. Difference within 0.05 tn reconciles at official rounding.","Autonomous factors (tn UZS, parameters excepted)","Only contributions CBU states explicitly carry a signed contribution. Stocks, gross flows, volumes, proxies and valuation stocks are not flow contributions. Unavailable is not zero.","Factor","Class","Latest","Coverage","Status","Liquidity change decomposition (tn UZS)","ΔL = ΔC − ΔR + ΔA − ΔP. The quarterly-average change and autonomous signed flows are separate layers: flows move the end-quarter stock fully but the quarterly average only partly. Budget components are memo only and are never added to the budget total. Signed FX and gold-net channels are unavailable; the residual and completeness are shown. Unavailable is not zero.","Start (previous quarter average)","End (quarter average)","Δ excess liquidity (C−R)","Δ net position (A−P)","Identity residual","Identified autonomous flows","Residual vs ΔL","Completeness","Certified daily endpoints (ΔC, −ΔR, ΔA, −ΔP)","Budget operations","Cash circulation","Government securities net impact","Unavailable signed factors","ΔL","Quarterly identity","Autonomous flow account","Certified daily endpoints","Start date","End date","Cumulative","Step","Unavailable","Source and method","Waterfall CSV","Status","Residual includes any official inconsistency"],
+ru:["Движение ликвидности","Операции государства","Наличные деньги","Прочие факторы","Банковская система","Межбанковское перераспределение","Остатки на выбранную дату","Изменение к предыдущему наблюдению","Исторический процентиль","Среднее за месяц","Стрелки показывают связи. Указаны остатки. Дневные потоки недоступны. Прочерк означает отсутствие данных. Структурная ликвидность показана только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю.","Расчётная норма усреднения","Остаток − отклонение резервов","Выберите показатель. Процентиль учитывает наблюдения по выбранную дату включительно. Более тёмный цвет означает более высокое значение.","Наблюдения","К графикам","Структурная ликвидность (расчётная)","L = C − R + A − P. Рассчитывается только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю. Ряд разреженный.","Сверка с официальными квартальными средними (трлн сум)","Официально","Календарный перенос (условно)","Разница","Среднее по опубликованным дням (условно)","Среднее по подтверждённым дням","Статус","Квартал","Календарный метод переносит последний остаток на выходные и дни без публикации и условно принимает пустое предоставление за ноль. Это не официальный метод. Подтверждённые средние при охвате ниже 90% недоступны для сверки. Разница в пределах 0,05 трлн соответствует официальному округлению.","Автономные факторы (трлн сум, кроме параметров)","Знаковый вклад имеют только вклады, прямо указанные ЦБ. Остатки, валовые потоки, объёмы, прокси и оценочные остатки не являются вкладами потоков. Недоступно — не ноль.","Фактор","Тип","Последнее","Охват","Статус","Декомпозиция изменения ликвидности (трлн сум)","ΔL = ΔC − ΔR + ΔA − ΔP. Изменение квартального среднего и автономные знаковые потоки — отдельные слои: потоки полностью меняют остаток на конец квартала, но квартальное среднее — лишь частично. Компоненты бюджета даны только справочно и не прибавляются к итогу. Знаковые валютный и золотой каналы недоступны; остаток и полнота показаны. Недоступно — не ноль.","Начало (среднее предыдущего квартала)","Конец (среднее квартала)","Δ избыточная ликвидность (C−R)","Δ чистая позиция (A−P)","Остаток тождества","Выявленные автономные потоки","Остаток относительно ΔL","Полнота","Подтверждённые дневные точки (ΔC, −ΔR, ΔA, −ΔP)","Бюджетные операции","Наличное обращение","Чистое влияние государственных бумаг","Недоступные знаковые факторы","ΔL","Квартальное тождество","Счёт автономных потоков","Подтверждённые дневные точки","Дата начала","Дата конца","Накопленно","Шаг","Недоступно","Источник и метод","CSV водопада","Статус","Остаток включает официальное расхождение"]};
 for(const l in liquidityWords)I[l].circulation=liquidityWords[l][0];
 function liqDiff(a,b){return Number.isFinite(a)&&Number.isFinite(b)?a-b:null}
 function liqSummary(rows){
@@ -465,48 +480,134 @@ function circulation(){
   panel.append(el("h2",w[34]),el("p",w[35]));
   const withChange=dec.quarters.filter(q=>q.change);
   if(!withChange.some(q=>q.quarter===decompositionQuarter))decompositionQuarter=withChange.at(-1)?.quarter||"";
-  const pick=el("select");pick.id="decompositionQuarter";pick.setAttribute("aria-label",w[25]);
-  for(const q of withChange.slice().reverse())pick.add(new Option(q.quarter,q.quarter,false,q.quarter===decompositionQuarter));
-  pick.onchange=()=>{decompositionQuarter=pick.value;circulation()};
-  panel.append(pick);
-  const q=withChange.find(x=>x.quarter===decompositionQuarter),prev=dec.quarters[dec.quarters.indexOf(q)-1];
   const num=v=>v==null?"—":(v>=0?"+":"")+Number(v).toFixed(2);
   const lvl=v=>v==null?"—":Number(v).toFixed(2);
   const factorNames=Object.fromEntries((DATA?.autonomous_factors?.factors||[]).map(f=>[f.id,lang.startsWith("uz")?uzScript(f.names.uz,lang):(f.names[lang]||f.names.en)]));
-  const shortNames={budget_operations_contribution:w[45],cash_circulation_contribution:w[46],government_securities_net_impact:w[47]};
-  if(q&&prev){
-   const bars=[[w[36]+" · "+prev.quarter,prev.levels_trillion_uzs.L,"level"],
-    [w[38],q.change.d_excess_C_minus_R_trillion_uzs,"change"],
-    [w[39],q.change.d_net_A_minus_P_trillion_uzs,"change"],
-    [w[40],q.change.identity_residual_trillion_uzs,"residual"],
-    [w[37]+" · "+q.quarter,q.levels_trillion_uzs.L,"level"]];
-   const max=Math.max(1,...bars.map(b=>Math.abs(b[1]||0)));
-   const wf=el("div");wf.id="decompositionWaterfall";wf.setAttribute("role","img");
-   wf.setAttribute("aria-label",bars.map(b=>b[0]+" "+(b[2]==="level"?lvl(b[1]):num(b[1]))).join("; "));
-   for(const [label,value,kind] of bars){
-    const row=el("div");row.style.cssText="display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(80px,2fr) 76px;gap:8px;align-items:center;margin:5px 0";
-    const track=el("div");track.style.cssText="background:#e9eeef;height:14px;position:relative";
-    if(value!=null){const fill=el("div");const width=Math.max(1,Math.abs(value)/max*50);
-     fill.style.cssText="position:absolute;top:0;height:100%;width:"+width+"%;"+(kind==="level"?"left:0;background:#184256":value>=0?"left:50%;background:#08716a":"right:50%;background:#983649");
-     if(kind==="residual")fill.style.background="#bc8b32";
-     track.append(fill)}
-    const val=el("span",kind==="level"?lvl(value):num(value));val.style.textAlign="right";
-    row.append(el("span",label),track,val);wf.append(row);
-   }
-   panel.append(wf);
-   const acc=q.autonomous_account;
-   const at2=el("table");at2.id="decompositionAccount";
-   const ahead2=el("tr");[w[29],w[49]].forEach(h=>ahead2.append(el("th",h)));at2.append(ahead2);
-   const addRow=(label,value)=>{const tr=el("tr");tr.append(el("td",label),el("td",num(value)));at2.append(tr)};
-   for(const c of acc.contributions)addRow(shortNames[c.factor]||factorNames[c.factor]||c.factor,c.value_trillion_uzs);
-   addRow(w[41],acc.identified_total_trillion_uzs);
-   addRow(w[42],acc.residual_vs_average_change_trillion_uzs);
-   addRow(w[49]+" · "+q.quarter,q.change.dL_trillion_uzs);
-   const comp=acc.completeness;
-   addRow(w[43],null);
-   at2.lastChild.lastChild.textContent=comp.named_signed_factors_present+"/"+comp.named_signed_factors_expected;
-   const awrap2=el("div",undefined,"tableWrap");awrap2.append(at2);panel.append(awrap2);
-   panel.append(el("p",w[48]+": "+acc.unavailable_signed_factors.map(u=>factorNames[u.factor]||u.factor).join("; ")));
+  const stepNames={d_excess_C_minus_R:w[38],d_net_A_minus_P:w[39],identity_residual:w[40],residual_vs_average_change:w[42],budget_operations_contribution:w[45],cash_circulation_contribution:w[46],government_securities_net_impact:w[47],daily_C:"ΔC",daily_R:"−ΔR",daily_A:"ΔA",daily_P:"−ΔP",fx_interventions_signed_flow:{uz:"Valyuta aralashuvi (ishorali)",en:"FX interventions (signed flow)",ru:"Валютные интервенции (знаковый поток)"}[lang.startsWith("uz")?"uz":lang],gold_purchases_net_signed:{uz:"Oltin xaridlari (sof)",en:"Gold purchases (net)",ru:"Покупки золота (нетто)"}[lang.startsWith("uz")?"uz":lang]};
+  const statusNames={uz:{exact_within_official_rounding:"Yaxlitlash doirasida mos",official_inconsistency_unresolved:"Rasmiy nomuvofiqlik hal qilinmagan",unavailable_component:"Tarkibiy qism mavjud emas",provisional_partial_account:"Shartli, qisman hisob",certified_exact:"Tasdiqlangan, aniq",observed_contribution:"Kuzatilgan hissa",available:"Mavjud",unavailable:"Mavjud emas"},en:{exact_within_official_rounding:"Exact within official rounding",official_inconsistency_unresolved:"Official inconsistency unresolved",unavailable_component:"Component unavailable",provisional_partial_account:"Provisional partial account",certified_exact:"Certified exact",observed_contribution:"Observed contribution",available:"Available",unavailable:"Unavailable"},ru:{exact_within_official_rounding:"Точно в пределах округления",official_inconsistency_unresolved:"Официальное расхождение не разрешено",unavailable_component:"Компонент недоступен",provisional_partial_account:"Условный частичный счёт",certified_exact:"Подтверждено точно",observed_contribution:"Наблюдаемый вклад",available:"Доступно",unavailable:"Недоступно"}};
+  const stName=s=>(statusNames[lang]||statusNames.uz)[s]||s||"—";
+  const controls=el("div",undefined,"wf-controls");controls.id="waterfallControls";
+  [["quarterly_identity",w[50]],["autonomous_account",w[51]],["certified_daily_endpoints",w[52]]].forEach(([layer,label])=>{
+   const b=el("button",label);b.type="button";b.dataset.layer=layer;b.setAttribute("aria-pressed",decompositionLayer===layer);
+   b.onclick=()=>{decompositionLayer=layer;circulation();E("decompositionPanel")?.querySelector('[data-layer="'+layer+'"]')?.focus({preventScroll:true})};
+   controls.append(b)});
+  const q=withChange.find(x=>x.quarter===decompositionQuarter),prev=q?dec.quarters[dec.quarters.indexOf(q)-1]:null;
+  const stocks=dec.certified_daily_stocks||[];
+  if(decompositionLayer==="certified_daily_endpoints"&&stocks.length>=2){
+   const dates=stocks.map(r=>r.date);
+   if(!dates.includes(waterfallEnd))waterfallEnd=dates.at(-1);
+   if(!dates.includes(waterfallStart)||waterfallStart>=waterfallEnd)waterfallStart=dates[Math.max(0,dates.indexOf(waterfallEnd)-1)];
+   for(const [label,get,set] of [[w[53],()=>waterfallStart,v=>waterfallStart=v],[w[54],()=>waterfallEnd,v=>waterfallEnd=v]]){
+    const lab=el("label",label),sel=el("select");sel.setAttribute("aria-label",label);
+    for(const d of dates.slice().reverse())sel.add(new Option(d,d,false,d===get()));
+    sel.onchange=()=>{set(sel.value);if(waterfallStart>=waterfallEnd){const i=dates.indexOf(waterfallEnd);waterfallStart=dates[Math.max(0,i-1)]}circulation()};
+    lab.append(sel);controls.append(lab)}
+  }else{
+   const pick=el("select");pick.id="decompositionQuarter";pick.setAttribute("aria-label",w[25]);
+   for(const row of withChange.slice().reverse())pick.add(new Option(row.quarter,row.quarter,false,row.quarter===decompositionQuarter));
+   pick.onchange=()=>{decompositionQuarter=pick.value;circulation()};
+   const lab=el("label",w[25]);lab.append(pick);controls.append(lab);
+  }
+  panel.append(controls);
+  let wf=null;
+  if(decompositionLayer==="certified_daily_endpoints"&&stocks.length>=2){
+   const a=stocks.find(r=>r.date===waterfallStart),b=stocks.find(r=>r.date===waterfallEnd);
+   if(a&&b){let cum=a.L;const steps=[["daily_C",b.C-a.C],["daily_R",-(b.R-a.R)],["daily_A",b.A-a.A],["daily_P",-(b.P-a.P)]].map(([id,value])=>{const before=cum;cum+=value;return{id,kind:"contribution",value_trillion_uzs:value,cumulative_before_trillion_uzs:before,cumulative_after_trillion_uzs:cum,status:"certified_exact",source:dec.method_source}});
+    wf={layer:decompositionLayer,start:{label:a.date,value_trillion_uzs:a.L},steps,end:{label:b.date,value_trillion_uzs:b.L},change_trillion_uzs:b.L-a.L,bridge_complete:true,status:"certified_exact",source:dec.method_source,method:dec.formula_change}}
+  }else if(q&&prev){
+   wf=q.waterfalls?.[decompositionLayer]||null;
+   if(!wf){ // older snapshot without the B16 model: rebuild the bridge
+    let cum=prev.levels_trillion_uzs.L,broken=false;
+    const raw=decompositionLayer==="quarterly_identity"
+     ?[["d_excess_C_minus_R",q.change.d_excess_C_minus_R_trillion_uzs,"contribution"],["d_net_A_minus_P",q.change.d_net_A_minus_P_trillion_uzs,"contribution"],["identity_residual",q.change.identity_residual_trillion_uzs,"residual"]]
+     :[...q.autonomous_account.contributions.map(c=>[c.factor,c.value_trillion_uzs,"contribution"]),["residual_vs_average_change",q.autonomous_account.residual_vs_average_change_trillion_uzs,"residual"],...q.autonomous_account.unavailable_signed_factors.map(u=>[u.factor,null,"unavailable_memo"])];
+    const steps=raw.map(([id,value,kind])=>{const before=broken||kind==="unavailable_memo"?null:cum;let after=null;
+     if(kind!=="unavailable_memo"&&value!=null&&!broken){cum+=value;after=cum}else if(kind!=="unavailable_memo"&&value==null)broken=true;
+     return{id,kind,value_trillion_uzs:value,cumulative_before_trillion_uzs:before,cumulative_after_trillion_uzs:after,status:value==null?"unavailable":"available",source:q.official_source}});
+    wf={layer:decompositionLayer,start:{label:prev.quarter,value_trillion_uzs:prev.levels_trillion_uzs.L},steps,end:{label:q.quarter,value_trillion_uzs:q.levels_trillion_uzs.L},change_trillion_uzs:q.change.dL_trillion_uzs,bridge_complete:!broken,status:decompositionLayer==="quarterly_identity"?q.change.status:"provisional_partial_account",source:q.official_source,method:dec.formula_change,completeness:q.autonomous_account.completeness}}
+  }
+  if(wf){
+   const labelOf=id=>stepNames[id]||factorNames[id]||id;
+   const daily=wf.layer==="certified_daily_endpoints";
+   const bars=[{id:"start",label:(daily?w[53]:w[36])+" · "+wf.start.label,value:wf.start.value_trillion_uzs,from:0,to:wf.start.value_trillion_uzs,kind:"level",status:wf.status},
+    ...wf.steps.map(s=>({id:s.id,label:labelOf(s.id),value:s.value_trillion_uzs,from:s.cumulative_before_trillion_uzs,to:s.cumulative_after_trillion_uzs,kind:s.kind,status:s.status,source:s.source,page:s.page,reason:s.reason})),
+    {id:"end",label:(daily?w[54]:w[37])+" · "+wf.end.label,value:wf.end.value_trillion_uzs,from:0,to:wf.end.value_trillion_uzs,kind:"level",status:wf.status}];
+   const vals=[0,...bars.flatMap(b=>[b.from,b.to,b.value]).filter(v=>v!=null)];
+   let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1){hi+=.5;lo-=.5}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+   const W=Math.max(640,bars.length*104),H=360,ml=54,mr=14,mt=30,mb=86;
+   const X=i=>ml+(W-ml-mr)*(i+.5)/bars.length,bw=Math.min(64,(W-ml-mr)/bars.length*.58);
+   const Y=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);
+   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");
+   svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.setAttribute("role","img");svg.id="decompositionWaterfall";
+   svg.setAttribute("aria-label",bars.map(b=>b.label+" "+(b.kind==="level"?lvl(b.value):b.value==null?w[57]:num(b.value))).join("; "));
+   const mk=(tag,attrs,text)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!=null)n.textContent=text;svg.append(n);return n};
+   const defs=mk("defs",{}),pat=document.createElementNS(NS,"pattern");
+   pat.setAttribute("id","wfHatch");pat.setAttribute("width","7");pat.setAttribute("height","7");pat.setAttribute("patternUnits","userSpaceOnUse");pat.setAttribute("patternTransform","rotate(45)");
+   const pr=document.createElementNS(NS,"rect");pr.setAttribute("width","7");pr.setAttribute("height","7");pr.setAttribute("fill","#e8c877");pat.append(pr);
+   const pl=document.createElementNS(NS,"rect");pl.setAttribute("width","3");pl.setAttribute("height","7");pl.setAttribute("fill","#bc8b32");pat.append(pl);
+   defs.append(pat);
+   for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);
+    mk("line",{x1:ml,x2:W-mr,y1:y,y2:y,stroke:"#e3e6e2"});
+    mk("text",{x:ml-6,y:y+4,"text-anchor":"end","font-size":11,fill:"#64748b"},lvl(v))}
+   if(lo<0&&hi>0)mk("line",{x1:ml,x2:W-mr,y1:Y(0),y2:Y(0),stroke:"#9aa7ad"});
+   const detail=el("div",undefined,"wf-detail");detail.id="waterfallDetail";detail.setAttribute("aria-live","polite");
+   const showBar=b=>{detail.replaceChildren(el("strong",b.label+" · "+(b.kind==="level"?lvl(b.value):b.value==null?"— "+w[57]:num(b.value))),
+     el("span"," · "+w[55]+": "+(b.to==null?"—":lvl(b.to))+" · "+w[60]+": "+stName(b.status)+(b.reason?" · "+b.reason:"")));
+     if(b.source)detail.append(el("span"," · "),link(w[58],b.source))};
+   bars.forEach((b,i)=>{
+    const x=X(i)-bw/2;
+    if(i>0&&bars[i-1].to!=null&&b.from!=null&&b.kind!=="level")
+     mk("line",{x1:X(i-1)+bw/2,x2:x,y1:Y(b.from),y2:Y(b.from),stroke:"#8a9ba1","stroke-dasharray":"4 3"});
+    if(b.kind==="level"||(b.from!=null&&b.to!=null)){
+     const top=Y(Math.max(b.from,b.to)),height=Math.max(2,Math.abs(Y(b.from)-Y(b.to)));
+     const fill=b.kind==="level"?"#184256":b.kind==="residual"?"url(#wfHatch)":b.value>=0?"#08716a":"#983649";
+     const rect=mk("rect",{x,y:top,width:bw,height,fill,stroke:b.kind==="residual"?"#8a6414":"none","data-step":b.id,tabindex:0,role:"button","aria-label":b.label+" "+(b.kind==="level"?lvl(b.value):num(b.value))});
+     const title=document.createElementNS(NS,"title");title.textContent=b.label+" "+(b.kind==="level"?lvl(b.value):num(b.value));rect.append(title);
+     rect.addEventListener("click",()=>showBar(b));rect.addEventListener("focus",()=>showBar(b));rect.addEventListener("mouseenter",()=>showBar(b));
+     rect.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showBar(b)}});
+     mk("text",{x:X(i),y:(b.value>=0||b.kind==="level"?top-6:top+height+15),"text-anchor":"middle","font-size":12,"font-weight":"bold",fill:"#263f4b"},b.kind==="level"?lvl(b.value):num(b.value));
+    }else{
+     const y=b.from!=null?Y(b.from):Y(wf.start.value_trillion_uzs);
+     const rect=mk("rect",{x,y:y-9,width:bw,height:18,fill:"none",stroke:"#8a9ba1","stroke-dasharray":"5 4","data-step":b.id,tabindex:0,role:"button","aria-label":b.label+" "+w[57]});
+     const title=document.createElementNS(NS,"title");title.textContent=b.label+" — "+w[57];rect.append(title);
+     rect.addEventListener("click",()=>showBar(b));rect.addEventListener("focus",()=>showBar(b));rect.addEventListener("mouseenter",()=>showBar(b));
+     mk("text",{x:X(i),y:y-15,"text-anchor":"middle","font-size":12,"font-weight":"bold",fill:"#64748b"},b.value==null?"—":num(b.value));
+    }
+    const words=b.label.split(" ");let lines=[],line="";
+    for(const word of words){if((line+" "+word).trim().length>15&&line){lines.push(line);line=word}else line=(line+" "+word).trim()}
+    if(line)lines.push(line);
+    lines.slice(0,4).forEach((ln,j)=>mk("text",{x:X(i),y:H-mb+18+j*13,"text-anchor":"middle","font-size":11,fill:"#44565d"},ln));
+   });
+   const scroll=el("div",undefined,"wf-scroll");scroll.append(svg);panel.append(scroll,detail);
+   showBar(bars.at(-1));
+   const comp=wf.completeness;
+   const meta=el("p",undefined,"wf-meta");
+   meta.append(el("span",w[60]+": "+stName(wf.status)+" · "+w[49]+" "+num(wf.change_trillion_uzs)
+     +(comp?" · "+w[43]+" "+comp.named_signed_factors_present+"/"+comp.named_signed_factors_expected:"")
+     +(wf.method?" · "+wf.method:"")+" · "));
+   if(wf.source)meta.append(link(w[58],wf.source));
+   if(wf.steps.some(s=>s.kind==="residual"))meta.append(el("span"," · "+w[61]));
+   panel.append(meta);
+   const wt=el("table");wt.id="waterfallTable";
+   const whead=el("tr");[w[56],w[49],w[55],w[60]].forEach(h=>whead.append(el("th",h)));wt.append(whead);
+   for(const b of bars){const tr=el("tr");
+    tr.append(el("td",b.label),el("td",b.kind==="level"?lvl(b.value):b.value==null?"—":num(b.value)),el("td",b.to==null?"—":lvl(b.to)),el("td",stName(b.status)));
+    wt.append(tr)}
+   const wwrap=el("div",undefined,"tableWrap");wwrap.append(wt);panel.append(wwrap);
+   const dl=(name,href)=>{const a=el("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>{if(href.startsWith("blob:"))URL.revokeObjectURL(href)},60000)};
+   const wcsv=el("button",w[59]);wcsv.type="button";wcsv.onclick=()=>{
+    const rows=[["layer","start","end","step","kind","value_trillion_uzs","cumulative_before_trillion_uzs","cumulative_after_trillion_uzs","status","source","method"]];
+    for(const b of bars)rows.push([wf.layer,wf.start.label,wf.end.label,b.id,b.kind,b.value??"",b.from??"",b.to??"",b.status,b.source||wf.source||"",wf.method||""]);
+    dl("liquidity-waterfall-"+wf.layer+"-"+wf.start.label+"-"+wf.end.label+".csv",
+       URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"})))};
+   const wpng=el("button","PNG");wpng.type="button";wpng.onclick=()=>{
+    const xml=new XMLSerializer().serializeToString(svg);
+    const img=new Image();
+    img.onload=()=>{const c=el("canvas");c.width=W*2;c.height=H*2;const ctx=c.getContext("2d");
+     ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+     dl("liquidity-waterfall-"+wf.layer+"-"+wf.start.label+"-"+wf.end.label+".png",c.toDataURL("image/png"))};
+    img.src=URL.createObjectURL(new Blob([xml],{type:"image/svg+xml"}))};
+   const tools=el("div",undefined,"wf-controls");tools.append(wcsv,wpng);panel.append(tools);
   }
   const dt=el("table");dt.id="decompositionTable";
   const dhead=el("tr");[w[25],w[49],w[38],w[39],w[40],w[41],w[42],w[43]].forEach(h=>dhead.append(el("th",h)));dt.append(dhead);
@@ -520,7 +621,7 @@ function circulation(){
   if(dec.daily_endpoint_decompositions?.length){
    panel.append(el("h3",w[44]));
    const pt=el("table");pt.id="decompositionDailyTable";
-   const phead=el("tr");[w[36],w[37],"ΔC","−ΔR","ΔA","−ΔP",w[49]].forEach(h=>phead.append(el("th",h)));pt.append(phead);
+   const phead=el("tr");[w[53],w[54],"ΔC","−ΔR","ΔA","−ΔP",w[49]].forEach(h=>phead.append(el("th",h)));pt.append(phead);
    for(const pair of dec.daily_endpoint_decompositions){
     const tr=el("tr"),cc=pair.contributions_trillion_uzs;
     [pair.start_date,pair.end_date,num(cc.C),num(cc.R),num(cc.A),num(cc.P),num(pair.change_trillion_uzs)].forEach(v=>tr.append(el("td",v)));

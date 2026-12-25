@@ -2,7 +2,8 @@ import copy
 import unittest
 
 from liquiditywatch.liquidity_decomposition import (
-    autonomous_account, build_decomposition, decompose_identity_change,
+    autonomous_account, build_decomposition, build_waterfall,
+    daily_waterfall, decompose_identity_change,
     summary, validate_decomposition,
 )
 from liquiditywatch.structural_liquidity import build_daily_series
@@ -143,6 +144,50 @@ class DecompositionTests(unittest.TestCase):
                                 - (1800 + 70000)) / 1000)
         self.assertEqual(summary(dec)["summary"]["latest_quarter"],
                          "2026-Q3")
+
+    def test_waterfall_cumulative_unavailable_and_memo(self):
+        wf = build_waterfall(
+            "quarterly_identity", "2026-Q2", 74.4,
+            [{"id": "d_excess", "value_trillion_uzs": -0.8},
+             {"id": "d_net", "value_trillion_uzs": 13.4},
+             {"id": "identity_residual", "kind": "residual",
+              "value_trillion_uzs": 0.3,
+              "status": "official_inconsistency_unresolved"},
+             {"id": "fx", "kind": "unavailable_memo",
+              "value_trillion_uzs": None}],
+            "2026-Q3", 87.3, "official_inconsistency_unresolved")
+        self.assertTrue(wf["bridge_complete"])
+        self.assertAlmostEqual(
+            wf["steps"][1]["cumulative_after_trillion_uzs"], 87.0)
+        self.assertIsNone(wf["steps"][3]["cumulative_after_trillion_uzs"])
+        self.assertAlmostEqual(wf["end_difference_trillion_uzs"], 0.0)
+        broken = build_waterfall(
+            "quarterly_identity", "2025-Q4", 32.0,
+            [{"id": "d_excess", "value_trillion_uzs": None},
+             {"id": "d_net", "value_trillion_uzs": 25.4},
+             {"id": "identity_residual", "kind": "residual",
+              "value_trillion_uzs": None}],
+            "2026-Q1", 55.4, "unavailable_component")
+        self.assertFalse(broken["bridge_complete"])
+        self.assertIsNone(broken["explained_end_trillion_uzs"])
+        # Unavailable is not zero: later cumulative stays unknown.
+        self.assertIsNone(
+            broken["steps"][1]["cumulative_after_trillion_uzs"])
+        series, structural, reviews, autonomous = fixture()
+        dec = build_decomposition(series, structural, reviews, autonomous)
+        self.assertEqual(dec["schema"], 2)
+        self.assertEqual(len(dec["certified_daily_stocks"]), 2)
+        q3 = dec["quarters"][2]["waterfalls"]["quarterly_identity"]
+        self.assertAlmostEqual(q3["end"]["value_trillion_uzs"], 87.3)
+        stocks = {row["date"]: row
+                  for row in dec["certified_daily_stocks"]}
+        daily = daily_waterfall(stocks, "2026-03-31", "2026-06-30")
+        self.assertTrue(daily["bridge_complete"])
+        self.assertAlmostEqual(daily["end_difference_trillion_uzs"], 0.0)
+        with self.assertRaises(ValueError):
+            daily_waterfall(stocks, "2026-03-31", "2026-07-01")
+        with self.assertRaises(ValueError):
+            daily_waterfall(stocks, "2026-06-30", "2026-03-31")
 
     def test_validate_tamper_and_regression(self):
         series, structural, reviews, autonomous = fixture()
