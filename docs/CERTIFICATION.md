@@ -1,6 +1,6 @@
 # LiquidityWatch UZ — final certification pack (B34)
 
-Status: **implemented, unverified in production.** B01–B18 are deployed and
+Status: **deployed and verified in production (2026-12-26, PR #38, release lw-39b4fc77fccc1107ab46).** B01–B34 are deployed and
 verified live. B19–B33 are implemented and tested locally on branch
 `feat/b19-i18n`; B34 deployment requires Sobir's GitHub approval cards
 (push → PR → merge → release deploy → live verification). Nothing in this
