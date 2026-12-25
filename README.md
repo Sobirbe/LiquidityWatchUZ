@@ -99,4 +99,14 @@ classification (not an official CBU assessment) — deficit /
 near-balanced / surplus split by accounting composition, monthly only
 with sufficient certified coverage, official quarterly averages
 separately, sensitivity bands and funding-pressure overlays published.
-See docs/LIQUIDITY_REGIMES.md.
+See docs/LIQUIDITY_REGIMES.md. B18 adds `comparisons`: a
+matched-date comparison panel in Research for two to four validated
+series within one frequency (66 available in the 2026-12-25 snapshot:
+25 daily, 12 monthly, 29 quarterly), with level (single axis, same
+units only — no dual axes), index100, z-score and standardised
+transforms on the matched sample, Pearson/Spearman association with
+matched counts (not computed below n=8, never causal), toggleable
+institutional-break annotations, accessible matched table and
+CSV/PNG downloads. Corridor bounds, inflation, the exchange rate,
+total bank deposits/loans and broad aggregates stay explicitly
+unavailable. See docs/COMPARISONS.md.

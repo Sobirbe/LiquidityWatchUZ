@@ -85,6 +85,14 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 .wf-detail{font-size:14px;background:#edf2f0;padding:9px 12px;margin:8px 0;overflow-wrap:anywhere}
 .wf-meta{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 
+
+/* B18 indicator comparisons */
+#comparisonPanel{margin-top:16px}
+#comparisonPanel h2{text-align:center}
+#comparisonPanel select{max-width:340px}
+#comparisonPanel .reportWrap{max-height:360px;overflow:auto;margin:8px 0}
+@media(max-width:800px){#comparisonPanel select{max-width:100%;width:100%}}
+
 /* Dynamic interactive charts (better than CBU UZONIA graph) */
 .dyn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .dyn .dyn-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px;background:#fff;max-width:100%}
@@ -985,9 +993,9 @@ function renderResearch(){
  const picker=el("select");picker.id="researchPair";picker.setAttribute("aria-label",w.title);w.pairs.forEach((p,i)=>picker.add(new Option(p,i,false,i===researchPair)));
  picker.onchange=()=>{researchPair=+picker.value;researchDates=[];researchLag=0;renderResearch()};
  const controls=el("div",undefined,"researchControls");controls.append(picker);root.append(controls);
- if(!x.size||!y.size){root.append(el("p",w.noData));return}
+ if(!x.size||!y.size){root.append(el("p",w.noData));appendComparisons(root);return}
  const xs=[...x.keys()].sort(),ys=[...y.keys()].sort(),min=[xs[0],ys[0]].sort().at(-1),max=[xs.at(-1),ys.at(-1)].sort()[0];
- if(min>max){root.append(el("p",w.noData));return}
+ if(min>max){root.append(el("p",w.noData));appendComparisons(root);return}
  if(!researchDates.length)researchDates=[min,max];
  E("coverage").textContent=min+" — "+max;
  for(const [i,name] of [w.from,w.to].entries()){
@@ -996,7 +1004,7 @@ function renderResearch(){
  }
  const lag=el("select");lag.id="researchLag";for(let i=-6;i<=6;i++)lag.add(new Option((i>0?"+":"")+i,i,false,i===researchLag));
  lag.onchange=()=>{researchLag=+lag.value;renderResearch()};const ll=el("label",w.lead);ll.append(lag);controls.append(ll);
- const [a,b]=researchDates;if(!a||!b||a>b||a<min||b>max){root.append(el("p",w.invalid));return}
+ const [a,b]=researchDates;if(!a||!b||a>b||a<min||b>max){root.append(el("p",w.invalid));appendComparisons(root);return}
  root.append(el("p",w.interpret,"researchNote"));
  const rows=researchAligned(x,y,a,b,researchLag),pairs=rows.filter(r=>r.paired),stat=researchPearson(rows),scans=Array.from({length:13},(_,i)=>[i-6,researchPearson(researchAligned(x,y,a,b,i-6))]);
  const stats=el("div",undefined,"kpis");for(const [name,value] of [[w.pearson,stat.r===null?"—":stat.r.toFixed(3)],[w.n,stat.n],[w.lead,(researchLag>0?"+":"")+researchLag+" "+w.months]]){const box=el("div",undefined,"kpi");box.append(el("small",name),el("strong",String(value)));stats.append(box)}root.append(stats);
@@ -1037,7 +1045,339 @@ function renderResearch(){
  if(spec.includes("rem")&&rem){const link=el("a",w.remSource+" ↗");link.href=rem.project_url;link.target="_blank";link.rel="noopener";foot.append(link,el("p",w.periods+": "+rem.rows[0].period+" — "+rem.rows.at(-1).period+" · "+w.snapshot+": "+rem.data_blob_sha.slice(0,12)+". "+w.remLimits,"researchNote"))}
  if(spec.includes("weighted")||spec.includes("turnover"))foot.append(el("p",methodText[lang].collectionNote,"researchNote"));foot.append(el("p",w.next,"researchNote"));
  E("source").textContent=t("source");E("source").href=urls[0]||"https://cbu.uz/";
+ appendComparisons(root);
 }
+
+
+/* B18 indicator comparisons: matched-date descriptive panel.
+   Series come from the snapshot comparisons catalogue; points are
+   re-extracted from the same snapshot by extraction kind, mirroring
+   liquiditywatch/comparisons.py.  No interpolation, no forward-fill
+   (policy/reserve parameters are definitionally effective steps),
+   no dual axes, correlation is association with matched counts. */
+const comparisonText={
+uz:{title:"Ko‘rsatkichlar taqqoslanishi",
+intro:"Bitta chastota ichida 2–4 ta tekshirilgan qatorni tanlang. Taqqoslash faqat barcha qatorlar sonli bo‘lgan mos davrlar bo‘yicha: kunlik — aniq sanalar, oylik — aniq oylar, choraklik — aniq choraklar. Interpolatsiya va oldingi qiymatni ko‘chirish yo‘q; asosiy stavka va zaxira parametrlari amal qilish davrida pog‘ona sifatida ko‘rsatiladi. Bo‘sh qiymat nol emas.",
+frequency:"Chastota",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",
+series:"Qator",optional:"— ixtiyoriy —",transform:"O‘zgartirish",
+level:"Daraja (asl birlik)",index100:"Indeks (birinchi mos = 100)",
+zscore:"Z-baho",standardised:"Standartlashtirilgan (min–max)",
+formulas:{level:"x asl birlikda; bitta o‘q, faqat birliklar bir xil bo‘lsa",
+index100:"100 × x / x(baza); baza — birinchi mos qiymat, musbat bo‘lishi kerak",
+zscore:"(x − o‘rtacha) / standart og‘ish; mos tanlanma bo‘yicha, bo‘luvchi n",
+standardised:"(x − min) / (max − min); mos tanlanma bo‘yicha, 0–1 oralig‘i"},
+matched:"Mos davrlar",coverage:"Qamrov",numeric:"Sonli kuzatuvlar",
+share:"Mos ulush",association:"Bog‘liqlik (assotsiatsiya)",
+pair:"Juftlik",pearson:"Pearson",spearman:"Spearman",n:"Mos n",
+caveat:"Koeffitsiyentlar mos darajalar bo‘yicha tavsifiy assotsiatsiya: sabab-oqibat emas, ahamiyatlilik tekshirilmagan. Trendli darajalar to‘g‘ridan-to‘g‘ri bog‘liqliksiz ham birga harakatlanishi mumkin.",
+insufficient:"Mos kuzatuvlar 8 tadan kam — koeffitsiyent hisoblanmaydi.",
+zeroVar:"Qatorlardan birida o‘zgaruvchanlik yo‘q — koeffitsiyent mavjud emas.",
+indexBase:"Indeks mavjud emas: birinchi mos qiymat musbat emas. Z-baho ko‘rsatilgan.",
+levelUnits:"Daraja faqat birliklar bir xil bo‘lganda bitta o‘qda ko‘rsatiladi; ikki o‘q ishlatilmaydi. Indeks ko‘rsatilgan.",
+stockFlow:"Diqqat: tanlovda qoldiq (stock) va oqim/aylanma (flow) aralashgan. Ular qo‘shilmaydi va bir-biriga aylantirilmaydi; taqqoslash faqat birga harakatlanish tavsifi.",
+unavailableTitle:"Mavjud bo‘lmagan qatorlar",reason:"Sabab",
+breaksList:"Tanlangan qatorlarga tegishli institutsional o‘zgarishlar (annotatsiya; sababiy ta’sir isboti emas)",
+tableTitle:"Mos ma’lumotlar jadvali",period:"Davr",csv:"Mos ma’lumotlar CSV",
+noMatched:"Tanlangan qatorlar uchun mos davrlar yo‘q.",
+shownRows:"Jadvalda so‘nggi qatorlar ko‘rsatilgan; to‘liq mos tanlanma CSV da.",
+transformedUnit:{level:"",index100:"indeks",zscore:"z-baho",standardised:"0–1"},
+units:{"billion UZS":"mlrd so‘m","trillion UZS":"trln so‘m","percent":"%","percentage points":"f.b.","index":"indeks","USD million":"mln AQSH dollari","ratio":"koeffitsiyent"},
+classes:{stock:"qoldiq",flow:"oqim",rate:"stavka",share:"ulush",index:"indeks",parameter:"parametr",observed_stock:"qoldiq",valuation_stock_not_flow:"baholash qoldig‘i (oqim emas)",proxy_stock:"proksi qoldiq",observed_contribution:"hissa (oqim)",observed_flow:"yalpi oqim",observed_volume:"hajm (yo‘nalishsiz)"}},
+en:{title:"Indicator comparisons",
+intro:"Choose 2–4 validated series within one frequency. Comparison uses only matched periods where every series is numeric: exact dates daily, exact months monthly, exact quarters quarterly. No interpolation and no forward-fill; the policy rate and reserve parameters are shown as effective steps. Blank is not zero.",
+frequency:"Frequency",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",
+series:"Series",optional:"— optional —",transform:"Transform",
+level:"Level (original units)",index100:"Index (first matched = 100)",
+zscore:"Z-score",standardised:"Standardised (min–max)",
+formulas:{level:"x in original units; single axis, only when units agree",
+index100:"100 × x / x(base); base = first matched value, must be positive",
+zscore:"(x − mean) / sd over the matched sample, population sd",
+standardised:"(x − min) / (max − min) over the matched sample, range 0–1"},
+matched:"Matched periods",coverage:"Coverage",numeric:"Numeric observations",
+share:"Matched share",association:"Association",
+pair:"Pair",pearson:"Pearson",spearman:"Spearman",n:"Matched n",
+caveat:"Coefficients are descriptive association on matched levels: not causal, not significance-tested. Trending levels can co-move without any direct link.",
+insufficient:"Fewer than 8 matched observations — coefficient not computed.",
+zeroVar:"A series has no variation — coefficient unavailable.",
+indexBase:"Index unavailable: the first matched value is not positive. Z-score shown.",
+levelUnits:"Level is shown on a single axis only when units agree; dual axes are not used. Index shown.",
+stockFlow:"Caution: the selection mixes stocks with flows/turnover. They are never summed or converted into each other; the comparison is descriptive co-movement only.",
+unavailableTitle:"Unavailable series",reason:"Reason",
+breaksList:"Institutional breaks affecting the selected series (annotation; not proof of a causal effect)",
+tableTitle:"Matched data table",period:"Period",csv:"Matched data CSV",
+noMatched:"No matched periods for the selected series.",
+shownRows:"Latest rows shown in the table; the full matched sample is in the CSV.",
+transformedUnit:{level:"",index100:"index",zscore:"z-score",standardised:"0–1"},
+units:{"billion UZS":"bn UZS","trillion UZS":"tn UZS","percent":"%","percentage points":"pp","index":"index","USD million":"USD million","ratio":"ratio"},
+classes:{stock:"stock",flow:"flow",rate:"rate",share:"share",index:"index",parameter:"parameter",observed_stock:"stock",valuation_stock_not_flow:"valuation stock (not a flow)",proxy_stock:"proxy stock",observed_contribution:"contribution (flow)",observed_flow:"gross flow",observed_volume:"volume (no direction)"}},
+ru:{title:"Сравнение показателей",
+intro:"Выберите 2–4 проверенных ряда одной частоты. Сравнение — только по совпадающим периодам, где все ряды числовые: точные даты ежедневно, точные месяцы ежемесячно, точные кварталы ежеквартально. Без интерполяции и переноса значений; основная ставка и резервные параметры показаны как действующие ступени. Пустое значение — не ноль.",
+frequency:"Частота",daily:"Ежедневно",monthly:"Ежемесячно",quarterly:"Ежеквартально",
+series:"Ряд",optional:"— необязательно —",transform:"Преобразование",
+level:"Уровень (исходные единицы)",index100:"Индекс (первый совпадающий = 100)",
+zscore:"Z-оценка",standardised:"Стандартизировано (min–max)",
+formulas:{level:"x в исходных единицах; одна ось, только при одинаковых единицах",
+index100:"100 × x / x(база); база — первое совпадающее значение, должна быть положительной",
+zscore:"(x − среднее) / стандартное отклонение по совпадающей выборке, делитель n",
+standardised:"(x − min) / (max − min) по совпадающей выборке, диапазон 0–1"},
+matched:"Совпадающие периоды",coverage:"Охват",numeric:"Числовых наблюдений",
+share:"Доля совпадений",association:"Ассоциация",
+pair:"Пара",pearson:"Пирсон",spearman:"Спирмен",n:"Совпавших n",
+caveat:"Коэффициенты — описательная ассоциация по совпадающим уровням: не причинность, значимость не проверялась. Трендовые уровни могут двигаться вместе без прямой связи.",
+insufficient:"Меньше 8 совпадающих наблюдений — коэффициент не рассчитывается.",
+zeroVar:"В одном из рядов нет изменчивости — коэффициент недоступен.",
+indexBase:"Индекс недоступен: первое совпадающее значение не положительное. Показана z-оценка.",
+levelUnits:"Уровень показывается на одной оси только при одинаковых единицах; две оси не используются. Показан индекс.",
+stockFlow:"Внимание: выбор смешивает остатки (stock) и потоки/оборот (flow). Они не суммируются и не преобразуются друг в друга; сравнение — только описание совместного движения.",
+unavailableTitle:"Недоступные ряды",reason:"Причина",
+breaksList:"Институциональные изменения для выбранных рядов (аннотация; не доказательство причинного эффекта)",
+tableTitle:"Таблица совпадающих данных",period:"Период",csv:"CSV совпадающих данных",
+noMatched:"Нет совпадающих периодов для выбранных рядов.",
+shownRows:"В таблице показаны последние строки; полная совпадающая выборка — в CSV.",
+transformedUnit:{level:"",index100:"индекс",zscore:"z-оценка",standardised:"0–1"},
+units:{"billion UZS":"млрд сум","trillion UZS":"трлн сум","percent":"%","percentage points":"п.п.","index":"индекс","USD million":"млн долл. США","ratio":"коэффициент"},
+classes:{stock:"остаток",flow:"поток",rate:"ставка",share:"доля",index:"индекс",parameter:"параметр",observed_stock:"остаток",valuation_stock_not_flow:"оценочный остаток (не поток)",proxy_stock:"прокси-остаток",observed_contribution:"вклад (поток)",observed_flow:"валовой поток",observed_volume:"объём (без направления)"}}};
+let compState={freq:"daily",ids:null,transform:"index100",sig:null,breaksOn:true};
+function compW(){return comparisonText[lang]||comparisonText.uz}
+function compName(entry){const base=lang.startsWith("uz")?"uz":lang;const v=entry.names[base]||entry.names.en;return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
+function compReason(row){const base=lang.startsWith("uz")?"uz":lang;const v=(row.reason&&typeof row.reason==="object")?(row.reason[base]||row.reason.en):row.reason;return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
+function compUnit(unit){return compW().units[unit]||unit}
+function compExpand(intervals,horizon){
+ const out=new Map();
+ for(const[start,end,value]of intervals||[]){
+  let day=Date.parse(start+"T00:00:00Z");const last=Date.parse((end||horizon||start)+"T00:00:00Z");
+  while(day<=last){out.set(new Date(day).toISOString().slice(0,10),value);day+=86400000}
+ }
+ return out;
+}
+function compExtract(entry){
+ const kind=entry.extraction.kind,series=DATA?.series||{};
+ const numeric=points=>new Map((points||[]).filter(p=>Number.isFinite(p[1])));
+ if(kind==="series"){const key=entry.extraction.key,m=numeric(series[key]?.points);
+  if(key.startsWith("historical/monthly:"))return new Map([...m].map(([p,v])=>[p.slice(0,7),v]));return m}
+ if(kind==="structural")return numeric((DATA?.structural_liquidity?.points||[]).map(p=>[p[0],p[1]]));
+ if(kind==="policy_daily")return compExpand(DATA?.policy?.intervals);
+ if(kind==="policy_monthly"){
+  const daily=compExpand(DATA?.policy?.intervals),byMonth=new Map();
+  for(const[day,value]of daily){const month=day.slice(0,7);if(!byMonth.has(month))byMonth.set(month,[]);byMonth.get(month).push(value)}
+  const out=new Map();
+  for(const[month,values]of byMonth){
+   const days=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),0)).getUTCDate();
+   if(values.length===days)out.set(month,values.reduce((a,b)=>a+b,0)/values.length);
+  }
+  return out;
+ }
+ if(kind==="spread"){const policy=compExpand(DATA?.policy?.intervals),out=new Map();
+  for(const[day,value]of numeric(series["uzonia/daily:rate"]?.points))if(policy.has(day))out.set(day,value-policy.get(day));return out}
+ if(kind==="implied_reserve"){
+  const corr=numeric(series["aggregate_liquidity/daily:correspondent"]?.points),
+        dev=numeric(series["aggregate_liquidity/daily:reserve_deviation"]?.points),out=new Map();
+  for(const[day,value]of corr)if(dev.has(day))out.set(day,value-dev.get(day));return out}
+ if(kind==="remittances")return new Map((RESEARCH_INPUT?.remittances?.rows||[]).map(r=>[r.period,r.usd_million]));
+ if(kind==="factor_monthly"){const fid=entry.extraction.factor;
+  return new Map((DATA?.autonomous_factors?.observations||[]).filter(o=>o.factor===fid&&Number.isFinite(o.value)).map(o=>[o.period.slice(0,7),o.value]))}
+ if(kind==="factor_interval_daily"){
+  const fid=entry.extraction.factor,
+        rows=(DATA?.autonomous_factors?.observations||[]).filter(o=>o.factor===fid).sort((a,b)=>a.period<b.period?-1:1),
+        horizon=Object.values(series).flatMap(s=>s.points?.length?[s.points.at(-1)[0]]:[]).sort().at(-1),
+        intervals=rows.map((row,i)=>[row.period,row.end||(rows[i+1]?new Date(Date.parse(rows[i+1].period+"T00:00:00Z")-86400000).toISOString().slice(0,10):null),row.value]);
+  return compExpand(intervals,horizon);
+ }
+ if(kind==="concentration"){const key=entry.extraction.key;
+  return new Map((DATA?.concentration||[]).filter(r=>Number.isFinite(r[key])).map(r=>[r.quarter,r[key]]))}
+ if(kind==="review"){const{indicator,measure_type}=entry.extraction;
+  return new Map((DATA?.quarterly_reviews||[]).filter(r=>r.indicator===indicator&&r.measure_type===measure_type&&Number.isFinite(r.value)).map(r=>[r.quarter,r.value]))}
+ return new Map();
+}
+function compPearson(xs,ys){
+ const n=xs.length;if(n<8)return null;
+ const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+ let xx=0,yy=0,xy=0;
+ xs.forEach((x,i)=>{const a=x-mx,b=ys[i]-my;xx+=a*a;yy+=b*b;xy+=a*b});
+ return xx>0&&yy>0?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null;
+}
+function compRanks(values){
+ const order=values.map((v,i)=>i).sort((a,b)=>values[a]-values[b]),ranks=new Array(values.length);
+ let i=0;
+ while(i<order.length){let j=i;while(j+1<order.length&&values[order[j+1]]===values[order[i]])j++;
+  const avg=(i+j)/2+1;for(let k=i;k<=j;k++)ranks[order[k]]=avg;i=j+1}
+ return ranks;
+}
+function compCompare(maps,transform){
+ const matched=[...maps[0].keys()].filter(p=>maps.every(m=>m.has(p))).sort(),
+       columns=maps.map(m=>matched.map(p=>m.get(p)));
+ let status="available",transformed=null;const parameters=[];
+ if(!matched.length)status="no_matched_periods";
+ else if(transform==="level"){transformed=columns;maps.forEach(()=>parameters.push({}))}
+ else if(transform==="index100"){
+  const bases=columns.map(c=>c[0]);
+  bases.forEach(base=>parameters.push({base_period:matched[0],base}));
+  if(bases.some(base=>base<=0))status="index_base_not_positive";
+  else transformed=columns.map((c,i)=>c.map(v=>100*v/bases[i]));
+ }else if(transform==="zscore"){
+  for(const column of columns){const mean=column.reduce((a,b)=>a+b,0)/column.length;
+   const sd=Math.sqrt(column.reduce((a,v)=>a+(v-mean)**2,0)/column.length);parameters.push({mean,sd_population:sd})}
+  if(parameters.some(p=>p.sd_population<=0))status="zero_variance";
+  else transformed=columns.map((c,i)=>c.map(v=>(v-parameters[i].mean)/parameters[i].sd_population));
+ }else{
+  for(const column of columns)parameters.push({min:Math.min(...column),max:Math.max(...column)});
+  if(parameters.some(p=>p.max<=p.min))status="zero_variance";
+  else transformed=columns.map((c,i)=>c.map(v=>(v-parameters[i].min)/(parameters[i].max-parameters[i].min)));
+ }
+ const pairs=[];
+ for(let i=0;i<maps.length;i++)for(let j=i+1;j<maps.length;j++)
+  pairs.push({a:i,b:j,n:matched.length,pearson:compPearson(columns[i],columns[j]),
+   spearman:matched.length>=8?compPearson(compRanks(columns[i]),compRanks(columns[j])):null});
+ return{matched,columns,transformed,parameters,status,pairs};
+}
+function compPlotDate(period,freq){
+ if(freq==="monthly")return period+"-01";
+ if(freq==="quarterly"){const[y,n]=period.split("-Q");return y+"-"+String(+n*3).padStart(2,"0")+"-"+(n==="1"||n==="4"?"31":"30")}
+ return period;
+}
+function compTable(headers,rows,id){
+ const wrap=el("div",undefined,"reportWrap"),table=el("table");if(id)table.id=id;
+ const head=el("tr");headers.forEach(h=>head.append(el("th",h)));table.append(head);
+ for(const row of rows){const tr=el("tr");row.forEach(v=>tr.append(el("td",v==null?"—":String(v))));table.append(tr)}
+ wrap.append(table);return wrap;
+}
+function appendComparisons(root){
+ if(!DATA?.comparisons?.series?.length)return;
+ const panel=el("section",undefined,"panel");panel.id="comparisonPanel";
+ root.append(panel);compFill(panel);
+}
+function compFill(panel){
+ const w=compW(),catalogue=DATA.comparisons.series.filter(e=>e.status==="available");
+ panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const freqs=["daily","monthly","quarterly"].filter(f=>catalogue.some(e=>e.frequency===f));
+ if(!freqs.includes(compState.freq))compState.freq=freqs[0];
+ const available=catalogue.filter(e=>e.frequency===compState.freq);
+ const defaults=(DATA.comparisons.defaults?.[compState.freq]?.series||[])
+  .filter(id=>available.some(e=>e.id===id));
+ if(!compState.ids||!compState.ids.length||compState.ids.some(id=>id&&!available.some(e=>e.id===id)))
+  compState.ids=defaults.length>=2?[...defaults]:available.slice(0,2).map(e=>e.id);
+ while(compState.ids.length<4)compState.ids.push("");
+ const controls=el("div",undefined,"researchControls");panel.append(controls);
+ const freqLabel=el("label",w.frequency),freqSelect=el("select");freqSelect.id="comparisonFreq";
+ freqs.forEach(f=>freqSelect.add(new Option(w[f],f,false,f===compState.freq)));
+ freqSelect.onchange=()=>{compState.freq=freqSelect.value;compState.ids=null;compFill(panel)};
+ freqLabel.append(freqSelect);controls.append(freqLabel);
+ for(let i=0;i<4;i++){
+  const label=el("label",w.series+" "+(i+1)),select=el("select");
+  select.id="comparisonSeries"+i;select.setAttribute("aria-label",w.series+" "+(i+1));
+  if(i>=2)select.add(new Option(w.optional,"",false,compState.ids[i]===""));
+  for(const entry of available)
+   select.add(new Option(compName(entry)+" · "+compUnit(entry.unit)+" · "+(w.classes[entry.measure_class]||entry.measure_class),
+    entry.id,false,entry.id===compState.ids[i]));
+  select.onchange=()=>{compState.ids[i]=select.value;compFill(panel)};
+  label.append(select);controls.append(label);
+ }
+ const transformLabel=el("label",w.transform),transformSelect=el("select");
+ transformSelect.id="comparisonTransform";
+ for(const code of["level","index100","zscore","standardised"])
+  transformSelect.add(new Option(w[code],code,false,code===compState.transform));
+ transformSelect.onchange=()=>{compState.transform=transformSelect.value;compFill(panel)};
+ transformLabel.append(transformSelect);controls.append(transformLabel);
+ const ids=[...new Set(compState.ids.filter(Boolean))];
+ const entries=ids.map(id=>available.find(e=>e.id===id)).filter(Boolean);
+ if(entries.length<2){panel.append(el("p",w.noMatched,"researchNote"));return}
+ const notes=[];
+ let transform=compState.transform;
+ if(transform==="level"&&new Set(entries.map(e=>e.unit)).size>1){transform="index100";notes.push(w.levelUnits)}
+ const maps=entries.map(compExtract);
+ let result=compCompare(maps,transform);
+ if(result.status==="index_base_not_positive"){
+  notes.push(w.indexBase);transform="zscore";result=compCompare(maps,transform);
+ }
+ panel.dataset.matchedN=result.matched.length;panel.dataset.transform=transform;
+ panel.append(el("p",w.formulas[transform]+" · "+w.matched+": "+result.matched.length+
+  (result.matched.length?" ("+result.matched[0]+" — "+result.matched.at(-1)+")":""),"researchNote"));
+ const classes=new Set(entries.map(e=>e.measure_class));
+ if((classes.has("stock")||classes.has("observed_stock")||classes.has("proxy_stock")||classes.has("valuation_stock_not_flow"))&&
+    (classes.has("flow")||classes.has("observed_flow")||classes.has("observed_contribution")||classes.has("observed_volume")))
+  notes.push(w.stockFlow);
+ notes.forEach(note=>panel.append(el("p",note,"researchNote")));
+ if(!result.matched.length||!result.transformed){
+  panel.append(el("p",result.status==="zero_variance"?w.zeroVar:w.noMatched,"researchNote"));
+ }else{
+  const chartBox=el("div");chartBox.id="comparisonChart";panel.append(chartBox);
+  const affected=new Set(entries.map(e=>e.id==="derived:policy_monthly_mean"?"policy":e.id));
+  const breaks=(DATA?.structural_breaks?.breaks||[])
+   .filter(b=>b.status==="realised"&&b.model_use?.annotation&&b.effective_date&&
+     b.affected_indicators.some(id=>affected.has(id)))
+   .map(b=>[b.effective_date.length===4?b.effective_date+"-01-01":
+            b.effective_date.length===7?b.effective_date+"-01":b.effective_date,b.id,b])
+   .filter(([day])=>day>=compPlotDate(result.matched[0],compState.freq)&&
+                     day<=compPlotDate(result.matched.at(-1),compState.freq));
+  if(compState.sig&&dynState[compState.sig])
+   compState.breaksOn=dynState[compState.sig].breaksOn!==false;
+  const sig="comparisons-"+compState.freq+"-"+ids.join("|")+"-"+transform;
+  compState.sig=sig;
+  dynState[sig]={off:new Set(),preset:"all",from:"",to:"",breaksOn:compState.breaksOn};
+  dynChart(chartBox,{id:sig,title:w.title,filename:"LiquidityWatch-comparisons",
+   presets:false,height:300,breaks:breaks.map(([day,id])=>[day,id]),
+   series:entries.map((entry,i)=>({label:compName(entry),key:entry.id,
+    unit:transform==="level"?compUnit(entry.unit):w.transformedUnit[transform],
+    source:entry.source,
+    points:result.matched.map((period,j)=>[compPlotDate(period,compState.freq),
+      result.transformed[i][j],period])}))});
+  if(breaks.length){
+   panel.append(el("h3",w.breaksList));
+   panel.append(compTable([w.period,(breakText[lang]||breakText.uz).break],
+    breaks.map(([day,id,b])=>[b.effective_date+" ("+b.date_precision+")",breakLabel(b)]),
+    "comparisonBreaksTable"));
+  }
+ }
+ panel.append(el("h3",w.coverage));
+ panel.append(compTable([w.series,w.numeric,w.matched,w.share],
+  entries.map((entry,i)=>[compName(entry)+" ("+compUnit(entry.unit)+")",maps[i].size,
+   result.matched.length,entry.step_series?"—":maps[i].size?fmt(100*result.matched.length/maps[i].size)+"%":"—"]),
+  "comparisonCoverageTable"));
+ panel.append(el("h3",w.association));
+ panel.append(compTable([w.pair,w.pearson,w.spearman,w.n],
+  result.pairs.map(pair=>[compName(entries[pair.a])+" — "+compName(entries[pair.b]),
+   pair.pearson==null?"—":pair.pearson.toFixed(3),
+   pair.spearman==null?"—":pair.spearman.toFixed(3),pair.n]),
+  "comparisonAssocTable"));
+ panel.append(el("p",result.matched.length<8?w.insufficient:w.caveat,"researchNote"));
+ if(result.matched.length){
+  panel.append(el("h3",w.tableTitle));
+  const shown=result.matched.slice(-365);
+  if(shown.length<result.matched.length)panel.append(el("p",w.shownRows,"researchNote"));
+  const offset=result.matched.length-shown.length;
+  panel.append(compTable([w.period,...entries.map(e=>compName(e)+" ("+compUnit(e.unit)+")"),
+    ...entries.map(e=>compName(e)+" · "+w[transform])],
+   shown.map((period,j)=>[period,...entries.map((e,i)=>fmt(result.columns[i][offset+j])),
+    ...entries.map((e,i)=>result.transformed?fmt(result.transformed[i][offset+j]):"—")]),
+   "comparisonTable"));
+  const csvButton=el("button",w.csv);csvButton.type="button";csvButton.id="comparisonCsv";
+  csvButton.onclick=()=>{
+   const q=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
+   const header=["period",...entries.map(e=>q(e.id+"_raw_"+e.unit)),
+    ...entries.map(e=>q(e.id+"_"+transform)),"transform","matched_n",
+    ...entries.map(e=>q(e.id+"_source")),"snapshot_utc"];
+   const rows=result.matched.map((period,j)=>[period,
+    ...entries.map((e,i)=>result.columns[i][j]),
+    ...entries.map((e,i)=>result.transformed?result.transformed[i][j]:""),
+    transform,result.matched.length,...entries.map(e=>q(e.source||"")),
+    DATA?.release?.generated_at||""].join(","));
+   dynDownload("LiquidityWatch-comparisons-"+compState.freq+"-"+transform+".csv",
+    [header.join(","),...rows].join("\n"));
+  };
+  const tools=el("div",undefined,"researchControls");tools.append(csvButton);panel.append(tools);
+ }
+ const unavailable=DATA.comparisons.unavailable||[];
+ if(unavailable.length){
+  panel.append(el("h3",w.unavailableTitle));
+  panel.append(compTable([w.series,w.frequency,w.reason],
+   unavailable.map(row=>[compName(row),w[row.frequency]||row.frequency,compReason(row)]),
+   "comparisonUnavailableTable"));
+ }
+}
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ comparisonText[l].title,
+ comparisonText[l].intro+" "+comparisonText[l].caveat+" "+
+ comparisonText[l].insufficient);
 
 const layoutText={
 uz:{groups:["Bosh sahifa","Pul bozori","Likvidlik","Siyosat","Tadqiqot","Hisobotlar","Metodologiya"],
@@ -1385,7 +1725,7 @@ function uzScript(value,script){
  })
 }
 for(const id of ["uz-Cyrl","uz-Latn"]){
- for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText])dict[id]=uzScript(dict.uz,id)
+ for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText,comparisonText])dict[id]=uzScript(dict.uz,id)
 }
 function setLanguage(id){
  lang=id;E("lang").value=id;E("lang").title=E("lang").selectedOptions[0].textContent;E("nav").setAttribute("aria-label",({uz:"Bo‘limlar","uz-Cyrl":"Бўлимлар","uz-Latn":"Bölimlar",en:"Sections",ru:"Разделы"})[id]);

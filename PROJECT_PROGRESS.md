@@ -89,7 +89,8 @@ work only.
 | B15 | Deployed and verified | Analytical homepage hierarchy in the existing 7-tab design (`dashboard/index.html` `renderHome`/`homeText`): current conditions (UZONIA, policy rate, spread), structural liquidity (certified daily L with coverage/unavailable latest date, official quarterly benchmark with change and reconciliation status, excess C−R), momentum/funding pressure (certified ΔL pair, UZONIA 30-observation change, reported-cell turnover sum labelled lower bound vs previous-20-day median, top-3 concentration), policy stance (reserve ratios NC/FX, averaging ratio, absorption/provision stocks, corridor bounds unavailable), drivers (identified autonomous, residual, completeness, partial-account note), history table of official quarterly averages, outlook explicitly unavailable (no validated forecast), data quality (registry status counts, daily coverage, sample checks, snapshot date). Every KPI carries date/period, unit, freshness status and source link where published; unavailable shown as unavailable, never zero. Generic KPI row hidden on Home to avoid duplication; centred section titles, one-line nav, uz/en/ru plus generated Uzbek Cyrillic/alternate-Latin. Full suite 122 tests. Next: B16 interactive contribution waterfall. |
 | B16 | Deployed and verified | Interactive contribution waterfall: cumulative SVG bridge (start, floating signed steps, connectors, hatched residual, end) for quarterly identity, autonomous flow account and certified daily endpoints with custom certified-date selectors; unavailable steps are dashed placeholders breaking the bridge, never zero; memo unavailable channels, completeness/residual/status/source-method visible; focusable bars, accessible table, selected-waterfall CSV/PNG, uz/en/ru+scripts, mobile panel scroll. Snapshot schema 2 waterfall model validated by recomputation and public monitor. Also fixed a pre-existing undefined global `link()` that crashed the liquidity circulation view at the reconciliation table with genuine data. Next: B17 historical liquidity regimes. |
 | B17 | Deployed and verified | Historical liquidity regimes (`liquidity_regimes.py`): LiquidityWatch descriptive rule-based classification, explicitly not an official CBU assessment or latent-state estimate. Deficit / near-balanced (|L| ≤ 2 trln UZS) / surplus split by accounting composition (absorption-led, excess-led, offsetting); monthly available-day means classified only with ≥10 certified days and ≥50% coverage, official quarterly averages separately, funding-pressure flags as overlays, sensitivity to 0/1/2/5 trln bands published. Genuine sample: daily 352 certified (absorption-led 259, near-balanced 32, offsetting 31, excess-led 30); monthly 17 eligible (absorption-led 15, excess-led 2024-04–05), no monthly regime after 2025-07 (coverage collapse); quarterly absorption-led 6/7, 2026-Q1 composition unavailable. Snapshot/manifest/registry (88)/home card/liquidity panel+CSV/catalogue/methodology uz/en/ru+scripts. Full suite 128 tests. Next: B18 indicator comparisons. |
-| B18–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B18 | Tested | Indicator comparisons (`comparisons.py`): matched-date descriptive comparison of 2–4 validated series within one frequency only (66 available in the 2026-12-25 snapshot: daily 25 incl. structural L/UZONIA/policy/spread/reserve parameters/turnover buckets, monthly 12 incl. monetary base/cash/government balances/reserves/valuation stocks/remittances/policy calendar mean, quarterly 29 review indicators + concentration; quarterly factors not duplicated). Exact-date/month/quarter intersection, no interpolation/forward-fill except definitionally effective policy/reserve steps, blank never zero, stock/flow classes labelled with mixing caution, units unconverted. Transforms level (single axis, same units only, no dual axes) / index100 (positive base only) / z-score (population sd) / standardised min–max on the matched sample with formulas; Pearson+Spearman association with matched n and coverage, not computed below n=8 (quarterly n=7 shows no coefficient), never causal; toggleable B13 break annotations with precision list; accessible matched table, matched CSV + chart CSV/PNG. Corridor bounds, inflation, FX rate, total deposits/loans, M1/M2, signed FX and gross spending explicitly unavailable with trilingual reasons. Snapshot/manifest/registry (89)/monitor/Research panel/methodology uz/en/ru+scripts. Genuine defaults: daily L/UZONIA/policy n=352, monthly base/cash/remittances n=79, quarterly n=7. Full suite 135 tests. Next: B19. |
+| B19–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -794,3 +795,45 @@ work only.
   excess-led 30, monthly eligible 17, quarterly absorption-led 6/7,
   latest quarter 2026-Q3 absorption-led; daily through 2026-12-24.
 - Next actionable task: B18 indicator comparisons.
+
+### B18 increment record
+
+- Modified: `liquiditywatch/comparisons.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/indicator_registry.py`,
+  `liquiditywatch/public_monitor.py`, `dashboard/index.html`
+  (Research comparison panel, methodology formula),
+  `tests/test_comparisons.py` (new), `tests/test_dashboard.py`,
+  `tests/dashboard_browser.py`, `docs/COMPARISONS.md` (new),
+  `README.md`, `PROJECT_PROGRESS.md`.
+- Base: local HEAD `94f4d58` (B17 progress; content = main merge of
+  PR #36, B17 live release `lw-0343e139794854f69207`). Built and
+  committed locally only; no GitHub writes.
+- Method: catalogue generated from the exact snapshot plus pinned
+  RemitWatch input; extraction descriptors let the dashboard
+  re-extract points from the same snapshot, mirroring Python.
+  Frequency-separated matched intersection; transforms and
+  association as in the B18 row above; defaults precomputed in
+  Python and validated by recomputation (release validation,
+  manifest summary, public monitor, registry entry).
+- Genuine snapshot check 2026-12-25 (live snapshot hash-verified
+  against its manifest): 66 series available (daily 25, monthly 12,
+  quarterly 29), 8 unavailable; daily default matched n=352
+  (L–UZONIA Pearson −0.244, Spearman −0.716), monthly n=79
+  (base–cash 0.984/0.966), quarterly n=7 with coefficients withheld
+  below n=8. Registry rebuilds 88 → 89; augmented genuine bundle
+  passes release validation and public-monitor bundle check
+  (commentary rebuilt after registry, as in the release build).
+- Tests: 6 new targeted + 1 template; full suite 135 passed; JS
+  syntax checked; genuine-data render inspected desktop 1440px and
+  mobile 390px in English, Russian, Uzbek Cyrillic and alternate
+  Latin (daily/monthly/quarterly defaults), JS matched n and
+  coefficients identical to Python defaults, no mobile overflow,
+  one-line nav unchanged. Browser smoke extended for CI.
+- Limitations: quarterly association withheld until at least eight
+  matched quarters; index transform unavailable for non-positive
+  bases (z-score shown, labelled); policy daily coverage denominator
+  is interval calendar days, so matched share is shown as — for step
+  series; review-indicator Uzbek/Russian labels are LiquidityWatch
+  translations pending native review; corridor/inflation/FX/deposit-
+  loan/broad-aggregate series remain un-ingested and unavailable.
+- Next actionable task: B19.

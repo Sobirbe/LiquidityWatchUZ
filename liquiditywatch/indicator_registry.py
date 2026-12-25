@@ -63,6 +63,9 @@ NAMES = {
     "derived:liquidity_regime": (
         "Likvidlik rejimi (tasnif)", "Liquidity regime (descriptive)",
         "Режим ликвидности (описательный)"),
+    "derived:indicator_comparisons": (
+        "Ko‘rsatkichlar taqqoslanishi", "Indicator comparisons",
+        "Сравнение показателей"),
 }
 for _row in AUTONOMOUS_FACTORS:
     NAMES[f"factor:{_row[0]}"] = _row[1]
@@ -238,6 +241,8 @@ def expected_indicator_ids(data, research=None):
         ids.add("derived:liquidity_change_decomposition")
     if data.get("liquidity_regimes"):
         ids.add("derived:liquidity_regime")
+    if data.get("comparisons"):
+        ids.add("derived:indicator_comparisons")
     for factor in (data.get("autonomous_factors") or {}).get("factors", []):
         ids.add(f"factor:{factor['id']}")
     return ids
@@ -582,6 +587,59 @@ def build_registry(data, meta, research=None, today=None):
             reason=("descriptive classification; monthly coverage "
                     "sparse after 2025-07, quarterly layer official"),
         ))
+
+    comparisons = data.get("comparisons")
+    if comparisons:
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:structural_liquidity", "uzonia/daily:rate",
+            "policy", "factor:monetary_base_stock", "remittances",
+        ) if dep in expected_ids] or [
+            e["id"] for e in comparisons.get("series", [])
+            if e["id"] in expected_ids][:3]
+        entry = _entry(
+            "derived:indicator_comparisons", kind="derived",
+            english="Indicator comparisons",
+            source_url=None, adapter="comparisons",
+            frequency="daily_monthly_quarterly",
+            unit="transformed (level/index/z-score/standardised)",
+            measure_type="derived_matched_date_comparison",
+            definition=(
+                "Descriptive matched-date comparison of two to four "
+                "validated series within one frequency (daily exact "
+                "dates, monthly exact months, quarterly exact "
+                "quarters; no interpolation or forward-fill except "
+                "definitionally effective policy/reserve parameters). "
+                "Transforms: level (single axis, same units only), "
+                "index100, z-score and standardised min-max over the "
+                "matched sample. Pearson/Spearman association with "
+                "matched counts, never causal, not computed below "
+                "eight matched observations. Corridor bounds, "
+                "inflation, exchange rate, total deposits/loans and "
+                "broad aggregates stay unavailable."),
+            rule="daily", age=0,
+            latest=(comparisons["defaults"].get("daily") or {})
+            .get("last"),
+            retrieval=retrieval,
+            coverage={"first": (comparisons["defaults"].get("daily")
+                                or {}).get("first"),
+                      "last": (comparisons["defaults"].get("daily")
+                               or {}).get("last"),
+                      "observations": comparisons["summary"]
+                      ["series_available"],
+                      "numeric": comparisons["summary"]
+                      ["series_available"],
+                      "missing": comparisons["summary"]
+                      ["unavailable"]},
+            revision="derived",
+            validation="validated_descriptive_matched_dates",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("descriptive association only; unavailable macro "
+                    "series listed, never zero-filled"),
+        )
+        entries.append(entry)
 
     break_map = {}
     for record in (data.get("structural_breaks") or {}).get("breaks", []):
