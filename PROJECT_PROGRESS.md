@@ -83,7 +83,8 @@ work only.
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
 | B11 | Deployed and verified | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
-| B12–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B12 | Tested | Liquidity change decomposition (`liquidity_decomposition.py`): dL = dC − dR + dA − dP in three separate layers — quarterly-average identity change dL = d(C−R) + d(A−P) with published residual (2026Q3 +0.3 official inconsistency unresolved; 2026Q1 excess unpublished), partial autonomous signed-flow account (budget total + cash + securities net impact only; budget components memo, double-count/class/duplicate guards; signed FX/gold-net unavailable every quarter; identified/residual/completeness published), exact certified daily endpoint decompositions. Snapshot/manifest/registry (87)/liquidity waterfall+selector/tables/CSV uz/en/ru. Genuine check on live snapshot; full suite 108 tests. Next: B13 institutional structural-break registry. |
+| B13–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -506,3 +507,45 @@ work only.
   verification rests on monitor/hash identity plus local render with
   genuine factor data; CI browser check passed on the PR.
 - Next actionable task: B12 liquidity-change decomposition.
+
+### B12 increment record
+
+- Modified: `liquiditywatch/liquidity_decomposition.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/indicator_registry.py`
+  (derived:liquidity_change_decomposition, registry 87),
+  `liquiditywatch/public_monitor.py`, `dashboard/index.html`
+  (waterfall with quarter selector, account/quarter/daily-endpoint
+  tables, CSV, catalogue entry, methodology formula; uz/en/ru with
+  generated Uzbek script variants),
+  `tests/test_liquidity_decomposition.py` (new),
+  `docs/LIQUIDITY_DECOMPOSITION.md` (new), data inventory, `README.md`,
+  `PROJECT_PROGRESS.md`. No workflow files touched.
+- Base commit: `5679872ef4101fcd33e639dc1a8240022664697b` (B11 progress
+  merge). Local checkout reset to main after verifying the staged tree
+  was identical to it; no unique work lost.
+- Accounting: autonomous injections change L itself (except via dR);
+  absorption/provision reshuffle between (C−R) and (A−P) and are not
+  added to autonomous contributions. Budget components are memo only
+  (total-minus-components 0.0 most quarters, +0.2 2025Q2, −0.5 2025Q4,
+  +0.4 2026Q3); gross issuance, unsigned FX volume, gold purchases,
+  stocks, valuation stocks and proxies are rejected from the signed
+  account by guard tests.
+- Genuine check 2026-12-25 against the live snapshot: quarterly
+  identity dL 2025Q2 +5.7 (residual 0.0), Q3 −4.9 (−0.1), Q4 +10.6
+  (+0.1), 2026Q1 +23.4 (excess unpublished), Q2 +19.0 (excess change
+  unavailable), Q3 +12.9 = −0.8 + 13.4 with residual +0.3 official
+  inconsistency unresolved. Identified autonomous flows / residual vs
+  average change: 2025Q2 13.4/−7.7, Q3 9.0/−13.9, Q4 26.0/−15.4,
+  2026Q1 18.687/+4.7, Q2 39.0/−20.0, Q3 10.6/+2.3 trillion UZS;
+  completeness partial every quarter (signed FX/gold-net unavailable;
+  securities net impact stated 2025Q2–2026Q1 only). Certified daily
+  endpoint 2025-12-18→2026-12-21: dL +67.486 = dC +5.070, −dR −5.597,
+  dA +68.024, −dP −0.011, residual 0.
+- Tests: 4 new targeted (pure identity signs/residual, double-count
+  and class guards, layers/residuals/completeness, tamper/regression);
+  full suite 108 passed; dashboard JS syntax checked; release
+  validation, registry rebuild (87 indicators) and public-monitor
+  bundle check verified against the genuine live snapshot with the
+  decomposition injected. Local Playwright unavailable; CI browser
+  check pending on the PR.
+- Next actionable task: B13 institutional structural-break registry.

@@ -88,6 +88,8 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "derived:implied_reserve_averaging_target"}
         if snapshot.get("structural_liquidity"):
             expected_ids.add("derived:structural_liquidity")
+        if snapshot.get("liquidity_decomposition"):
+            expected_ids.add("derived:liquidity_change_decomposition")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
         expected_ids.update(
@@ -136,6 +138,29 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             if obs["class"] == "unavailable":
                 raise ValueError("Unavailable factor has observations")
         autonomous_report = autonomous["summary"]
+    decomposition_report = None
+    decomposition = snapshot.get("liquidity_decomposition")
+    if decomposition is not None:
+        manifest_decomposition = meta.get("liquidity_decomposition") or {}
+        if manifest_decomposition.get("summary") != decomposition.get("summary"):
+            raise ValueError("Liquidity decomposition manifest summary mismatch")
+        if [row["quarter"] for row in manifest_decomposition.get("quarters", [])] != \
+                [row["quarter"] for row in decomposition.get("quarters", [])]:
+            raise ValueError("Liquidity decomposition quarter coverage mismatch")
+        for row in decomposition.get("quarters", []):
+            account = row["autonomous_account"]
+            factors = [c["factor"] for c in account["contributions"]]
+            if "budget_operations_contribution" in factors and any(
+                    f in factors for f in (
+                        "treasury_single_account_contribution",
+                        "ufrd_contribution",
+                        "agricultural_fund_contribution")):
+                raise ValueError("Budget total double counted with components")
+            if abs(sum(c["value_trillion_uzs"]
+                       for c in account["contributions"])
+                   - account["identified_total_trillion_uzs"]) > 1e-9:
+                raise ValueError("Autonomous identified total mismatch")
+        decomposition_report = decomposition["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -147,6 +172,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
             "indicator_registry":registry_report,
             "autonomous_factors":autonomous_report,
+            "liquidity_decomposition":decomposition_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),

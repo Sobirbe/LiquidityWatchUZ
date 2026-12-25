@@ -79,4 +79,12 @@ with official review averages under pre-stated rounding/close/unresolved
 criteria, in the snapshot, manifest, liquidity view and CSV. Calendar
 carry-forward with blank provision near zero reconciles five of seven
 quarters within rounding (provisional); 2026Q2 remains unresolved due to
-quarantined source rows. See docs/STRUCTURAL_LIQUIDITY_METHOD.md.
+quarantined source rows. See docs/STRUCTURAL_LIQUIDITY_METHOD.md. B12 adds
+`liquidity_decomposition`: dL = dC - dR + dA - dP as three separate
+layers — quarterly-average identity change with published residual, a
+partial autonomous signed-flow account (budget total, cash,
+government-securities net impact; budget components memo only, signed
+FX/gold-net unavailable, residual and completeness shown), and exact
+certified daily endpoint decompositions — in the snapshot, manifest,
+registry, liquidity-view waterfall and CSV. See
+docs/LIQUIDITY_DECOMPOSITION.md.
