@@ -7,7 +7,6 @@ import random
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-import pandas as pd
 from liquiditywatch.db import connect
 from liquiditywatch.acquire import LISTS, acquire
 from liquiditywatch.source_store import store_immutable
@@ -26,6 +25,7 @@ def page_url(source):
     return BASE+SOURCES[source][0]+"/"
 
 def parse(source, payload):
+    import pandas as pd  # lazy: metadata importers need no pandas
     _, headers, series, start = SOURCES[source]
     tables = pd.read_html(io.BytesIO(payload), keep_default_na=False, encoding="utf-8", thousands=None)
     candidates=[]
