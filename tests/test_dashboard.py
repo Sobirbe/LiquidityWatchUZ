@@ -45,3 +45,25 @@ class StructuralLiquidityTemplateTest(unittest.TestCase):
                      "reconciliationTable"):
             self.assertIn(text, html)
         self.assertNotIn("No net surplus is estimated", html)
+
+class AnalyticalHomepageTemplateTest(unittest.TestCase):
+    def test_home_hierarchy_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Banking liquidity at a glance",
+                     "Bank likvidligi: asosiy ko‘rsatkichlar",
+                     "Банковская ликвидность: главное",
+                     "Current conditions", "Bugungi holat", "Текущие условия",
+                     "Momentum and funding pressure",
+                     "Dinamika va moliyalashtirish bosimi",
+                     "Динамика и давление финансирования",
+                     "Policy stance", "Pul-kredit siyosati holati",
+                     "Позиция денежно-кредитной политики",
+                     "No forecast published: models are not yet validated",
+                     "Prognoz mavjud emas: model hali tekshirilmagan",
+                     "Прогноз не публикуется: модели ещё не проверены",
+                     "Data quality and freshness",
+                     "Ma’lumotlar sifati va dolzarbligi",
+                     "Качество и актуальность данных",
+                     "renderHome", "homeText", "home-sec"):
+            self.assertIn(text, html)

@@ -48,6 +48,19 @@ with tempfile.TemporaryDirectory() as td:
         assert "81%" in page.locator("#rings").inner_text()
         page.locator("nav button").nth(0).click()
         assert page.locator("#table tr").count()==3
+        # B15: analytical homepage hierarchy, generic KPI row hidden on Home
+        assert page.locator("#landing .home-sec").count()==8
+        assert page.locator("#kpis").is_hidden()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(200)
+        home_text=page.locator("#landing").inner_text()
+        for text in ("Current conditions","Structural liquidity",
+                     "Momentum and funding pressure","Policy stance","Drivers",
+                     "Outlook","No forecast published",
+                     "Data quality and freshness"):
+            assert text in home_text, text
+        for lang in ("ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(200)
+            assert page.locator("#landing .home-sec h2").first.inner_text().strip()
         # B13: breaks timeline + chart annotation toggle, rendered from the
         # real registry payload injected into the fixture snapshot
         data=load_data(db)
