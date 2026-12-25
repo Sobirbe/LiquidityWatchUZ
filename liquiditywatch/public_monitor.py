@@ -38,6 +38,22 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
     meta = snapshot["release"]
     if meta["schema"] != 1:
         raise ValueError("Unexpected snapshot schema")
+    # B07 release chain: legacy snapshots predate it; when present it must
+    # agree across snapshot audit and manifest.
+    if "release_id" in meta or "release_id" in manifest:
+        if manifest.get("release_id") != meta.get("release_id"):
+            raise ValueError("Manifest release ID disagrees with snapshot")
+        if manifest.get("previous_release") != meta.get("previous_release"):
+            raise ValueError("Previous-release chain disagrees across manifest and snapshot")
+        if manifest.get("revision_log") != meta.get("revision_log"):
+            raise ValueError("Revision log disagrees across manifest and snapshot")
+        previous = meta.get("previous_release")
+        if previous is not None:
+            digest_value = str(previous.get("snapshot_sha256", ""))
+            if len(digest_value) != 64 or any(c not in "0123456789abcdef" for c in digest_value):
+                raise ValueError("Previous-release snapshot hash malformed")
+        if len((meta.get("revision_log") or {}).get("examples", [])) > 25:
+            raise ValueError("Revision log examples exceed the bound")
     generated = datetime.fromisoformat(meta["generated_at"])
     if generated.utcoffset() is None:
         raise ValueError("Snapshot timestamp has no timezone")
@@ -92,7 +108,10 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
-    return {"snapshot_utc":meta["generated_at"], "daily_through":cutoffs,
+    return {"snapshot_utc":meta["generated_at"],
+            "release_id":meta.get("release_id"),
+            "previous_release_id":(meta.get("previous_release") or {}).get("release_id"),
+            "daily_through":cutoffs,
             "monthly_through":monthly, "concentration_through":meta["concentration_latest"],
             "sample_matches":sum(SOURCES.values()), "series":len(snapshot["series"]),
             "indicator_registry":registry_report,

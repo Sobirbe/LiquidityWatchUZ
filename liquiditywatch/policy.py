@@ -9,6 +9,7 @@ import re
 import subprocess
 from liquiditywatch.db import connect
 from liquiditywatch.history import ARCHIVES, Fetcher
+from liquiditywatch.source_store import store_immutable
 
 DATE=r"\d{2}\.\d{2}\.\d{4}"
 PATTERN=re.compile(rf"^\s*({DATE})\s*[-–−]\s*({DATE}|…|\.{{3}})\s+([\d]+(?:[,.]\d+)?)\s*$")
@@ -52,7 +53,7 @@ def import_policy(root,pdf,year):
     source=f"bulletin_policy_{year}"
     target=Path(root)/"raw"/source/digest
     target.parent.mkdir(parents=True,exist_ok=True)
-    if not target.exists(): target.write_bytes(payload)
+    store_immutable(target,payload,digest)
     url=ARCHIVES[year][0]+f"#page={page}"
     with connect(Path(root)/"observations.sqlite") as db:
         db.execute("CREATE TABLE IF NOT EXISTS policy_interval(source_id TEXT NOT NULL REFERENCES source(id), start_date TEXT NOT NULL, end_date TEXT NOT NULL, rate_percent TEXT NOT NULL, raw_id INTEGER NOT NULL REFERENCES raw_file(id), PRIMARY KEY(source_id,start_date,raw_id))")

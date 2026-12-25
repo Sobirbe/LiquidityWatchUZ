@@ -22,5 +22,8 @@ centralized registry from each release snapshot (54 indicators at first
 implementation), with source-specific operational freshness thresholds
 labelled as not official deadlines, completeness validation against the
 snapshot, manifest summary, dashboard catalogue status display and public
-monitor checks. Next implementation milestone: B07 historical revisions and
-recovery.
+monitor checks. B07 implemented: staged atomic candidate packages with hash verification,
+release ID + previous-release chain + bounded revision log in snapshot and
+manifest, coverage/schema regression rejection, immutable content-addressed
+source storage, structured failure diagnostics and a recovery runbook
+(`docs/RECOVERY.md`). Next implementation milestone: B08.

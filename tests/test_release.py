@@ -26,6 +26,27 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
         data=self.fixture();data["series"][key]["points"][-1][0]="2026-12-19"
         with self.assertRaises(ValueError): validate(data,today=date(2026,12,20))
+    def test_coverage_schema_and_key_regressions_rejected(self):
+        import copy
+        previous=self.fixture()
+        previous["quarterly_reviews"]=[{"quarter":"2026-Q3","indicator":"structural_liquidity",
+            "measure_type":"quarterly_average_stock","unit":"trillion_uzs","value":87.3,
+            "source":"https://cbu.uz/example.pdf#page=4"}]
+        # One dropped daily observation is a coverage regression (B07).
+        data=copy.deepcopy(previous);key=next(iter(data["series"]))
+        data["series"][key]["points"]=data["series"][key]["points"][1:]
+        with self.assertRaises(ValueError): validate(data,previous=previous,today=date(2026,12,20))
+        # Removed concentration quarter / quarterly-review key.
+        data=copy.deepcopy(previous);data["concentration"]=[{"quarter":"2026-Q2"}]
+        with self.assertRaises(ValueError): validate(data,previous=previous,today=date(2026,12,20))
+        data=copy.deepcopy(previous);data["quarterly_reviews"]=[]
+        with self.assertRaises(ValueError): validate(data,previous=previous,today=date(2026,12,20))
+        # Schema regression in either direction.
+        data=copy.deepcopy(previous);data["release"]={"schema":2}
+        with self.assertRaises(ValueError): validate(data,previous=previous,today=date(2026,12,20))
+        newer=copy.deepcopy(previous);newer["release"]={"schema":2}
+        with self.assertRaises(ValueError):
+            validate(copy.deepcopy(previous),previous=newer,today=date(2026,12,20))
 
 class WorkbookHistoryTest(unittest.TestCase):
     def fixture(self, missing=False, spaced=False):

@@ -6,6 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from liquiditywatch.db import connect
+from liquiditywatch.source_store import store_immutable
 
 def ingest(root, source, url, filename, frequency, unit):
     if frequency not in ("daily", "monthly", "quarterly", "annual"):
@@ -36,8 +37,7 @@ def ingest(root, source, url, filename, frequency, unit):
         raise ValueError("No observations")
     archive = root / "reviewed" / digest
     archive.parent.mkdir(parents=True, exist_ok=True)
-    if not archive.exists():
-        archive.write_bytes(payload)
+    store_immutable(archive,payload,digest)
     with connect(root / "observations.sqlite") as db:
         db.execute("INSERT OR IGNORE INTO source(id,url,unit,definition) VALUES (?,?,?,?)",(source,url,unit,"Reviewed historical extract"))
         existing = db.execute("SELECT url,unit FROM source WHERE id=?",(source,)).fetchone()

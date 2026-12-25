@@ -51,3 +51,14 @@ Bulletin discovery is publication-aware: `python -m liquiditywatch.bulletin_disc
 CBUSS compatibility is monitored, not integrated: `python -m liquiditywatch.cbuss` checks robots.txt and the announced https://cbuss.uz/ origin once, records catalogue/download/auth/JS-shell signals in the release manifest, and fails safe. The CBU announcement describes DataBank Excel/CSV downloads, a publication calendar and metadata, but direct catalogue access was unavailable on 2026-12-25 and no public API is documented; bulletin acquisition remains the production source until CBUSS exports are schema- and overlap-validated.
 
 Each release snapshot carries a centralized indicator registry (`indicator_registry`) with source, frequency, unit, definition, expected publication lag, latest observation/retrieval, coverage, revision policy, validation status, dependencies and source-specific freshness status for every published indicator. Expected lags are operational monitoring thresholds, not official CBU deadlines; the catalogue shows each indicator status and latest observation.
+
+Release integrity (B07): each candidate package is staged, hash-verified and
+renamed into place atomically; an existing package is never overwritten and a
+failed build leaves the last-known-good snapshot as production. Every release
+carries a `release_id`, the previous release's identity and snapshot SHA-256,
+and a bounded revision log (observations added/removed, values revised or
+becoming missing/available) in both the snapshot audit and `release.json`.
+Raw source files are stored content-addressed and hash-reverified before
+reuse. Verify or recover a package with
+`python -m liquiditywatch.release_package verify|promote`; see
+`docs/RECOVERY.md` for the runbook.

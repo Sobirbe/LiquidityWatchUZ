@@ -9,6 +9,7 @@ import re
 import subprocess
 from liquiditywatch.db import connect
 from liquiditywatch.history_reconcile import reconcile_import
+from liquiditywatch.source_store import store_immutable
 
 ARCHIVES={
   2018:("https://cbu.uz/upload/medialibrary/1ae/Statistical-bulletin-of-the-Central-bank-of-Uzbekistan-_-2018-year.pdf",32),
@@ -49,7 +50,7 @@ def import_bulletin(root,pdf,year):
     source=f"bulletin_interbank_{year}"
     path=root/"raw"/source/digest
     path.parent.mkdir(parents=True,exist_ok=True)
-    if not path.exists(): path.write_bytes(payload)
+    store_immutable(path,payload,digest)
     retrieved_at=datetime.now(timezone.utc).isoformat()
     source_url=url+f"#page={page}"
     # One transaction: a failed reconciliation rolls back source, raw-file,

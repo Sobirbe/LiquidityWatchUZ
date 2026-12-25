@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 from liquiditywatch.db import connect
 from liquiditywatch.acquire import LISTS, acquire
+from liquiditywatch.source_store import store_immutable
 
 BASE = "https://cbu.uz/uz/monetary-policy/money-market-operations/"
 MARKET_HEADERS = ("Sana","1 kun (overnayt)","2-7 kun","8-30 kun","30 kundan yuqori")
@@ -87,7 +88,7 @@ def import_export(root,source,payload):
     digest=hashlib.sha256(payload).hexdigest()
     target=root/"raw"/source/digest
     target.parent.mkdir(parents=True,exist_ok=True)
-    if not target.exists(): target.write_bytes(payload)
+    store_immutable(target,payload,digest)
     url=page_url(source)+f"?mode=excel&list_id={LISTS[source]}"
     with connect(root/"observations.sqlite") as db:
         db.execute("INSERT OR IGNORE INTO source(id,url,definition) VALUES (?,?,?)",(source,url,"Daily CBU export; units per series catalog"))
