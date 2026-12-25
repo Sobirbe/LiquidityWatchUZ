@@ -72,9 +72,9 @@ work only.
 
 | Milestone | Status | Actual implementation / next task |
 |---|---|---|
-| B01 | Tested | Dynamic discovery from https://cbu.uz/en/statistics/; reporting-period parsing for annual/interim titles; deduplication; future-edition exclusion; every latest XLSX candidate downloaded and validated; invalid/ambiguous candidates quarantined; revision detection by SHA-256. Daily scheduled workflow still requires a workflow-file change (GitHub App lacks workflows permission); weekday release performs discovery meanwhile. |
-| B02 | Tested | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
-| B03 | Pending | Next: idempotent historical reconciliation with preserved revisions and provenance. |
+| B01 | Deployed and verified | Dynamic discovery from https://cbu.uz/en/statistics/; reporting-period parsing for annual/interim titles; deduplication; future-edition exclusion; every latest XLSX candidate downloaded and validated; invalid/ambiguous candidates quarantined; revision detection by SHA-256. Daily scheduled workflow still requires a workflow-file change (GitHub App lacks workflows permission); weekday release performs discovery meanwhile. |
+| B02 | Deployed and verified | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
+| B03 | Tested | Idempotent revision-preserving reconciliation: observation_revision provenance (period, indicator, original/revised, publication/reporting dates, retrieval, URL/hash, reason, status), historical_current view, newer-edition precedence, same-edition conflicts quarantined, older editions superseded, missing periods preserved, rounding-compatible PDF/XLSX preserved without replacing print, transactional imports. Next after shipping: B04. |
 | B04–B34 | Pending | Proceed in sprint order after B03; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -83,8 +83,15 @@ work only.
   `liquiditywatch/release.py`, `liquiditywatch/monthly_audit.py`,
   `tests/test_bulletin_discovery.py`, `tests/test_monthly_audit.py`, `README.md`,
   `PROJECT_PROGRESS.md`.
-- Base commit: `1516cfabf5f9f26e907ea9870dba5c13fd1cbf10`; implementation commit
-  is the pull-request head and will be recorded here after merge.
+- Base commit: `1516cfabf5f9f26e907ea9870dba5c13fd1cbf10`; implementation
+  commits `9ea3cca0680a04eb98fb5007e3956ac030617799` and
+  `e4a2e94d6ac9bb66235fa9770792168301d2c66f`; PR #6 merged as
+  `174c7da916d741dd14ea5747feeaf6c80b2aed42`. Release persisted public-data
+  `c4a9852d2374f3b803b5d630cd1a669dfd6e4622` (generated 2026-12-25T05:14:40Z,
+  daily through 2026-12-24, 50/50 samples, bulletin_discovery unchanged,
+  36 editions) and the live homepage showed 2026-12-24 data. GitHub
+  historical-sample job timed out/cancelled at 15 minutes; the same audit
+  passed locally against live CBU (50/50, 92s).
 - Tests: targeted discovery/history/bulletin/release suite passed; full unit
   suite passed (42 tests). Genuine official-source check on 2026-12-25 found
   36 editions, latest first half of 2026, one validated workbook,
@@ -92,4 +99,29 @@ work only.
 - Limitations: discovery currently validates table 4.1.1 only; other bulletin
   tables remain for later milestones. The separate daily discovery workflow
   cannot be changed through the Muse GitHub App's current permissions.
-- Next actionable task: ship and verify B01–B02, then implement B03.
+- Next actionable task: B03 (below), then B04.
+
+### B03 increment record
+
+- Modified: `liquiditywatch/history_reconcile.py` (new), `liquiditywatch/db.py`,
+  `liquiditywatch/bulletin.py`, `liquiditywatch/history.py`,
+  `liquiditywatch/dashboard.py`, `tests/test_history_reconcile.py` (new),
+  `PROJECT_PROGRESS.md`.
+- Base commit: `174c7da916d741dd14ea5747feeaf6c80b2aed42` (B01–B02 merge);
+  implementation commit is the B03 pull-request head, recorded after merge.
+- Tests: targeted reconciliation/history/bulletin/dashboard/db/release/
+  discovery suite passed (23 tests); full unit suite passed (49 tests).
+  Genuine official-source import on 2026-12-25 (PDF editions 2018–2023 plus
+  discovered H1 2026 workbook): 114 months, 342 current cells, 630 preserved
+  revision rows (342 accepted_new, 177 unchanged_confirmed, 111
+  rounding_compatible, 0 conflicts); workbook reconciliation 33 unchanged +
+  111 rounding-compatible = 144 overlap cells, 90 new cells, 108
+  missing-preserved cells. Immediate rerun was idempotent (234/234 workbook
+  cells already_recorded; revision/current counts unchanged).
+- Limitations: publication_date is stored when known and is currently null
+  for bulletin editions (reporting_end is always recorded); precedence
+  applies to bulletin table 4.1.1 history, other historical tables arrive
+  with later milestones. Daily scheduled discovery workflow still cannot be
+  changed through the GitHub App.
+- Next actionable task: ship and verify B03, then B04 quarterly report
+  extraction.
