@@ -46,6 +46,16 @@ with tempfile.TemporaryDirectory() as td:
         assert "81%" in page.locator("#rings").inner_text()
         page.locator("nav button").nth(0).click()
         assert page.locator("#table tr").count()==3
+        # B13: methodology institutional-breaks timeline renders (fixture has
+        # no snapshot breaks, so the table is header-only, never an error)
+        page.locator("nav button").last.click()
+        page.wait_for_timeout(200)
+        method_tabs=page.locator("#methods .reportTools button")
+        assert method_tabs.count()==4, method_tabs.count()
+        method_tabs.nth(3).click()
+        page.wait_for_timeout(200)
+        assert page.locator("#methods table tr").count()>=1
+        assert page.locator("#methods button").filter(has_text="CSV").count()>=1
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

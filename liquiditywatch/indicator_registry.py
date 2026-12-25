@@ -188,6 +188,7 @@ def _entry(identifier, *, kind, english, source_url, adapter, frequency, unit,
             "currency": None, "blank_semantics": None, "evidence": [],
             "structural_identity_role": None,
             "identity_input_status": "not_an_input"},
+        "structural_break_ids": [],
         "freshness": {"status": status, "age": age,
                       "age_unit": LAG_RULES[rule]["unit"],
                       "reason": reason or status.replace("_", " ")},
@@ -532,6 +533,12 @@ def build_registry(data, meta, research=None, today=None):
                     "unavailable; residual and completeness published"),
         ))
 
+    break_map = {}
+    for record in (data.get("structural_breaks") or {}).get("breaks", []):
+        for indicator in record["affected_indicators"]:
+            break_map.setdefault(indicator, []).append(record["id"])
+    for entry in entries:
+        entry["structural_break_ids"] = break_map.get(entry["id"], [])
     registry = {
         "schema": 1, "generated_at": retrieval, "as_of": today.isoformat(),
         "lag_basis": BASIS, "indicators": entries,
@@ -566,7 +573,7 @@ def validate_registry(registry, data, research=None):
                 "unit", "measure_type", "definition", "expected_publication_lag",
                 "latest_observation", "latest_successful_retrieval", "coverage",
                 "revision_policy", "validation_status", "dependencies", "freshness",
-                "definition_verification"}
+                "definition_verification", "structural_break_ids"}
     for entry in entries:
         if set(entry) != required:
             raise ValueError(f"Registry entry fields mismatch: {entry.get('id')}")
@@ -579,6 +586,10 @@ def validate_registry(registry, data, research=None):
             raise ValueError(f"Unknown freshness status: {entry['id']}")
         if entry["expected_publication_lag"]["basis"] != BASIS:
             raise ValueError(f"Expected lag basis unlabelled: {entry['id']}")
+        break_ids = {b["id"] for b in
+                     (data.get("structural_breaks") or {}).get("breaks", [])}
+        if not set(entry["structural_break_ids"]) <= break_ids:
+            raise ValueError(f"Registry structural-break reference unknown: {entry['id']}")
         if any(dep not in expected for dep in entry["dependencies"]):
             raise ValueError(f"Registry dependency missing: {entry['id']}")
         if entry["kind"] == "derived" and not entry["dependencies"]:

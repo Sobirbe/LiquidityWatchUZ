@@ -161,6 +161,29 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
                    - account["identified_total_trillion_uzs"]) > 1e-9:
                 raise ValueError("Autonomous identified total mismatch")
         decomposition_report = decomposition["summary"]
+    breaks_report = None
+    breaks = snapshot.get("structural_breaks")
+    if breaks is not None:
+        records = breaks.get("breaks", [])
+        if breaks.get("summary", {}).get("breaks") != len(records):
+            raise ValueError("Structural-break summary mismatch")
+        if meta.get("structural_breaks") != breaks["summary"]:
+            raise ValueError("Structural-break manifest summary mismatch")
+        registry_ids = {e["id"] for e in
+                        (snapshot.get("indicator_registry") or {}).get("indicators", [])}
+        for record in records:
+            if registry_ids and not set(record["affected_indicators"]) <= registry_ids:
+                raise ValueError(f"Break affects unknown indicator: {record['id']}")
+            if record["status"] == "scheduled" and (
+                    record["model_use"]["dummy"] or record["model_use"]["sample_split"]):
+                raise ValueError(f"Scheduled break treated as realised: {record['id']}")
+            if record["status"] == "realised" and record["effective_date"] and \
+                    record["effective_date"][:4] > str(now.year):
+                raise ValueError(f"Future break treated as realised: {record['id']}")
+            host = record["source"]["url"].split("/")[2]
+            if host not in ("cbu.uz", "lex.uz"):
+                raise ValueError(f"Break source not official: {record['id']}")
+        breaks_report = breaks["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -173,6 +196,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "indicator_registry":registry_report,
             "autonomous_factors":autonomous_report,
             "liquidity_decomposition":decomposition_report,
+            "structural_breaks":breaks_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),
