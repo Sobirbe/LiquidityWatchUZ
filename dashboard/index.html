@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Arial,sans-serif}button,select{font:inherit;color:inherit}button:focus-visible,select:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #147c85;outline-offset:3px}
 header{border-top:6px solid var(--red);border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px max(24px,calc((100vw - 1420px)/2));gap:16px}.brand{font-family:Georgia,serif;font-weight:bold;letter-spacing:-1.3px;font-size:29px;white-space:nowrap}.brand b{color:var(--red)}.subtitle{color:var(--muted);font-size:12px}header select{border:1px solid var(--line);background:white;padding:7px}
 nav{max-width:1420px;margin:auto;display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}nav button{border:0;background:transparent;padding:15px 22px;cursor:pointer;border-bottom:3px solid transparent;font-weight:600;color:var(--muted)}nav button[aria-selected=true]{color:var(--red);border-color:var(--red)}
-main{max-width:1420px;margin:auto;padding:22px 26px 18px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:19px}h1,h2{font-family:Georgia,serif;margin:0;line-height:1.14}h1{font-size:32px;letter-spacing:-.7px}h2{font-size:20px}.eyebrow{text-transform:uppercase;font-size:11px;color:var(--red);font-weight:bold;letter-spacing:1px;margin-bottom:7px}.date,.muted{font-size:12px;color:var(--muted)}.period{display:flex;align-items:center;gap:8px}.period select{padding:7px 9px;background:#fff;border:1px solid var(--line)}
+main{max-width:1420px;margin:auto;padding:22px 26px 18px}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:19px}h1,h2{font-family:Georgia,serif;margin:0;line-height:1.14}h1{font-size:32px;letter-spacing:-.7px}h2{font-size:20px}.eyebrow{text-transform:uppercase;font-size:11px;color:var(--red);font-weight:bold;letter-spacing:1px;margin-bottom:7px}.date,.muted{font-size:12px;color:var(--muted)}.period{display:flex;align-items:center;gap:8px}.period select{padding:7px 9px;background:#fff;border:1px solid var(--line)}#catalogSearch{font:inherit;color:inherit;padding:7px 9px;background:#fff;border:1px solid var(--line);margin:0 8px 8px 0;max-width:100%}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:18px}.kpi{border-top:3px solid var(--navy);border-bottom:1px solid var(--line);padding:11px 14px 13px;background:#fff}.kpi small{display:block;color:var(--muted);font-size:12px}.kpi strong{font-family:Georgia,serif;display:block;font-size:32px;margin:4px 0;line-height:1.1}.kpi strong span{font:13px Arial,sans-serif;color:var(--muted)}
 .panels{display:grid;grid-template-columns:minmax(0,2fr) minmax(275px,1fr);gap:20px}.panel{background:#fff;border:1px solid var(--line);padding:18px 17px;min-width:0}.chart-wrap{height:clamp(230px,38vh,390px);position:relative;margin-top:12px}.chart-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;display:inline-block}.tablewrap{max-height:clamp(230px,38vh,390px);overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}th,td{text-align:right;padding:7px 4px;border-bottom:1px solid #eee}th{background:#fff;position:sticky;top:0;color:var(--muted)}td:first-child,th:first-child{text-align:left}footer{margin-top:16px;border-top:1px solid var(--line);padding:12px 0;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:var(--teal)}.empty{padding:20px;background:#fff3d5;font-size:14px}.choice{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.choice button{background:#fff;border:1px solid var(--line);padding:5px 10px;cursor:pointer}.choice button[aria-pressed=true]{background:var(--navy);color:#fff}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
 @media(max-width:800px){main{padding:15px}.brand{font-size:23px}header{padding:12px}.heading{align-items:flex-start;flex-wrap:wrap}h1{font-size:27px}nav button{padding:12px 14px}.kpis{gap:8px;grid-template-columns:repeat(3,1fr)}.kpi{padding:9px 7px}.kpi strong{font-size:23px}.panels{grid-template-columns:1fr}.panel{padding:12px}.chart-wrap{height:280px}.tablewrap{max-height:230px}}@media(max-width:420px){.kpis{grid-template-columns:1fr}.kpi strong{font-size:25px}}
@@ -87,7 +87,9 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 
 
 /* B18 indicator comparisons */
-#comparisonPanel{margin-top:16px}
+#comparisonPanel,#forecastPanel,#benchmarkPanel,#modelPanel,#backtestPanel{margin-top:16px}
+#forecastPanel h2,#benchmarkPanel h2,#modelPanel h2,#backtestPanel h2{text-align:center}
+#forecastPanel .reportWrap,#benchmarkPanel .reportWrap,#modelPanel .reportWrap,#backtestPanel .reportWrap{max-height:420px;overflow:auto;margin:8px 0}
 #comparisonPanel h2{text-align:center}
 #comparisonPanel select{max-width:340px}
 #comparisonPanel .reportWrap{max-height:360px;overflow:auto;margin:8px 0}
@@ -130,9 +132,19 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 .home-table{max-width:680px;margin:0 auto;overflow-x:auto}
 .home-table td:first-child,.home-table th:first-child{text-align:left}
 @media(max-width:800px){.home-card strong{font-size:24px}.home-sec{margin:20px 0}}
-</style></head><body>
+
+/* B21 mobile/performance/accessibility */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:#116c68;border:2px solid #116c68;border-radius:8px;padding:10px 14px;font-weight:700}
+.skip-link:focus{top:12px}
+button,select,input[type=date],input[type=search],input[type=text]{min-height:40px}
+main a,footer a{display:inline-block;min-height:36px;padding:7px 2px}
+.dyn-chip{min-height:40px}.dyn-chip input[type=checkbox]{width:24px;height:24px}
+a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid #116c68;outline-offset:2px}
+.panel,.home-section{content-visibility:auto;contain-intrinsic-size:auto 320px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><a class="skip-link" id="skipLink" href="#main">Skip to content</a>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><nav id="nav" role="tablist" aria-label="Sections"></nav><label><span class="sr">Language</span><select id="lang"><option value="uz-Cyrl" lang="uz-Cyrl">Ўзбекча</option><option value="uz-Latn" lang="uz-Latn">Özbekça</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
-<main><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
+<main id="main" tabindex="-1"><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
 <p id="freshness" role="status" hidden></p><div id="landing" hidden></div><div id="subnav" hidden></div><div id="research" hidden></div><div id="methods" hidden></div><div id="reports" hidden></div><div id="marketView" hidden></div><div id="flow" hidden></div><div id="transmission" hidden></div><div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div id="dynControls"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span></footer></main>
 <script>
 "use strict";
@@ -449,7 +461,7 @@ function circulation(){
   const panel=el("section",undefined,"panel");panel.id="reconciliationPanel";
   panel.append(el("h2",w[18]),el("p",w[26]));
   const statusWords={uz:{reconciled_provisional:"Mos (shartli)",close:"Yaqin",unresolved:"Hal qilinmagan",unavailable:"Mavjud emas"},en:{reconciled_provisional:"Reconciled (provisional)",close:"Close",unresolved:"Unresolved",unavailable:"Unavailable"},ru:{reconciled_provisional:"Сходится (условно)",close:"Близко",unresolved:"Не разрешено",unavailable:"Недоступно"}};
-  const sw=statusWords[lang]||statusWords.uz;
+  const sw=statusWords[lang]||uzScript(statusWords.uz,lang);
   const rt=el("table");rt.id="reconciliationTable";
   const head=el("tr");[w[25],w[19],w[20],w[21],w[22],w[23],w[24]].forEach(h=>head.append(el("th",h)));rt.append(head);
   const num=v=>v==null?"—":Number(v).toFixed(2);
@@ -499,7 +511,7 @@ function circulation(){
   const factorNames=Object.fromEntries((DATA?.autonomous_factors?.factors||[]).map(f=>[f.id,lang.startsWith("uz")?uzScript(f.names.uz,lang):(f.names[lang]||f.names.en)]));
   const stepNames={d_excess_C_minus_R:w[38],d_net_A_minus_P:w[39],identity_residual:w[40],residual_vs_average_change:w[42],budget_operations_contribution:w[45],cash_circulation_contribution:w[46],government_securities_net_impact:w[47],daily_C:"ΔC",daily_R:"−ΔR",daily_A:"ΔA",daily_P:"−ΔP",fx_interventions_signed_flow:{uz:"Valyuta aralashuvi (ishorali)",en:"FX interventions (signed flow)",ru:"Валютные интервенции (знаковый поток)"}[lang.startsWith("uz")?"uz":lang],gold_purchases_net_signed:{uz:"Oltin xaridlari (sof)",en:"Gold purchases (net)",ru:"Покупки золота (нетто)"}[lang.startsWith("uz")?"uz":lang]};
   const statusNames={uz:{exact_within_official_rounding:"Yaxlitlash doirasida mos",official_inconsistency_unresolved:"Rasmiy nomuvofiqlik hal qilinmagan",unavailable_component:"Tarkibiy qism mavjud emas",provisional_partial_account:"Shartli, qisman hisob",certified_exact:"Tasdiqlangan, aniq",observed_contribution:"Kuzatilgan hissa",available:"Mavjud",unavailable:"Mavjud emas"},en:{exact_within_official_rounding:"Exact within official rounding",official_inconsistency_unresolved:"Official inconsistency unresolved",unavailable_component:"Component unavailable",provisional_partial_account:"Provisional partial account",certified_exact:"Certified exact",observed_contribution:"Observed contribution",available:"Available",unavailable:"Unavailable"},ru:{exact_within_official_rounding:"Точно в пределах округления",official_inconsistency_unresolved:"Официальное расхождение не разрешено",unavailable_component:"Компонент недоступен",provisional_partial_account:"Условный частичный счёт",certified_exact:"Подтверждено точно",observed_contribution:"Наблюдаемый вклад",available:"Доступно",unavailable:"Недоступно"}};
-  const stName=s=>(statusNames[lang]||statusNames.uz)[s]||s||"—";
+  const stName=s=>(statusNames[lang]||uzScript(statusNames.uz,lang))[s]||s||"—";
   const controls=el("div",undefined,"wf-controls");controls.id="waterfallControls";
   [["quarterly_identity",w[50]],["autonomous_account",w[51]],["certified_daily_endpoints",w[52]]].forEach(([layer,label])=>{
    const b=el("button",label);b.type="button";b.dataset.layer=layer;b.setAttribute("aria-pressed",decompositionLayer===layer);
@@ -799,12 +811,16 @@ function renderReports(){
 }
 
 const methodText={
-uz:{title:"Ma’lumotlar va uslubiyat",tabs:["Ko‘rsatkichlar katalogi","Hisoblash usullari","Tafovutlar va cheklovlar","Institutsional o‘zgarishlar"],intro:"Ko‘rsatkichlar Markaziy bankning ochiq ma’lumotlari asosida shakllantirilgan. Har bir qatorning qamrovi, o‘lchov birligi va manbasini tekshirish hamda tahlil uchun yuklab olish mumkin.",count:"Ko‘rsatkichlar",period:"Ma’lumotlar qamrovi",available:"Qiymati mavjud yozuvlar",missing:"Qiymati mavjud bo‘lmagan yozuvlar",total:"Jami yozuvlar",frequency:"Davriylik",unit:"O‘lchov birligi",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",interval:"Stavka amal qilgan davr",download:"Tanlangan ko‘rsatkichni yuklab olish (CSV)",downloadAll:"Barcha ko‘rsatkichlarni yuklab olish (CSV)",collection:"Oylik ma’lumotlar manbalari",collectionNote:"Oylik qatorlar statistik byulletenlardan shakllantirilgan. CSV faylida manbalar to‘plamining umumiy havolasi berilgan; har bir oylik qiymat qaysi nashrdan olingani alohida qayd etilmagan.",csvNote:"CSV faylida sanalar, qiymatlar, manba havolasi, tekshiruv holati va ma’lumotlar versiyasi mavjud. Ma’lumot mavjud bo‘lmasa, qiymat bo‘sh qoldiriladi. Qamrov faqat mavjud yozuvlarni bildiradi; e’lon qilinmagan sanalar to‘ldirilmaydi.",audit:"Tekshiruv natijalari (JSON)",version:"Ma’lumotlar versiyasi (UTC)",policyNote:"Stavka amal qilgan davrning boshi va oxirgi kuni ko‘rsatiladi. Manbalardagi qiymatlar mos kelmagan davrlar bo‘sh qoldirilgan.",concentrationNote:"Uchta eng faol bankning ulushi rasmiy sharhlardan olingan; banklar o‘rtasidagi alohida bitimlar haqida ma’lumot bermaydi.",policyDisputes:"Asosiy stavka bo‘yicha manbalararo tafovutlar",workbook:"Excel fayli",bulletin:"Statistik byulleten",turnover:"Banklararo bozor aylanmasi bo‘yicha tafovutlar",official:"Rasmiy sharh",dailySum:"Kunlik e’lon qilingan qiymatlar yig‘indisi",difference:"Farq",relative:"Nisbiy tafovut (%)",disputeNote:"Bo‘sh qiymatlar, yetishmayotgan sanalar va takrorlanishi mumkin bo‘lgan qatorlar to‘liq izohlanmagan. Shu sababli kunlik yig‘indi rasmiy choraklik ko‘rsatkich o‘rnida ishlatilmaydi. Qiymatlar o‘zgartirilmagan.",conflictNote:"Ushbu davrlarda manbalar o‘rtasidagi tafovut bartaraf etilmagan. Qiymatlar hisob-kitoblarga kiritilmaydi.",monthlyConflict:"Oylik birlashtirilgan qatorlar: aniqlangan jiddiy tafovutlar",monthlyNote:"Manbalardagi yaxlitlash aniqligi hisobga olingan. Jiddiy tafovutlar aniqlansa, tegishli qiymatlar tahlildan chiqariladi.",validation:"Kunlik manbalar bo‘yicha tanlanma tekshiruv",cells:"Mos kelgan tanlanma qiymatlar",records:"Tekshiruvda ajratilgan yozuvlar",formulas:["UZONIA va asosiy stavka farqi","UZONIA − amaldagi asosiy stavka (foiz bandida). Faqat ikkala stavka mavjud sanalar olinadi.","Davrlar taqqoslanishi","O‘rtacha = mavjud qiymatlar yig‘indisi / ularning soni. O‘zgarish = oxirgi qiymat − dastlabki qiymat. Standart og‘ish butun tanlangan qator uchun hisoblanadi.","Tarixiy persentil va volatillik","Persentil = 100 × (kichik qiymatlar soni + teng qiymatlar sonining yarmi) / kuzatuvlar soni. Volatillik — ketma-ket o‘zgarishlarning standart og‘ishi.","Likvidlik va zaxira talabi","Tarkibiy likvidlik L = C − R + A − P: vakillik hisobvaraqlari − zaxiralarni o‘rtachalash talabi + jalb etish qoldig‘i − berish qoldig‘i. R = C − (C − R) sifatida hisoblanadi. Faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi; bo‘sh berish qiymati nol emas, mavjud emas deb olinadi. Choraklik solishtirish tasdiqlangan, shartli, tarkibiy, kalendar ko‘chirish va ish kunlari maxraji usullarini rasmiy sharh o‘rtachalari bilan taqqoslaydi; shartli usullar rasmiy statistika emas.","Bozor tarkibi va konsentratsiya","Muddat bo‘yicha ulush = tegishli bitimlar hajmi / e’lon qilingan bitimlarning jami hajmi × 100. Eng faol uchta bankning ulushi Markaziy bank sharhlaridan olinadi.","Siyosat qarorlari va hisobotlar","Qaror oldidan 30 kun va undan keyingi tanlangan davr alohida taqqoslanadi. Hisobotlarda mavjud kuzatuvlar hisobga olinadi. Natijalar sababiy ta’sirni isbotlamaydi.","Likvidlik o‘zgarishi dekompozitsiyasi","ΔL = ΔC − ΔR + ΔA − ΔP. Choraklik o‘rtacha ayniyati ΔL = Δ(C−R) + Δ(A−P) qoldig‘i bilan beriladi; avtonom ishorali oqimlar (byudjet jami, naqd pul, davlat qog‘ozlari sof ta’siri) alohida qisman hisob bo‘lib, byudjet tarkibiy qismlari qo‘shilmaydi, ishorali valyuta/oltin kanallari mavjud emasligi ochiq ko‘rsatiladi. Tasdiqlangan kunlik nuqtalar orasidagi o‘zgarish aniq hisoblanadi.","Likvidlik rejimlari","Tavsifiy qoida: taqchillik L < −2 trln, muvozanatga yaqin |L| ≤ 2 trln, ortiqcha likvidlik tarkib bo‘yicha jalb etish/ortiqcha qoldiq yetakchi yoki qoplash bilan. Oylik tasnif kamida 10 tasdiqlangan kun va 50% qamrov talab qiladi. MB rasmiy bahosi emas."]},
-en:{title:"Data & methodology",tabs:["Indicator catalogue","Calculation methods","Discrepancies & limitations","Institutional breaks"],intro:"Explore the coverage, units and sources of public Central Bank indicators, and download the observations for research.",count:"Indicators",period:"Coverage",available:"Numeric records",missing:"Records without a value",total:"Total records",frequency:"Frequency",unit:"Unit",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",interval:"Effective-rate interval",download:"Download selected indicator (CSV)",downloadAll:"Download all indicators (CSV)",collection:"Monthly source editions",collectionNote:"Monthly series combine statistical bulletins. The CSV links to the source collection; the exact edition for each monthly observation is not recorded.",csvNote:"CSV includes dates, values, source links, record status and snapshot version. Missing values remain empty; absent dates are not imputed.",audit:"Release audit (JSON)",version:"Data vintage (UTC)",policyNote:"Intervals include their end date. Disputed intervals are included with blank values.",concentrationNote:"Top-three shares are taken from official reviews; individual bilateral transactions are not available.",policyDisputes:"Policy-rate source discrepancies",workbook:"Excel workbook",bulletin:"Statistical bulletin",turnover:"Interbank turnover discrepancies",official:"Official review",dailySum:"Sum of reported daily cells",difference:"Difference",relative:"Relative discrepancy (%)",disputeNote:"Blank meanings, missing dates and possible repeated rows are unresolved. Daily sums must not replace official quarterly values. Both values are retained.",conflictNote:"These source discrepancies remain unresolved. Values are excluded from calculations.",monthlyConflict:"Material conflicts in merged monthly series",monthlyNote:"Published rounding precision is considered. Material discrepancies are quarantined.",validation:"Daily source sample checks",cells:"Matching sampled cells",records:"Quarantined records",formulas:["UZONIA–policy spread","UZONIA minus effective policy rate (percentage points), only where both rates are available.","Period comparison","Mean = sum of available values / count. Change = last minus first value. Standard deviation uses the population of available levels.","Historical percentile & volatility","Percentile = 100 × (count below + half count equal) / count. Volatility is the population SD of successive changes.","Liquidity and reserves","Structural liquidity L = C − R + A − P: correspondent balances minus the reserve averaging requirement plus outstanding absorption minus outstanding provision. R is derived as C − (C − R). Calculated only where every input is published; blank provision is unavailable, not zero, so the series is sparse. Quarterly reconciliation compares certified, conditional, component, calendar carry-forward and weekday-denominator means with official review averages; conditional methods are provisional diagnostics, not official statistics.","Market structure & concentration","Maturity share = reported bucket turnover / total reported turnover × 100. Top-three shares come from official reviews.","Policy decisions & reporting","Compare 30 calendar days before a decision against the selected post-decision window. Reports use available observations. These descriptive comparisons do not establish causality.","Liquidity change decomposition","ΔL = ΔC − ΔR + ΔA − ΔP. The quarterly-average identity ΔL = Δ(C−R) + Δ(A−P) is shown with its residual; autonomous signed flows (budget total, cash, government-securities net impact) form a separate partial account, budget components are never added to the total, and unavailable signed FX/gold-net channels are listed. Changes between certified daily endpoints are exact.","Liquidity regimes","Descriptive rule: deficit L < −2 tn, near-balanced |L| ≤ 2 tn, surplus split by composition into absorption-led, excess-led or offsetting. Monthly classification requires at least 10 certified days and 50% coverage. Not an official CBU assessment."]},
-ru:{title:"Данные и методология",tabs:["Каталог показателей","Методы расчёта","Расхождения и ограничения","Институциональные изменения"],intro:"Изучите охват, единицы измерения и источники открытых данных Центрального банка; скачайте наблюдения для исследований.",count:"Показатели",period:"Охват",available:"Записи со значением",missing:"Записи без значения",total:"Всего записей",frequency:"Периодичность",unit:"Единица измерения",daily:"Ежедневно",monthly:"Ежемесячно",quarterly:"Ежеквартально",interval:"Период действия ставки",download:"Скачать показатель (CSV)",downloadAll:"Скачать все показатели (CSV)",collection:"Источники месячных данных",collectionNote:"Месячные ряды объединены из бюллетеней. В CSV указана ссылка на коллекцию; конкретный выпуск для каждого наблюдения не зафиксирован.",csvNote:"CSV содержит даты, значения, ссылки, статус и версию данных. Пропуски остаются пустыми; отсутствующие даты не заполняются.",audit:"Аудит данных (JSON)",version:"Версия данных (UTC)",policyNote:"Последний день интервала включён. Спорные интервалы содержат пустые значения.",concentrationNote:"Доли трёх наиболее активных банков взяты из официальных обзоров; двусторонние сделки недоступны.",policyDisputes:"Расхождения источников по основной ставке",workbook:"Файл Excel",bulletin:"Статистический бюллетень",turnover:"Расхождения оборота межбанковского рынка",official:"Официальный обзор",dailySum:"Сумма опубликованных дневных значений",difference:"Разница",relative:"Относительное расхождение (%)",disputeNote:"Смысл пропусков, отсутствующие даты и возможные повторения строк не выяснены. Дневные суммы не заменяют официальные квартальные значения. Оба значения сохранены.",conflictNote:"Расхождения не устранены. Значения исключены из расчётов.",monthlyConflict:"Существенные расхождения месячных рядов",monthlyNote:"Учитывается точность округления. Существенные расхождения исключаются из расчётов.",validation:"Выборочная проверка дневных источников",cells:"Совпавшие значения выборки",records:"Исключённые записи",formulas:["Спред UZONIA и основной ставки","UZONIA минус действующая основная ставка (п.п.), только по совпадающим датам.","Сравнение периодов","Среднее — сумма доступных значений / их число. Изменение — последнее минус первое. Стандартное отклонение рассчитано по всей совокупности уровней.","Исторический процентиль и волатильность","Процентиль = 100 × (число меньших + половина равных) / число наблюдений. Волатильность — стандартное отклонение последовательных изменений.","Ликвидность и резервы","Структурная ликвидность L = C − R + A − P: корреспондентские остатки минус норма усреднения резервов плюс абсорбирование минус предоставление. R выводится как C − (C − R). Рассчитывается только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю, поэтому ряд разреженный. Квартальная сверка сравнивает подтверждённый, условный, компонентный, календарный и будний методы с официальными средними обзоров; условные методы не являются официальной статистикой.","Структура и концентрация рынка","Доля по сроку = опубликованный оборот категории / общий опубликованный оборот × 100. Доли топ-3 взяты из официальных обзоров.","Решения по ставке и отчёты","Сопоставляются 30 календарных дней до решения и выбранный период после него. Отчёты используют доступные наблюдения. Причинная связь не устанавливается.","Декомпозиция изменения ликвидности","ΔL = ΔC − ΔR + ΔA − ΔP. Тождество квартальных средних ΔL = Δ(C−R) + Δ(A−P) показано с остатком; автономные знаковые потоки (итог бюджета, наличные, чистое влияние государственных бумаг) образуют отдельный частичный счёт, компоненты бюджета не прибавляются к итогу, недоступные знаковые валютный и золотой каналы перечислены. Изменения между подтверждёнными дневными точками точны.","Режимы ликвидности","Описательное правило: дефицит L < −2 трлн, близко к балансу |L| ≤ 2 трлн, профицит делится по составу на абсорбционный, избыточный или компенсирующий. Месячная классификация требует не менее 10 подтверждённых дней и охвата 50%. Не официальная оценка ЦБ."]}
+uz:{title:"Ma’lumotlar va uslubiyat",tabs:["Ko‘rsatkichlar katalogi","Hisoblash usullari","Tafovutlar va cheklovlar","Institutsional o‘zgarishlar"],intro:"Ko‘rsatkichlar Markaziy bankning ochiq ma’lumotlari asosida shakllantirilgan. Har bir qatorning qamrovi, o‘lchov birligi va manbasini tekshirish hamda tahlil uchun yuklab olish mumkin.",count:"Ko‘rsatkichlar",search:"Ko‘rsatkichni qidirish",period:"Ma’lumotlar qamrovi",available:"Qiymati mavjud yozuvlar",missing:"Qiymati mavjud bo‘lmagan yozuvlar",total:"Jami yozuvlar",frequency:"Davriylik",unit:"O‘lchov birligi",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",interval:"Stavka amal qilgan davr",download:"Tanlangan ko‘rsatkichni yuklab olish (CSV)",downloadAll:"Barcha ko‘rsatkichlarni yuklab olish (CSV)",collection:"Oylik ma’lumotlar manbalari",collectionNote:"Oylik qatorlar statistik byulletenlardan shakllantirilgan. CSV faylida manbalar to‘plamining umumiy havolasi berilgan; har bir oylik qiymat qaysi nashrdan olingani alohida qayd etilmagan.",csvNote:"CSV faylida sanalar, qiymatlar, manba havolasi, tekshiruv holati va ma’lumotlar versiyasi mavjud. Ma’lumot mavjud bo‘lmasa, qiymat bo‘sh qoldiriladi. Qamrov faqat mavjud yozuvlarni bildiradi; e’lon qilinmagan sanalar to‘ldirilmaydi.",audit:"Tekshiruv natijalari (JSON)",version:"Ma’lumotlar versiyasi (UTC)",policyNote:"Stavka amal qilgan davrning boshi va oxirgi kuni ko‘rsatiladi. Manbalardagi qiymatlar mos kelmagan davrlar bo‘sh qoldirilgan.",concentrationNote:"Uchta eng faol bankning ulushi rasmiy sharhlardan olingan; banklar o‘rtasidagi alohida bitimlar haqida ma’lumot bermaydi.",policyDisputes:"Asosiy stavka bo‘yicha manbalararo tafovutlar",workbook:"Excel fayli",bulletin:"Statistik byulleten",turnover:"Banklararo bozor aylanmasi bo‘yicha tafovutlar",official:"Rasmiy sharh",dailySum:"Kunlik e’lon qilingan qiymatlar yig‘indisi",difference:"Farq",relative:"Nisbiy tafovut (%)",disputeNote:"Bo‘sh qiymatlar, yetishmayotgan sanalar va takrorlanishi mumkin bo‘lgan qatorlar to‘liq izohlanmagan. Shu sababli kunlik yig‘indi rasmiy choraklik ko‘rsatkich o‘rnida ishlatilmaydi. Qiymatlar o‘zgartirilmagan.",conflictNote:"Ushbu davrlarda manbalar o‘rtasidagi tafovut bartaraf etilmagan. Qiymatlar hisob-kitoblarga kiritilmaydi.",monthlyConflict:"Oylik birlashtirilgan qatorlar: aniqlangan jiddiy tafovutlar",monthlyNote:"Manbalardagi yaxlitlash aniqligi hisobga olingan. Jiddiy tafovutlar aniqlansa, tegishli qiymatlar tahlildan chiqariladi.",validation:"Kunlik manbalar bo‘yicha tanlanma tekshiruv",cells:"Mos kelgan tanlanma qiymatlar",records:"Tekshiruvda ajratilgan yozuvlar",formulas:["UZONIA va asosiy stavka farqi","UZONIA − amaldagi asosiy stavka (foiz bandida). Faqat ikkala stavka mavjud sanalar olinadi.","Davrlar taqqoslanishi","O‘rtacha = mavjud qiymatlar yig‘indisi / ularning soni. O‘zgarish = oxirgi qiymat − dastlabki qiymat. Standart og‘ish butun tanlangan qator uchun hisoblanadi.","Tarixiy persentil va volatillik","Persentil = 100 × (kichik qiymatlar soni + teng qiymatlar sonining yarmi) / kuzatuvlar soni. Volatillik — ketma-ket o‘zgarishlarning standart og‘ishi.","Likvidlik va zaxira talabi","Tarkibiy likvidlik L = C − R + A − P: vakillik hisobvaraqlari − zaxiralarni o‘rtachalash talabi + jalb etish qoldig‘i − berish qoldig‘i. R = C − (C − R) sifatida hisoblanadi. Faqat barcha kirish qiymatlari mavjud kunlarda hisoblanadi; bo‘sh berish qiymati nol emas, mavjud emas deb olinadi. Choraklik solishtirish tasdiqlangan, shartli, tarkibiy, kalendar ko‘chirish va ish kunlari maxraji usullarini rasmiy sharh o‘rtachalari bilan taqqoslaydi; shartli usullar rasmiy statistika emas.","Bozor tarkibi va konsentratsiya","Muddat bo‘yicha ulush = tegishli bitimlar hajmi / e’lon qilingan bitimlarning jami hajmi × 100. Eng faol uchta bankning ulushi Markaziy bank sharhlaridan olinadi.","Siyosat qarorlari va hisobotlar","Qaror oldidan 30 kun va undan keyingi tanlangan davr alohida taqqoslanadi. Hisobotlarda mavjud kuzatuvlar hisobga olinadi. Natijalar sababiy ta’sirni isbotlamaydi.","Likvidlik o‘zgarishi dekompozitsiyasi","ΔL = ΔC − ΔR + ΔA − ΔP. Choraklik o‘rtacha ayniyati ΔL = Δ(C−R) + Δ(A−P) qoldig‘i bilan beriladi; avtonom ishorali oqimlar (byudjet jami, naqd pul, davlat qog‘ozlari sof ta’siri) alohida qisman hisob bo‘lib, byudjet tarkibiy qismlari qo‘shilmaydi, ishorali valyuta/oltin kanallari mavjud emasligi ochiq ko‘rsatiladi. Tasdiqlangan kunlik nuqtalar orasidagi o‘zgarish aniq hisoblanadi.","Likvidlik rejimlari","Tavsifiy qoida: taqchillik L < −2 trln, muvozanatga yaqin |L| ≤ 2 trln, ortiqcha likvidlik tarkib bo‘yicha jalb etish/ortiqcha qoldiq yetakchi yoki qoplash bilan. Oylik tasnif kamida 10 tasdiqlangan kun va 50% qamrov talab qiladi. MB rasmiy bahosi emas."]},
+en:{title:"Data & methodology",tabs:["Indicator catalogue","Calculation methods","Discrepancies & limitations","Institutional breaks"],intro:"Explore the coverage, units and sources of public Central Bank indicators, and download the observations for research.",count:"Indicators",search:"Search indicators",period:"Coverage",available:"Numeric records",missing:"Records without a value",total:"Total records",frequency:"Frequency",unit:"Unit",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",interval:"Effective-rate interval",download:"Download selected indicator (CSV)",downloadAll:"Download all indicators (CSV)",collection:"Monthly source editions",collectionNote:"Monthly series combine statistical bulletins. The CSV links to the source collection; the exact edition for each monthly observation is not recorded.",csvNote:"CSV includes dates, values, source links, record status and snapshot version. Missing values remain empty; absent dates are not imputed.",audit:"Release audit (JSON)",version:"Data vintage (UTC)",policyNote:"Intervals include their end date. Disputed intervals are included with blank values.",concentrationNote:"Top-three shares are taken from official reviews; individual bilateral transactions are not available.",policyDisputes:"Policy-rate source discrepancies",workbook:"Excel workbook",bulletin:"Statistical bulletin",turnover:"Interbank turnover discrepancies",official:"Official review",dailySum:"Sum of reported daily cells",difference:"Difference",relative:"Relative discrepancy (%)",disputeNote:"Blank meanings, missing dates and possible repeated rows are unresolved. Daily sums must not replace official quarterly values. Both values are retained.",conflictNote:"These source discrepancies remain unresolved. Values are excluded from calculations.",monthlyConflict:"Material conflicts in merged monthly series",monthlyNote:"Published rounding precision is considered. Material discrepancies are quarantined.",validation:"Daily source sample checks",cells:"Matching sampled cells",records:"Quarantined records",formulas:["UZONIA–policy spread","UZONIA minus effective policy rate (percentage points), only where both rates are available.","Period comparison","Mean = sum of available values / count. Change = last minus first value. Standard deviation uses the population of available levels.","Historical percentile & volatility","Percentile = 100 × (count below + half count equal) / count. Volatility is the population SD of successive changes.","Liquidity and reserves","Structural liquidity L = C − R + A − P: correspondent balances minus the reserve averaging requirement plus outstanding absorption minus outstanding provision. R is derived as C − (C − R). Calculated only where every input is published; blank provision is unavailable, not zero, so the series is sparse. Quarterly reconciliation compares certified, conditional, component, calendar carry-forward and weekday-denominator means with official review averages; conditional methods are provisional diagnostics, not official statistics.","Market structure & concentration","Maturity share = reported bucket turnover / total reported turnover × 100. Top-three shares come from official reviews.","Policy decisions & reporting","Compare 30 calendar days before a decision against the selected post-decision window. Reports use available observations. These descriptive comparisons do not establish causality.","Liquidity change decomposition","ΔL = ΔC − ΔR + ΔA − ΔP. The quarterly-average identity ΔL = Δ(C−R) + Δ(A−P) is shown with its residual; autonomous signed flows (budget total, cash, government-securities net impact) form a separate partial account, budget components are never added to the total, and unavailable signed FX/gold-net channels are listed. Changes between certified daily endpoints are exact.","Liquidity regimes","Descriptive rule: deficit L < −2 tn, near-balanced |L| ≤ 2 tn, surplus split by composition into absorption-led, excess-led or offsetting. Monthly classification requires at least 10 certified days and 50% coverage. Not an official CBU assessment."]},
+ru:{title:"Данные и методология",tabs:["Каталог показателей","Методы расчёта","Расхождения и ограничения","Институциональные изменения"],intro:"Изучите охват, единицы измерения и источники открытых данных Центрального банка; скачайте наблюдения для исследований.",count:"Показатели",search:"Поиск показателя",period:"Охват",available:"Записи со значением",missing:"Записи без значения",total:"Всего записей",frequency:"Периодичность",unit:"Единица измерения",daily:"Ежедневно",monthly:"Ежемесячно",quarterly:"Ежеквартально",interval:"Период действия ставки",download:"Скачать показатель (CSV)",downloadAll:"Скачать все показатели (CSV)",collection:"Источники месячных данных",collectionNote:"Месячные ряды объединены из бюллетеней. В CSV указана ссылка на коллекцию; конкретный выпуск для каждого наблюдения не зафиксирован.",csvNote:"CSV содержит даты, значения, ссылки, статус и версию данных. Пропуски остаются пустыми; отсутствующие даты не заполняются.",audit:"Аудит данных (JSON)",version:"Версия данных (UTC)",policyNote:"Последний день интервала включён. Спорные интервалы содержат пустые значения.",concentrationNote:"Доли трёх наиболее активных банков взяты из официальных обзоров; двусторонние сделки недоступны.",policyDisputes:"Расхождения источников по основной ставке",workbook:"Файл Excel",bulletin:"Статистический бюллетень",turnover:"Расхождения оборота межбанковского рынка",official:"Официальный обзор",dailySum:"Сумма опубликованных дневных значений",difference:"Разница",relative:"Относительное расхождение (%)",disputeNote:"Смысл пропусков, отсутствующие даты и возможные повторения строк не выяснены. Дневные суммы не заменяют официальные квартальные значения. Оба значения сохранены.",conflictNote:"Расхождения не устранены. Значения исключены из расчётов.",monthlyConflict:"Существенные расхождения месячных рядов",monthlyNote:"Учитывается точность округления. Существенные расхождения исключаются из расчётов.",validation:"Выборочная проверка дневных источников",cells:"Совпавшие значения выборки",records:"Исключённые записи",formulas:["Спред UZONIA и основной ставки","UZONIA минус действующая основная ставка (п.п.), только по совпадающим датам.","Сравнение периодов","Среднее — сумма доступных значений / их число. Изменение — последнее минус первое. Стандартное отклонение рассчитано по всей совокупности уровней.","Исторический процентиль и волатильность","Процентиль = 100 × (число меньших + половина равных) / число наблюдений. Волатильность — стандартное отклонение последовательных изменений.","Ликвидность и резервы","Структурная ликвидность L = C − R + A − P: корреспондентские остатки минус норма усреднения резервов плюс абсорбирование минус предоставление. R выводится как C − (C − R). Рассчитывается только при наличии всех входных данных; пустое предоставление недоступно, а не равно нулю, поэтому ряд разреженный. Квартальная сверка сравнивает подтверждённый, условный, компонентный, календарный и будний методы с официальными средними обзоров; условные методы не являются официальной статистикой.","Структура и концентрация рынка","Доля по сроку = опубликованный оборот категории / общий опубликованный оборот × 100. Доли топ-3 взяты из официальных обзоров.","Решения по ставке и отчёты","Сопоставляются 30 календарных дней до решения и выбранный период после него. Отчёты используют доступные наблюдения. Причинная связь не устанавливается.","Декомпозиция изменения ликвидности","ΔL = ΔC − ΔR + ΔA − ΔP. Тождество квартальных средних ΔL = Δ(C−R) + Δ(A−P) показано с остатком; автономные знаковые потоки (итог бюджета, наличные, чистое влияние государственных бумаг) образуют отдельный частичный счёт, компоненты бюджета не прибавляются к итогу, недоступные знаковые валютный и золотой каналы перечислены. Изменения между подтверждёнными дневными точками точны.","Режимы ликвидности","Описательное правило: дефицит L < −2 трлн, близко к балансу |L| ≤ 2 трлн, профицит делится по составу на абсорбционный, избыточный или компенсирующий. Месячная классификация требует не менее 10 подтверждённых дней и охвата 50%. Не официальная оценка ЦБ."]}
 };
 for(const l in methodText){I[l].tabs.push(methodText[l].title);I[l].titles.push(methodText[l].title)}
 let methodMode=0,catalogKey="";
+function unitLabel(unit){
+ const units=(comparisonText[lang]||comparisonText.uz).units;
+ return {"bn UZS":units["billion UZS"],"tn UZS":units["trillion UZS"],"trillion UZS":units["trillion UZS"],"billion UZS":units["billion UZS"],percent:units.percent,index:units.index}[unit]||unit
+}
 function catalog(data){
  const w=methodText[lang];
  const seriesLabel=(key)=>{
@@ -827,9 +843,11 @@ function catalog(data){
  }
  const reviewGroups={};
  for(const r of data.quarterly_reviews||[]){const key="review:"+r.indicator+":"+r.measure_type;(reviewGroups[key]??=[]).push(r)}
+ const registryNames=Object.fromEntries((data.indicator_registry?.indicators||[]).map(e=>[e.id,e.names]));
  for(const [key,rows] of Object.entries(reviewGroups)){
- const r0=rows[0];
- list.push({key,label:r0.indicator.replaceAll("_"," ")+" · "+r0.measure_type.replaceAll("_"," "),unit:r0.unit,frequency:"quarterly",rows:rows.map(r=>({period:r.quarter,value:r.value,source:r.source,status:"published",source_scope:"observation_page_"+r.page}))});
+ const r0=rows[0],names=registryNames[key];
+ const label=names?(lang.startsWith("uz")?uzScript(names.uz||names.en,lang):(names[lang]||names.en)):r0.indicator.replaceAll("_"," ")+" · "+r0.measure_type.replaceAll("_"," ");
+ list.push({key,label,unit:r0.unit,frequency:"quarterly",rows:rows.map(r=>({period:r.quarter,value:r.value,source:r.source,status:"published",source_scope:"observation_page_"+r.page}))});
  }
  if(data.structural_liquidity?.points?.length){
  const st=data.structural_liquidity;
@@ -854,6 +872,159 @@ function researchCSV(list,vintage){
  const quote=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
  return [fields.join(","),...list.flatMap(s=>s.rows.map(r=>[s.key,s.frequency,s.unit,r.period,r.end,r.value,r.source,r.source_scope,r.status,vintage].map(quote).join(",")))].join("\n");
 }
+/* B20 unified download centre: tidy CSVs, codebook, Excel, bundle.
+   Generated client-side from the embedded verified snapshot; the release
+   package stays four files. Missing values blank + quality flag, never
+   zero; unit/definition/source live once in codebook/sources. */
+const downloadText={
+uz:{title:"Yuklab olish markazi",note:"Tartibli CSV fayllar davriylik bo‘yicha, kod kitobi, manbalar, tuzatishlar va sifat jadvallari, Excel ish kitobi va to‘liq to‘plam (ZIP). Bo‘sh qiymat nol emas: qiymat bo‘sh, sifat belgisi qo‘yilgan. Birlik, ta’rif va manba kod kitobida bir marta berilgan.",bundle:"To‘liq to‘plam (ZIP)",excel:"Excel ish kitobi",codebook:"Kod kitobi (CSV)",sources:"Manbalar (CSV)",revisions:"Tuzatishlar (CSV)",quality:"Sifat (CSV)",manifest:"Manifest (JSON)",citation:"Iqtibos (TXT)",methodology:"Uslubiyat (TXT)",file:"Fayl",rows:"Qatorlar",daily:"Kunlik kuzatuvlar",monthly:"Oylik kuzatuvlar",quarterly:"Choraklik kuzatuvlar",interval:"Davr kuzatuvlari"},
+en:{title:"Download centre",note:"Tidy CSVs by frequency, codebook, sources, revisions and quality tables, an Excel workbook and the full bundle (ZIP). Missing values are blank with a quality flag, never zero. Unit, definition and source appear once in the codebook.",bundle:"Full bundle (ZIP)",excel:"Excel workbook",codebook:"Codebook (CSV)",sources:"Sources (CSV)",revisions:"Revisions (CSV)",quality:"Quality (CSV)",manifest:"Manifest (JSON)",citation:"Citation (TXT)",methodology:"Methodology (TXT)",file:"File",rows:"Rows",daily:"Daily observations",monthly:"Monthly observations",quarterly:"Quarterly observations",interval:"Interval observations"},
+ru:{title:"Центр загрузок",note:"Аккуратные CSV по периодичности, кодбук, источники, ревизии и качество, книга Excel и полный пакет (ZIP). Пропуски пустые с флагом качества, не ноль. Единица, определение и источник указаны один раз в кодбуке.",bundle:"Полный пакет (ZIP)",excel:"Книга Excel",codebook:"Кодбук (CSV)",sources:"Источники (CSV)",revisions:"Ревизии (CSV)",quality:"Качество (CSV)",manifest:"Манифест (JSON)",citation:"Цитирование (TXT)",methodology:"Методология (TXT)",file:"Файл",rows:"Строк",daily:"Дневные наблюдения",monthly:"Месячные наблюдения",quarterly:"Квартальные наблюдения",interval:"Интервальные наблюдения"}};
+const DL_FREQUENCIES=["daily","monthly","quarterly","interval"];
+const DL_OBS_FIELDS=["indicator_id","period","period_end","value","quality_flag","source_id"];
+const DL_CODEBOOK_FIELDS=["indicator_id","kind","name_uz","name_en","name_ru","frequency","unit","measure_type","definition","publisher","source_id","adapter","expected_publication_lag","latest_observation","latest_successful_retrieval","coverage_first","coverage_last","coverage_observations","coverage_numeric","coverage_missing","revision_policy","validation_status","freshness_status","dependencies","structural_break_ids"];
+const DL_SOURCE_FIELDS=["source_id","publisher","url","sha256","page","scope"];
+const DL_QUALITY_FIELDS=["indicator_id","frequency","freshness_status","freshness_age","freshness_age_unit","freshness_reason","validation_status","coverage_first","coverage_last","coverage_observations","coverage_numeric","coverage_missing","latest_observation","latest_successful_retrieval"];
+const DL_REVISION_FIELDS=["kind","indicator_id","period","previous","current","release_id","generated_at"];
+function dlRows(){
+ const list=catalog(DATA),rows=[];
+ for(const s of list)for(const r of s.rows)rows.push({indicator_id:s.key,frequency:s.frequency,period:r.period,period_end:r.end||null,value:r.value??null,quality_flag:r.status||(r.value==null?"missing_or_withheld":"published"),_source:r.source||null,_scope:r.source_scope||"series"});
+ const rem=RESEARCH_INPUT?.remittances;
+ if(rem)for(const r of rem.rows)rows.push({indicator_id:"remittances",frequency:"monthly",period:r.period,period_end:null,value:r.usd_million,quality_flag:r.status||"published",_source:rem.sources[r.source]||null,_scope:"pinned_snapshot"});
+ const uzonia=new Map(DATA.series?.["uzonia/daily:rate"]?.points||[]),intervals=DATA.policy?.intervals||[];
+ for(const [day,rate] of [...uzonia].sort()){const iv=intervals.find(([a,b])=>a<=day&&day<=b);if(rate==null||!iv)continue;rows.push({indicator_id:"derived:uzonia_policy_spread",frequency:"daily",period:day,period_end:null,value:rate-iv[2],quality_flag:"derived_matched_dates",_source:null,_scope:"derived"})}
+ const corr=new Map(DATA.series?.["aggregate_liquidity/daily:correspondent"]?.points||[]),dev=new Map(DATA.series?.["aggregate_liquidity/daily:reserve_deviation"]?.points||[]);
+ for(const day of [...corr.keys()].filter(d=>dev.has(d)).sort()){if(corr.get(day)==null||dev.get(day)==null)continue;rows.push({indicator_id:"derived:implied_reserve_averaging_target",frequency:"daily",period:day,period_end:null,value:corr.get(day)-dev.get(day),quality_flag:"derived_accounting_implication",_source:null,_scope:"derived"})}
+ rows.sort((a,b)=>a.frequency.localeCompare(b.frequency)||a.indicator_id.localeCompare(b.indicator_id)||String(a.period).localeCompare(String(b.period)));
+ const found=new Map();
+ for(const r of rows){if(!r._source){r.source_id="";continue}const key=r._source+"|"+r._scope;if(!found.has(key))found.set(key,{publisher:"Central Bank of Uzbekistan",url:r._source,sha256:"",page:"",scope:r._scope});r._key=key}
+ for(const e of DATA.indicator_registry?.indicators||[]){const url=e.source?.url;if(url&&![...found.values()].some(s=>s.url===url))found.set(url+"|registry",{publisher:e.source.publisher||"",url,sha256:"",page:"",scope:"registry"})}
+ const ordered=[...found.entries()].sort((a,b)=>a[1].url.localeCompare(b[1].url)||a[1].scope.localeCompare(b[1].scope));
+ const ids=new Map(),sources=ordered.map(([key,rec],i)=>{const id="S"+String(i+1).padStart(3,"0");ids.set(key,id);return{source_id:id,...rec}});
+ for(const r of rows)if(r._source)r.source_id=ids.get(r._key);
+ const byUrl={};for(const s of sources)byUrl[s.url]??=s.source_id;
+ return{rows,sources,byUrl};
+}
+function dlCodebook(byUrl){
+ return (DATA.indicator_registry?.indicators||[]).map(e=>{const lag=e.expected_publication_lag||{},cov=e.coverage||{};return{indicator_id:e.id,kind:e.kind,name_uz:e.names?.uz,name_en:e.names?.en,name_ru:e.names?.ru,frequency:e.frequency,unit:e.unit,measure_type:e.measure_type,definition:e.definition,publisher:e.source?.publisher,source_id:byUrl[e.source?.url]||"",adapter:e.source?.adapter,expected_publication_lag:`${lag.unit}: current<=${lag.current_max}, awaiting<=${lag.awaiting_max} (${lag.basis})`,latest_observation:e.latest_observation,latest_successful_retrieval:e.latest_successful_retrieval,coverage_first:cov.first,coverage_last:cov.last,coverage_observations:cov.observations,coverage_numeric:cov.numeric,coverage_missing:cov.missing,revision_policy:e.revision_policy,validation_status:e.validation_status,freshness_status:e.freshness?.status,dependencies:(e.dependencies||[]).join(";"),structural_break_ids:(e.structural_break_ids||[]).join(";")}}).sort((a,b)=>a.indicator_id.localeCompare(b.indicator_id));
+}
+function dlQuality(){
+ return (DATA.indicator_registry?.indicators||[]).map(e=>({indicator_id:e.id,frequency:e.frequency,freshness_status:e.freshness?.status,freshness_age:e.freshness?.age,freshness_age_unit:e.freshness?.age_unit,freshness_reason:e.freshness?.reason,validation_status:e.validation_status,coverage_first:e.coverage?.first,coverage_last:e.coverage?.last,coverage_observations:e.coverage?.observations,coverage_numeric:e.coverage?.numeric,coverage_missing:e.coverage?.missing,latest_observation:e.latest_observation,latest_successful_retrieval:e.latest_successful_retrieval})).sort((a,b)=>a.indicator_id.localeCompare(b.indicator_id));
+}
+function dlRevisions(){
+ const meta=DATA.release||{};
+ return (meta.revision_log?.examples||[]).map(ex=>({kind:ex.kind,indicator_id:ex.indicator,period:ex.period,previous:ex.previous,current:ex.current,release_id:meta.release_id,generated_at:meta.generated_at}));
+}
+function dlCsv(fields,rows){
+ const q=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
+ return [fields.join(","),...rows.map(r=>fields.map(f=>q(r[f])).join(","))].join("\n")+"\n";
+}
+function dlCitation(){
+ const meta=DATA.release||{};
+ return `LiquidityWatch UZ. Independent Monetary Policy and Banking Liquidity Observatory of Uzbekistan. Data release ${meta.release_id||"unreleased"} (${(meta.generated_at||"").slice(0,10)}). Sources: Central Bank of Uzbekistan (cbu.uz); derived indicators computed by LiquidityWatch UZ from CBU inputs. https://sobirbe.github.io/LiquidityWatchUZ/\n`;
+}
+function dlMethodology(){
+ return "LiquidityWatch UZ — download methodology\n\nTidy observation CSVs by frequency (indicator_id, period, period_end, value, quality_flag, source_id). Missing values blank with quality flag, never zero; absent dates not imputed. Unit, definition, coverage, revision policy in codebook.csv; source URLs deduplicated in sources.csv; revisions.csv holds bounded examples against the previous release; quality.csv holds freshness/coverage/validation; manifest.json holds release id, hashes and citation.\n\nStructural liquidity L = C - R + A - P, computed only where every same-date input is a validated outstanding stock; blank provision unavailable, not zero. Deposit/REPO buckets are turnover flows. Quarterly measure types never combined. Signed autonomous contributions only where CBU states them. Regime labels descriptive, not official. Expected lags are operational thresholds, not CBU deadlines.\n";
+}
+const DL_CRC_TABLE=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function dlCrc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=DL_CRC_TABLE[(c^b)&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function dlZip(entries){
+ const enc=new TextEncoder(),chunks=[],central=[];let offset=0;
+ for(const name of Object.keys(entries).sort()){
+  const data=typeof entries[name]==="string"?enc.encode(entries[name]):entries[name];
+  const nameBytes=enc.encode(name),crc=dlCrc32(data);
+  const head=new DataView(new ArrayBuffer(30));
+  head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+  head.setUint16(8,0,true);head.setUint16(10,0,true);head.setUint16(12,0x21,true);
+  head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+  head.setUint16(26,nameBytes.length,true);
+  chunks.push(new Uint8Array(head.buffer),nameBytes,data);
+  const cen=new DataView(new ArrayBuffer(46));
+  cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+  cen.setUint16(8,0x0800,true);cen.setUint16(10,0,true);cen.setUint16(12,0,true);cen.setUint16(14,0x21,true);
+  cen.setUint32(16,crc,true);cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+  cen.setUint16(28,nameBytes.length,true);cen.setUint32(42,offset,true);
+  central.push(new Uint8Array(cen.buffer),nameBytes);
+  offset+=30+nameBytes.length+data.length;
+ }
+ const centralSize=central.reduce((s,c)=>s+c.length,0);
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,Object.keys(entries).length,true);
+ end.setUint16(10,Object.keys(entries).length,true);end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
+ const all=[...chunks,...central,new Uint8Array(end.buffer)];
+ const out=new Uint8Array(all.reduce((s,c)=>s+c.length,0));let pos=0;
+ for(const c of all){out.set(c,pos);pos+=c.length}
+ return out;
+}
+function dlXmlEscape(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function dlSheetXml(fields,rows){
+ const cell=(v)=>v==null||v===""?"<c/>":typeof v==="number"&&Number.isFinite(v)?`<c><v>${v}</v></c>`:`<c t="inlineStr"><is><t xml:space="preserve">${dlXmlEscape(v)}</t></is></c>`;
+ const body=[fields,...rows.map(r=>fields.map(f=>r[f]))].map(r=>"<row>"+r.map(cell).join("")+"</row>").join("");
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>${body}</sheetData></worksheet>`;
+}
+function dlExcel(sheets){
+ const entries={};
+ entries["[Content_Types].xml"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
+ entries["_rels/.rels"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+ entries["xl/workbook.xml"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${dlXmlEscape(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`;
+ entries["xl/_rels/workbook.xml.rels"]=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}</Relationships>`;
+ sheets.forEach((s,i)=>{entries[`xl/worksheets/sheet${i+1}.xml`]=dlSheetXml(s[1],s[2])});
+ return dlZip(entries);
+}
+async function dlSha256(bytes){
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function dlBundle(){
+ const {rows,sources,byUrl}=dlRows(),codebook=dlCodebook(byUrl),quality=dlQuality(),revisions=dlRevisions();
+ const byFreq={};for(const f of DL_FREQUENCIES)byFreq[f]=rows.filter(r=>r.frequency===f);
+ const enc=new TextEncoder(),files={};
+ for(const f of DL_FREQUENCIES)files[`observations_${f}.csv`]=enc.encode(dlCsv(DL_OBS_FIELDS,byFreq[f]));
+ files["codebook.csv"]=enc.encode(dlCsv(DL_CODEBOOK_FIELDS,codebook));
+ files["sources.csv"]=enc.encode(dlCsv(DL_SOURCE_FIELDS,sources));
+ files["revisions.csv"]=enc.encode(dlCsv(DL_REVISION_FIELDS,revisions));
+ files["quality.csv"]=enc.encode(dlCsv(DL_QUALITY_FIELDS,quality));
+ files["methodology.txt"]=enc.encode(dlMethodology());
+ files["citation.txt"]=enc.encode(dlCitation());
+ const meta=DATA.release||{};
+ const readme=[{item:"release_id",value:meta.release_id},{item:"generated_at",value:meta.generated_at},{item:"indicators",value:codebook.length},{item:"observations",value:rows.length},{item:"citation",value:dlCitation().trim()}];
+ const sheets=[["README",["item","value"],readme],["codebook",DL_CODEBOOK_FIELDS,codebook],
+  ...DL_FREQUENCIES.map(f=>[f,DL_OBS_FIELDS,byFreq[f]]),
+  ["sources",DL_SOURCE_FIELDS,sources],["revisions",DL_REVISION_FIELDS,revisions],["quality",DL_QUALITY_FIELDS,quality]];
+ files["liquiditywatch-data.xlsx"]=dlExcel(sheets);
+ const rowCounts={};for(const f of DL_FREQUENCIES)rowCounts[`observations_${f}.csv`]=byFreq[f].length;
+ Object.assign(rowCounts,{"codebook.csv":codebook.length,"sources.csv":sources.length,"revisions.csv":revisions.length,"quality.csv":quality.length});
+ const inventory=[];
+ for(const name of Object.keys(files).sort())inventory.push({name,bytes:files[name].length,sha256:await dlSha256(files[name]),rows:rowCounts[name]??null});
+ const manifest={schema:1,release_id:meta.release_id||null,generated_at:meta.generated_at||null,previous_release:meta.previous_release||null,indicators:codebook.length,observations:rows.length,observations_by_frequency:Object.fromEntries(DL_FREQUENCIES.map(f=>[f,byFreq[f].length])),missing_values:rows.filter(r=>r.value==null).length,revision_summary:Object.fromEntries(Object.entries(meta.revision_log||{}).filter(([k])=>k!=="examples")),files:inventory,citation:dlCitation().trim(),missing_value_rule:"blank with quality_flag, never zero",source_rule:"source_id references sources.csv; unit/definition in codebook.csv, not repeated per row"};
+ files["manifest.json"]=enc.encode(JSON.stringify(manifest,null,2)+"\n");
+ return{files,manifest,rows,codebook,sources,revisions,quality,byFreq};
+}
+function appendDownloadCentre(panel){
+ const w=downloadText[lang]||downloadText.uz;
+ const section=el("section",undefined,"dyn-panel");section.id="downloadCentre";
+ section.append(el("h3",w.title),el("p",w.note,"methodNote"));
+ const controls=el("div",undefined,"reportTools");section.append(controls);
+ let cache=null;
+ const get=async()=>cache??=await dlBundle();
+ const save=async(name)=>{const{files}=await get();const type=name.endsWith(".zip")?"application/zip":name.endsWith(".xlsx")?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":name.endsWith(".json")?"application/json":name.endsWith(".txt")?"text/plain;charset=utf-8":"text/csv;charset=utf-8";dynDownload(name,new Blob([files[name]],{type}))};
+ const add=(label,name)=>{const b=el("button",label);b.onclick=()=>save(name);controls.append(b)};
+ const bundleBtn=el("button",w.bundle);bundleBtn.id="downloadBundle";
+ bundleBtn.onclick=async()=>{const{files}=await get();dynDownload("liquiditywatch-data.zip",new Blob([dlZip(files)],{type:"application/zip"}))};
+ controls.append(bundleBtn);
+ add(w.excel,"liquiditywatch-data.xlsx");add(w.codebook,"codebook.csv");
+ for(const f of DL_FREQUENCIES)add(w[f],`observations_${f}.csv`);
+ add(w.sources,"sources.csv");add(w.revisions,"revisions.csv");add(w.quality,"quality.csv");
+ add(w.manifest,"manifest.json");add(w.citation,"citation.txt");add(w.methodology,"methodology.txt");
+ const wrap=el("div",undefined,"reportWrap"),tab=el("table");tab.id="downloadInventory";
+ const head=el("tr");[w.file,w.rows].forEach(v=>head.append(el("th",v)));tab.append(head);
+ const summary=DATA.release?.downloads;
+ const counts=summary?{...Object.fromEntries(DL_FREQUENCIES.map(f=>[`observations_${f}.csv`,summary.observations_by_frequency?.[f]])),"codebook.csv":summary.indicators,"quality.csv":summary.indicators}:{};
+ for(const name of ["liquiditywatch-data.zip","liquiditywatch-data.xlsx",...DL_FREQUENCIES.map(f=>`observations_${f}.csv`),"codebook.csv","sources.csv","revisions.csv","quality.csv","manifest.json","citation.txt","methodology.txt"]){
+  const tr=el("tr");tr.append(el("td",name),el("td",counts[name]==null?"—":fmt(counts[name])));tab.append(tr);
+ }
+ wrap.append(tab);section.append(wrap);panel.append(section);
+}
 function methods(){
  const root=E("methods"),w=methodText[lang],data=DATA,meta=data?.release;root.replaceChildren();releaseFooter();
  E("coverage").textContent=meta?w.version+" · "+meta.generated_at.slice(0,10):t("nodata");
@@ -870,14 +1041,18 @@ function methods(){
  panel.append(el("p",w.intro));
  const select=el("select");select.id="catalogKey";select.setAttribute("aria-label",w.tabs[0]);
  if(!list.some(s=>s.key===catalogKey))catalogKey=list[0]?.key;
- list.forEach(s=>select.add(new Option(s.label,s.key,false,s.key===catalogKey)));select.onchange=()=>{catalogKey=select.value;methods()};panel.append(select);
+ const fillOptions=query=>{const q=(query||"").toLowerCase();select.replaceChildren(...list.filter(s=>!q||s.label.toLowerCase().includes(q)||s.key.toLowerCase().includes(q)).map(s=>new Option(s.label,s.key,false,s.key===catalogKey)))};
+ fillOptions("");
+ const search=el("input");search.type="search";search.id="catalogSearch";search.placeholder=w.search;search.setAttribute("aria-label",w.search);
+ search.oninput=()=>fillOptions(search.value);
+ select.onchange=()=>{catalogKey=select.value;methods()};panel.append(search,select);
  const s=list.find(s=>s.key===catalogKey);if(!s)return;
  const registry=Object.fromEntries((data.indicator_registry?.indicators||[]).map(e=>[e.id,e]));
  const reg=registry[s.key],fw=freshnessText[lang];
  if(data.indicator_registry?.summary){const by=data.indicator_registry.summary.by_status;panel.append(el("p",fw.registry+": "+Object.entries(by).map(([k,v])=>(fw.statuses[k]||k)+" "+v).join(" · ")+" ("+fw.threshold+")","methodNote"))}
  const valid=s.rows.filter(r=>Number.isFinite(r.value)),end=valid.at(-1),start=valid[0];
  const facts=el("div",undefined,"methodFacts");
- for(const [label,value] of [[w.count,list.length],[w.period,start?start.period+" — "+(end.end||end.period):"—"],[w.frequency,w[s.frequency]],[w.unit,s.unit==="bn UZS"?t("unit"):s.unit==="index"?(lang==="uz-Cyrl"?"индекс":lang.startsWith("uz")?"indeks":lang==="ru"?"индекс":"index"):s.unit],[w.available,valid.length],[w.missing,s.rows.length-valid.length],...(reg?[[fw.status,fw.statuses[reg.freshness.status]||reg.freshness.status],[fw.latest,reg.latest_observation],...(reg.definition_verification&&reg.definition_verification.status!=="not_daily_scope_b08"?[[fw.definition,fw.defStatuses[reg.definition_verification.status]||reg.definition_verification.status]]:[])]:[])]){
+ for(const [label,value] of [[w.count,list.length],[w.period,start?start.period+" — "+(end.end||end.period):"—"],[w.frequency,w[s.frequency]],[w.unit,unitLabel(s.unit)],[w.available,valid.length],[w.missing,s.rows.length-valid.length],...(reg?[[fw.status,fw.statuses[reg.freshness.status]||reg.freshness.status],[fw.latest,reg.latest_observation],...(reg.definition_verification&&reg.definition_verification.status!=="not_daily_scope_b08"?[[fw.definition,fw.defStatuses[reg.definition_verification.status]||reg.definition_verification.status]]:[])]:[])]){
  const card=el("div");card.append(el("small",label),el("strong",typeof value==="number"?fmt(value):value));facts.append(card)
  }panel.append(facts);
  const catPanel=el("div",undefined,"dyn-panel");panel.append(catPanel);
@@ -885,12 +1060,12 @@ function methods(){
   if(s.frequency==="quarterly"){const[y,n]=r.period.split("-Q");return[y+"-"+String(+n*3).padStart(2,"0")+"-"+(n==="1"||n==="4"?"31":"30"),r.value,r.period]}
   if(s.frequency==="monthly")return[r.period.length===7?r.period+"-01":r.period,r.value,r.period.slice(0,7)];
   return[r.period,r.value]});
- dynChart(catPanel,{id:"catalog-"+s.key,title:s.label,filename:"LiquidityWatch-"+s.key.replace(/[^a-z0-9_-]/gi,"-"),height:260,series:[{label:s.label,unit:s.unit==="bn UZS"?t("unit"):s.unit,key:s.key,source:s.rows[0]?.source,points:catPoints}]});
+ dynChart(catPanel,{id:"catalog-"+s.key,title:s.label,filename:"LiquidityWatch-"+s.key.replace(/[^a-z0-9_-]/gi,"-"),height:260,series:[{label:s.label,unit:unitLabel(s.unit),key:s.key,source:s.rows[0]?.source,points:catPoints}]});
  const links=el("div",undefined,"methodLinks");panel.append(links);const sources=[...new Set(s.rows.map(r=>r.source).filter(Boolean))];sources.forEach((url,i)=>link(t("source")+(sources.length>1?" · "+(i+1):""),url,links));
  if(s.frequency==="monthly"){note(w.collectionNote);panel.append(el("h3",w.collection));const editions=el("div",undefined,"methodLinks");panel.append(editions);refs.forEach(r=>link((r.source.includes("workbook")?w.workbook:w.bulletin)+" "+r.source.slice(-4),r.url,editions))}
  if(s.frequency==="interval")note(w.policyNote);if(s.frequency==="quarterly")note(w.concentrationNote);
  note(w.csvNote);const controls=el("div",undefined,"reportTools");panel.append(controls);
- for(const [title,items] of [[w.download,[s]],[w.downloadAll,list]]){const b=el("button",title);b.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([researchCSV(items,meta.generated_at)],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+(items.length===1?s.key.replace(/[^a-z0-9_-]/gi,"-"):"all")+"-"+meta.generated_at.slice(0,10)+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};controls.append(b)}link(w.audit,"release.json");
+ for(const [title,items] of [[w.download,[s]],[w.downloadAll,list]]){const b=el("button",title);b.onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([researchCSV(items,meta.generated_at)],{type:"text/csv;charset=utf-8"}));a.download="LiquidityWatch-"+(items.length===1?s.key.replace(/[^a-z0-9_-]/gi,"-"):"all")+"-"+meta.generated_at.slice(0,10)+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};controls.append(b)}link(w.audit,"release.json");appendDownloadCentre(panel);
  }else if(methodMode===1){
  for(let i=0;i<w.formulas.length;i+=2)panel.append(el("h3",w.formulas[i]),el("p",w.formulas[i+1]));
  link(w.audit,"release.json");
@@ -993,9 +1168,9 @@ function renderResearch(){
  const picker=el("select");picker.id="researchPair";picker.setAttribute("aria-label",w.title);w.pairs.forEach((p,i)=>picker.add(new Option(p,i,false,i===researchPair)));
  picker.onchange=()=>{researchPair=+picker.value;researchDates=[];researchLag=0;renderResearch()};
  const controls=el("div",undefined,"researchControls");controls.append(picker);root.append(controls);
- if(!x.size||!y.size){root.append(el("p",w.noData));appendComparisons(root);return}
+ if(!x.size||!y.size){root.append(el("p",w.noData));appendComparisons(root);appendForecastFeasibility(root);appendForecastBenchmarks(root);appendForecastModels(root);appendForecastBacktest(root);appendForecastPublication(root);appendScenarioSimulator(root);appendForecastOperations(root);return}
  const xs=[...x.keys()].sort(),ys=[...y.keys()].sort(),min=[xs[0],ys[0]].sort().at(-1),max=[xs.at(-1),ys.at(-1)].sort()[0];
- if(min>max){root.append(el("p",w.noData));appendComparisons(root);return}
+ if(min>max){root.append(el("p",w.noData));appendComparisons(root);appendForecastFeasibility(root);appendForecastBenchmarks(root);appendForecastModels(root);appendForecastBacktest(root);appendForecastPublication(root);appendScenarioSimulator(root);appendForecastOperations(root);return}
  if(!researchDates.length)researchDates=[min,max];
  E("coverage").textContent=min+" — "+max;
  for(const [i,name] of [w.from,w.to].entries()){
@@ -1004,7 +1179,7 @@ function renderResearch(){
  }
  const lag=el("select");lag.id="researchLag";for(let i=-6;i<=6;i++)lag.add(new Option((i>0?"+":"")+i,i,false,i===researchLag));
  lag.onchange=()=>{researchLag=+lag.value;renderResearch()};const ll=el("label",w.lead);ll.append(lag);controls.append(ll);
- const [a,b]=researchDates;if(!a||!b||a>b||a<min||b>max){root.append(el("p",w.invalid));appendComparisons(root);return}
+ const [a,b]=researchDates;if(!a||!b||a>b||a<min||b>max){root.append(el("p",w.invalid));appendComparisons(root);appendForecastFeasibility(root);appendForecastBenchmarks(root);appendForecastModels(root);appendForecastBacktest(root);appendForecastPublication(root);appendScenarioSimulator(root);appendForecastOperations(root);return}
  root.append(el("p",w.interpret,"researchNote"));
  const rows=researchAligned(x,y,a,b,researchLag),pairs=rows.filter(r=>r.paired),stat=researchPearson(rows),scans=Array.from({length:13},(_,i)=>[i-6,researchPearson(researchAligned(x,y,a,b,i-6))]);
  const stats=el("div",undefined,"kpis");for(const [name,value] of [[w.pearson,stat.r===null?"—":stat.r.toFixed(3)],[w.n,stat.n],[w.lead,(researchLag>0?"+":"")+researchLag+" "+w.months]]){const box=el("div",undefined,"kpi");box.append(el("small",name),el("strong",String(value)));stats.append(box)}root.append(stats);
@@ -1045,7 +1220,7 @@ function renderResearch(){
  if(spec.includes("rem")&&rem){const link=el("a",w.remSource+" ↗");link.href=rem.project_url;link.target="_blank";link.rel="noopener";foot.append(link,el("p",w.periods+": "+rem.rows[0].period+" — "+rem.rows.at(-1).period+" · "+w.snapshot+": "+rem.data_blob_sha.slice(0,12)+". "+w.remLimits,"researchNote"))}
  if(spec.includes("weighted")||spec.includes("turnover"))foot.append(el("p",methodText[lang].collectionNote,"researchNote"));foot.append(el("p",w.next,"researchNote"));
  E("source").textContent=t("source");E("source").href=urls[0]||"https://cbu.uz/";
- appendComparisons(root);
+ appendComparisons(root);appendForecastFeasibility(root);appendForecastBenchmarks(root);appendForecastModels(root);appendForecastBacktest(root);appendForecastPublication(root);appendScenarioSimulator(root);appendForecastOperations(root);
 }
 
 
@@ -1074,7 +1249,7 @@ insufficient:"Mos kuzatuvlar 8 tadan kam — koeffitsiyent hisoblanmaydi.",
 zeroVar:"Qatorlardan birida o‘zgaruvchanlik yo‘q — koeffitsiyent mavjud emas.",
 indexBase:"Indeks mavjud emas: birinchi mos qiymat musbat emas. Z-baho ko‘rsatilgan.",
 levelUnits:"Daraja faqat birliklar bir xil bo‘lganda bitta o‘qda ko‘rsatiladi; ikki o‘q ishlatilmaydi. Indeks ko‘rsatilgan.",
-stockFlow:"Diqqat: tanlovda qoldiq (stock) va oqim/aylanma (flow) aralashgan. Ular qo‘shilmaydi va bir-biriga aylantirilmaydi; taqqoslash faqat birga harakatlanish tavsifi.",
+stockFlow:"Diqqat: tanlovda qoldiq va oqim/aylanma aralashgan. Ular qo‘shilmaydi va bir-biriga aylantirilmaydi; taqqoslash faqat birga harakatlanish tavsifi.",
 unavailableTitle:"Mavjud bo‘lmagan qatorlar",reason:"Sabab",
 breaksList:"Tanlangan qatorlarga tegishli institutsional o‘zgarishlar (annotatsiya; sababiy ta’sir isboti emas)",
 tableTitle:"Mos ma’lumotlar jadvali",period:"Davr",csv:"Mos ma’lumotlar CSV",
@@ -1128,7 +1303,7 @@ insufficient:"Меньше 8 совпадающих наблюдений — к�
 zeroVar:"В одном из рядов нет изменчивости — коэффициент недоступен.",
 indexBase:"Индекс недоступен: первое совпадающее значение не положительное. Показана z-оценка.",
 levelUnits:"Уровень показывается на одной оси только при одинаковых единицах; две оси не используются. Показан индекс.",
-stockFlow:"Внимание: выбор смешивает остатки (stock) и потоки/оборот (flow). Они не суммируются и не преобразуются друг в друга; сравнение — только описание совместного движения.",
+stockFlow:"Внимание: выбор смешивает остатки и потоки/оборот. Они не суммируются и не преобразуются друг в друга; сравнение — только описание совместного движения.",
 unavailableTitle:"Недоступные ряды",reason:"Причина",
 breaksList:"Институциональные изменения для выбранных рядов (аннотация; не доказательство причинного эффекта)",
 tableTitle:"Таблица совпадающих данных",period:"Период",csv:"CSV совпадающих данных",
@@ -1374,10 +1549,417 @@ function compFill(panel){
    "comparisonUnavailableTable"));
  }
 }
+
+/* B22 forecast feasibility: go/conditional/no-go audit only.
+   No future values are shown; published forecasts stay gated until
+   B25 backtesting and B26 interval validation. */
+const forecastText={
+uz:{title:"Prognoz imkoniyati auditi",intro:"Har bir ko‘rsatkich va gorizont bo‘yicha tadqiqot uchun ruxsat / shartli / taqiq qarori. Kelajak qiymatlar e’lon qilinmaydi: prognoz B25 tekshiruvi va B26 intervallar tasdig‘idan oldin taqiqlangan.",target:"Ko‘rsatkich",frequency:"Davriylik",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",coverage:"Sonli / jami",missing:"Yetishmayotgan %",recent:"So‘nggi qamrov %",last:"So‘nggi sonli",decisions:"Qarorlar (gorizontlar)",adf:"ADF (daraja)",csv:"Feasibility CSV",go_research:"ruxsat (tadqiqot)",conditional_research:"shartli",no_go:"taqiq",no_go_primary_target:"taqiq (asosiy maqsad emas)",not_a_forecast_target:"prognoz maqsadi emas",note:"Kunlik tarkibiy likvidlik bo‘sh likvidlik-berish katagi sababli taqiq; choraklik qatorlar 7 chorak bilan taqiq; oylik qatorlar byulleten kechikishi sababli faqat tarixiy diagnostika. Baholash yakuniy qayta ko‘rilgan ma’lumotda (real vaqt vintajlari yo‘q).",summary:"Maqsadlar"},
+en:{title:"Forecast feasibility audit",intro:"Go / conditional / no-go for forecast research by target and horizon. No future values are shown: a published forecast stays no-go until B25 backtesting and B26 interval validation.",target:"Target",frequency:"Frequency",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",coverage:"Numeric / eligible",missing:"Missing %",recent:"Recent coverage %",last:"Last numeric",decisions:"Decisions (horizons)",adf:"ADF (levels)",csv:"Feasibility CSV",go_research:"go (research)",conditional_research:"conditional",no_go:"no-go",no_go_primary_target:"no-go (not a primary target)",not_a_forecast_target:"not a forecast target",note:"Daily structural liquidity is no-go while blank provision collapses coverage; quarterly series are no-go at seven quarters; monthly series are historical-diagnostic only while the bulletin lags the daily origin. Evaluation uses final revised data (no real-time vintages).",summary:"Targets"},
+ru:{title:"Аудит возможности прогноза",intro:"Решение «можно / условно / нельзя» для прогнозных исследований по показателям и горизонтам. Будущие значения не показываются: публикуемый прогноз запрещён до проверки B25 и интервалов B26.",target:"Показатель",frequency:"Периодичность",daily:"Дневная",monthly:"Месячная",quarterly:"Квартальная",coverage:"Числовых / всего",missing:"Пропуски %",recent:"Недавний охват %",last:"Последнее числовое",decisions:"Решения (горизонты)",adf:"ADF (уровни)",csv:"CSV аудита",go_research:"можно (исследование)",conditional_research:"условно",no_go:"нельзя",no_go_primary_target:"нельзя (не основная цель)",not_a_forecast_target:"не цель прогноза",note:"Дневная структурная ликвидность запрещена, пока пустые ячейки предоставления обрушивают охват; квартальные ряды запрещены при семи кварталах; месячные ряды — только историческая диагностика, пока бюллетень отстаёт. Оценка по финальным пересмотренным данным (винтажей реального времени нет).",summary:"Показателей"}};
+function forecastW(){return forecastText[lang]||forecastText.uz}
+function appendForecastFeasibility(root){
+ const feas=DATA?.forecast_feasibility;if(!feas?.targets?.length)return;
+ const w=forecastW(),panel=el("section",undefined,"panel");panel.id="forecastPanel";
+ const sum=feas.summary||{};
+ panel.append(el("h2",w.title),el("p",w.intro,"researchNote"),
+  el("p",w.summary+": "+(sum.targets??"—")+" · "+w.go_research+": "+(sum.go_research??0)+" · "+w.conditional_research+": "+(sum.conditional_research??0)+" · "+w.no_go+": "+(sum.no_go??0),"researchNote"));
+ const pct=v=>v==null?"—":(100*v).toFixed(1);
+ const rows=feas.targets.map(t=>[compName(t),w[t.frequency]||t.frequency,
+  t.coverage.numeric+" / "+t.coverage.eligible,pct(t.coverage.missing_share),
+  pct(t.coverage.recent_coverage),t.coverage.last_numeric||"—",
+  Object.entries(t.decisions).map(([h,d])=>h+": "+(w[d.decision]||d.decision)).join("; "),
+  t.stationarity?.adf?t.stationarity.adf.statistic:"—"]);
+ panel.append(compTable([w.target,w.frequency,w.coverage,w.missing,w.recent,w.last,w.decisions,w.adf],rows,"forecastFeasibilityTable"));
+ panel.append(el("p",w.note,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="forecastFeasibilityCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["target_id","frequency","unit","role","numeric","eligible","missing_share","recent_coverage","last_numeric","horizon","decision","published_forecast","reasons","conditional_reasons"].join(",")];
+  for(const t of feas.targets)for(const[h,d]of Object.entries(t.decisions))
+   lines.push([t.id,t.frequency,t.unit,t.role,t.coverage.numeric,t.coverage.eligible,t.coverage.missing_share,t.coverage.recent_coverage,t.coverage.last_numeric,h,d.decision,d.published_forecast,d.reasons.join("; "),d.conditional_reasons.join("; ")].map(q).join(","));
+  dynDownload("LiquidityWatch-forecast-feasibility.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+ root.append(panel);
+}
+
+/* B23 forecast benchmarks: preliminary rolling diagnostics only.
+   No current-origin future values are shown. */
+const benchmarkText={
+uz:{title:"Prognoz benchmarklari (eksperimental)",intro:"Oddiy benchmarklar bo‘yicha dastlabki rolling-origin diagnostika. Bu rasmiy prognoz ham, B25 tekshiruvi ham emas; joriy kelajak qiymatlar ko‘rsatilmaydi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Siljish",directional:"Yo‘nalish aniqligi",origins:"Originlar",csv:"Benchmark CSV",note:"MASE maxraji — o‘qitish oynasidagi mavsumiy-naive MAE. Eng past MAE tavsifiy, model tanlovi emas. Baholash yakuniy ma’lumotda (vintajlar yo‘q).",methods:{last:"So‘nggi qiymat",mean:"O‘rtacha",moving_average:"Harakatlanuvchi o‘rtacha",seasonal_naive:"Mavsumiy naive",drift:"Drift",damped_drift:"So‘nuvchi drift",ses:"Eksponensial silliqlash",ar1:"AR(1)"}},
+en:{title:"Forecast benchmarks (experimental)",intro:"Preliminary rolling-origin diagnostics for parsimonious benchmarks. Not an official forecast and not the B25 backtest; no current-origin future values are shown.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Bias",directional:"Directional accuracy",origins:"Origins",csv:"Benchmarks CSV",note:"MASE denominator is the in-sample seasonal-naive MAE of each training window. Lowest MAE is descriptive, not model selection. Diagnostics use final revised data (no vintages).",methods:{last:"Last value",mean:"Mean",moving_average:"Moving average",seasonal_naive:"Seasonal naive",drift:"Drift",damped_drift:"Damped drift",ses:"Exponential smoothing",ar1:"AR(1)"}},
+ru:{title:"Прогнозные бенчмарки (экспериментально)",intro:"Предварительная rolling-origin диагностика простых бенчмарков. Это не официальный прогноз и не проверка B25; будущие значения не показываются.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Смещение",directional:"Точность направления",origins:"Точек отсчёта",csv:"CSV бенчмарков",note:"Знаменатель MASE — внутривыборочная MAE сезонного naive. Наименьшая MAE описательна, не выбор модели. Диагностика по финальным данным (винтажей нет).",methods:{last:"Последнее значение",mean:"Среднее",moving_average:"Скользящее среднее",seasonal_naive:"Сезонный naive",drift:"Дрейф",damped_drift:"Затухающий дрейф",ses:"Экспоненциальное сглаживание",ar1:"AR(1)"}}};
+let benchState={target:null,horizon:null};
+function benchmarkW(){return benchmarkText[lang]||benchmarkText.uz}
+function appendForecastBenchmarks(root){
+ const bench=DATA?.forecast_benchmarks;if(!bench?.targets?.length)return;
+ const panel=el("section",undefined,"panel");panel.id="benchmarkPanel";root.append(panel);benchFill(panel);
+}
+function benchFill(panel){
+ const bench=DATA.forecast_benchmarks,w=benchmarkW();
+ if(!bench.targets.some(t=>t.id===benchState.target))benchState.target=bench.targets[0].id;
+ const target=bench.targets.find(t=>t.id===benchState.target);
+ const horizons=[...new Set(target.diagnostics.rows.map(r=>r.horizon))];
+ if(!horizons.includes(benchState.horizon))benchState.horizon=horizons[0];
+ panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const controls=el("div",undefined,"researchControls");
+ const tLabel=el("label",w.target),tSelect=el("select");tSelect.id="benchmarkTarget";tSelect.setAttribute("aria-label",w.target);
+ bench.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+t.unit+")",t.id,false,t.id===benchState.target)));
+ tSelect.onchange=()=>{benchState.target=tSelect.value;benchState.horizon=null;benchFill(panel)};
+ tLabel.append(tSelect);controls.append(tLabel);
+ const hLabel=el("label",w.horizon),hSelect=el("select");hSelect.id="benchmarkHorizon";hSelect.setAttribute("aria-label",w.horizon);
+ horizons.forEach(h=>hSelect.append(new Option(h,h,false,h===benchState.horizon)));
+ hSelect.onchange=()=>{benchState.horizon=hSelect.value;benchFill(panel)};
+ hLabel.append(hSelect);controls.append(hLabel);panel.append(controls);
+ const rows=target.diagnostics.rows.filter(r=>r.horizon===benchState.horizon)
+  .map(r=>[w.methods[r.method]||r.method,r.mae,r.rmse,r.mase,r.bias,
+   r.directional_accuracy==null?"—":(100*r.directional_accuracy).toFixed(1)+"%",r.n_origins]);
+ panel.append(compTable([w.method,w.mae,w.rmse,w.mase,w.bias,w.directional,w.origins],rows,"benchmarkTable"));
+ panel.append(el("p",w.note,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="benchmarkCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["target_id","frequency","unit","method","horizon","steps","n_origins","mae","rmse","mase","bias","directional_accuracy","status"].join(",")];
+  for(const t of bench.targets)for(const r of t.diagnostics.rows)
+   lines.push([t.id,t.frequency,t.unit,r.method,r.horizon,r.steps,r.n_origins,r.mae,r.rmse,r.mase,r.bias,r.directional_accuracy,r.status].map(q).join(","));
+  dynDownload("LiquidityWatch-forecast-benchmarks.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+}
+
+/* B24 forecast models: specifications and family verdicts only.
+   No current-origin future values are shown. */
+const modelText={
+uz:{title:"Prognoz modellari (eksperimental)",intro:"ARIMA/SARIMA, ridge ARDL, VAR, Kalman holat-fazosi va so‘nuvchi ETS spetsifikatsiyalari — faqat B22 ruxsat/shartli maqsadlar uchun. Joriy kelajak qiymatlar ko‘rsatilmaydi; benchmark bilan tanlov B25 tekshiruvida.",target:"Ko‘rsatkich",verdicts:"Oila qarorlari",specs:"Baholangan spetsifikatsiyalar",csv:"Modellar CSV",note:"Nolinear ML rad etilgan: namuna kichik, uzilishlar bor, out-of-sample asos yo‘q. Prediktorlar faqat origin paytida ma’lum kechikkan qiymatlar; kelajak siyosat/FX/fiskal oqimlar ishlatilmaydi.",accepted_for_backtest:"B25 ga qabul",accepted_research_only:"faqat tadqiqot",rejected:"rad etilgan",estimated:"baholangan",unavailable_insufficient_training_data:"ma’lumot yetarli emas"},
+en:{title:"Forecast models (experimental)",intro:"ARIMA/SARIMA, ridge ARDL, VAR, Kalman state-space and damped ETS specifications for B22 go/conditional targets only. No current-origin future values are shown; selection against benchmarks is the B25 backtest.",target:"Target",verdicts:"Family verdicts",specs:"Estimated specifications",csv:"Models CSV",note:"Nonlinear ML is rejected: small samples with institutional breaks and no out-of-sample justification. Predictors are lagged origin-known values only; future policy/FX/fiscal flows are never used.",accepted_for_backtest:"accepted for B25",accepted_research_only:"research only",rejected:"rejected",estimated:"estimated",unavailable_insufficient_training_data:"insufficient data"},
+ru:{title:"Прогнозные модели (экспериментально)",intro:"Спецификации ARIMA/SARIMA, ridge ARDL, VAR, Kalman state-space и затухающей ETS только для целей B22 «можно/условно». Будущие значения не показываются; выбор против бенчмарков — проверка B25.",target:"Показатель",verdicts:"Решения по семействам",specs:"Оценённые спецификации",csv:"CSV моделей",note:"Нелинейный ML отклонён: малые выборки с институциональными разрывами, нет out-of-sample обоснования. Предикторы — только лаговые значения, известные в точке отсчёта; будущие политика/FX/фискальные потоки не используются.",accepted_for_backtest:"принято в B25",accepted_research_only:"только исследование",rejected:"отклонено",estimated:"оценено",unavailable_insufficient_training_data:"недостаточно данных"}};
+function modelW(){return modelText[lang]||modelText.uz}
+function appendForecastModels(root){
+ const models=DATA?.forecast_models;if(!models?.targets?.length)return;
+ const w=modelW(),panel=el("section",undefined,"panel");panel.id="modelPanel";
+ panel.append(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const rows=models.targets.map(t=>[compName(t),
+  Object.entries(t.family_verdicts).map(([f,v])=>f+": "+(w[v.verdict]||v.verdict)).join("; "),
+  Object.entries(t.specifications).map(([m,sp])=>m+": "+(w[sp.status]||sp.status)+(sp.p?" (p="+sp.p+", d="+sp.d+")":"")).join("; ")]);
+ panel.append(compTable([w.target,w.verdicts,w.specs],rows,"modelTable"));
+ panel.append(el("p",w.note,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="modelCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["target_id","frequency","unit","family","verdict","reason","model","spec_status","p","d","predictors"].join(",")];
+  for(const t of models.targets){
+   for(const[f,v]of Object.entries(t.family_verdicts))
+    lines.push([t.id,t.frequency,t.unit,f,v.verdict,v.reason||"","","","",t.predictors.join("; ")].map(q).join(","));
+   for(const[m,sp]of Object.entries(t.specifications))
+    lines.push([t.id,t.frequency,t.unit,"","","",m,sp.status,sp.p??"",sp.d??"",t.predictors.join("; ")].map(q).join(","));}
+  dynDownload("LiquidityWatch-forecast-models.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+ root.append(panel);
+}
+
+/* B25 rolling-origin backtest: errors and selection verdicts only.
+   No current-origin future values are shown. */
+const backtestText={
+uz:{title:"Prognoz backtesti (rolling-origin)",intro:"Benchmarklar va ilg‘or modellar xronologik rolling-origin tekshiruvi. Joriy kelajak qiymatlar ko‘rsatilmaydi; murakkab model faqat oldindan belgilangan qoida bo‘yicha benchmarkdan barqaror ustun bo‘lsa tanlanadi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% qamrov",origins:"Originlar",csv:"Backtest CSV",champion:"Benchmark chempioni",bestAdvanced:"Eng yaxshi ilg‘or model",chosen:"Tanlangan",benchmark:"benchmark",advanced_model:"ilg‘or model",eligible_for_b26:"B26 uchun mos",research_only_conditional:"faqat tadqiqot (shartli)",not_eligible:"mos emas",note:"Baholash yakuniy qayta ko‘rilgan ma’lumotda (vintajlar yo‘q); intervallar faqat origin paytida ma’lum o‘tgan xatolardan. Oylik prediktorlarga byulleten kechikishi uchun 1 oy embargo."},
+en:{title:"Forecast backtest (rolling-origin)",intro:"Chronological rolling-origin evaluation of benchmarks and advanced models. No current-origin future values are shown; a complex model is selected only if it beats the champion benchmark materially and stably under the pre-stated rule.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% coverage",origins:"Origins",csv:"Backtest CSV",champion:"Champion benchmark",bestAdvanced:"Best advanced model",chosen:"Chosen",benchmark:"benchmark",advanced_model:"advanced model",eligible_for_b26:"eligible for B26",research_only_conditional:"research only (conditional)",not_eligible:"not eligible",note:"Pseudo-real-time on final revised data (no vintages); intervals use only past errors known by each origin. Monthly predictors carry a one-month embargo for bulletin lag."},
+ru:{title:"Бэктест прогноза (rolling-origin)",intro:"Хронологическая rolling-origin оценка бенчмарков и продвинутых моделей. Будущие значения не показываются; сложная модель выбирается только при материальном и стабильном преимуществе по заранее заданному правилу.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"Покрытие 80%",origins:"Точек отсчёта",csv:"CSV бэктеста",champion:"Чемпион-бенчмарк",bestAdvanced:"Лучшая продвинутая модель",chosen:"Выбрано",benchmark:"бенчмарк",advanced_model:"продвинутая модель",eligible_for_b26:"допустимо для B26",research_only_conditional:"только исследование (условно)",not_eligible:"недопустимо",note:"Псевдо-реальное время по финальным данным (винтажей нет); интервалы только по прошлым ошибкам, известным в точке отсчёта. Месячные предикторы с эмбарго 1 месяц."}};
+let backtestState={target:null,horizon:null};
+function backtestW(){return backtestText[lang]||backtestText.uz}
+function appendForecastBacktest(root){
+ const bt=DATA?.forecast_backtest;if(!bt?.targets?.length)return;
+ const panel=el("section",undefined,"panel");panel.id="backtestPanel";root.append(panel);backtestFill(panel);
+}
+function backtestFill(panel){
+ const bt=DATA.forecast_backtest,w=backtestW();
+ if(!bt.targets.some(t=>t.id===backtestState.target))backtestState.target=bt.targets[0].id;
+ const target=bt.targets.find(t=>t.id===backtestState.target);
+ const horizons=Object.keys(target.selections);
+ if(!horizons.includes(backtestState.horizon))backtestState.horizon=horizons[0];
+ const sel=target.selections[backtestState.horizon];
+ panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const controls=el("div",undefined,"researchControls");
+ const tLabel=el("label",w.target),tSelect=el("select");tSelect.id="backtestTarget";tSelect.setAttribute("aria-label",w.target);
+ bt.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+t.unit+")",t.id,false,t.id===backtestState.target)));
+ tSelect.onchange=()=>{backtestState.target=tSelect.value;backtestState.horizon=null;backtestFill(panel)};
+ tLabel.append(tSelect);controls.append(tLabel);
+ const hLabel=el("label",w.horizon),hSelect=el("select");hSelect.id="backtestHorizon";hSelect.setAttribute("aria-label",w.horizon);
+ horizons.forEach(h=>hSelect.append(new Option(h,h,false,h===backtestState.horizon)));
+ hSelect.onchange=()=>{backtestState.horizon=hSelect.value;backtestFill(panel)};
+ hLabel.append(hSelect);controls.append(hLabel);panel.append(controls);
+ panel.append(el("p",w.champion+": "+(sel.champion_benchmark||"—")+" · "+w.bestAdvanced+": "+(sel.best_advanced||"—")+" · "+w.chosen+": "+(sel.chosen_method||"—")+" ("+(w[sel.chosen_kind]||sel.chosen_kind)+") · "+(w[sel.eligibility]||sel.eligibility),"researchNote"));
+ const rows=target.rows.filter(r=>r.horizon===backtestState.horizon)
+  .map(r=>[r.method,r.mae,r.rmse,r.mase,
+   r.coverage?.["80"]?.coverage==null?"—":(100*r.coverage["80"].coverage).toFixed(1)+"%",r.n_origins]);
+ panel.append(compTable([w.method,w.mae,w.rmse,w.mase,w.coverage,w.origins],rows,"backtestTable"));
+ panel.append(el("p",w.note,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="backtestCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["target_id","frequency","unit","method","kind","horizon","steps","n_origins","mae","rmse","mase","bias","directional_accuracy","coverage_80","coverage_80_n","mae_ratio_vs_champion","dm_p_value","champion_benchmark","chosen_method","eligibility"].join(",")];
+  for(const t of bt.targets)for(const r of t.rows){
+   const s=t.selections[r.horizon];
+   lines.push([t.id,t.frequency,t.unit,r.method,r.kind,r.horizon,r.steps,r.n_origins,r.mae,r.rmse,r.mase,r.bias,r.directional_accuracy,r.coverage?.["80"]?.coverage,r.coverage?.["80"]?.n,r.vs_champion?.mae_ratio,r.vs_champion?.dm?.p_value,s.champion_benchmark,s.chosen_method,s.eligibility].map(q).join(","));}
+  dynDownload("LiquidityWatch-forecast-backtest.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+}
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ backtestText[l].title,backtestText[l].intro+" "+backtestText[l].note);
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ modelText[l].title,modelText[l].intro+" "+modelText[l].note);
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ benchmarkText[l].title,benchmarkText[l].intro+" "+benchmarkText[l].note);
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ forecastText[l].title,forecastText[l].intro+" "+forecastText[l].note);
 for(const l of["uz","en","ru"])methodText[l].formulas.push(
  comparisonText[l].title,
  comparisonText[l].intro+" "+comparisonText[l].caveat+" "+
  comparisonText[l].insufficient);
+
+/* B26 forecast publication: eligible model projections only.
+   Conditional models research-only; structural liquidity unavailable. */
+const publicationText={
+uz:{title:"Prognoz (model proyeksiyasi)",intro:"LiquidityWatch model proyeksiyasi — Markaziy bankning rasmiy statistikasi yoki prognozi emas. Faqat B25 tekshiruvidan o‘tgan maqsadlar: korrespondent qoldiqlar, UZONIA va spred, 7/30 kun. Shartli murakkab modellar faqat tadqiqot uchun; tarkibiy likvidlik bo‘sh proviziya sababli mavjud emas.",target:"Ko‘rsatkich",horizon:"Gorizont",origin:"Origin",targetDate:"Taxminiy sana",central:"Markaziy qiymat",band50:"50% oraliq",band80:"80% oraliq",band95:"95% oraliq",method:"Usul",mae:"Backtest MAE",coverage:"80% qamrov",status:"Holat",published:"e’lon qilingan",csv:"Prognoz CSV",note:"Gorizont — e’lon qilingan kunlik kuzatuvlar qadami (7 kun = 5, 30 kun = 21); sana dushanba–juma bahosi, bayramlar siljitishi mumkin. Oraliqlar o‘tgan rolling-origin xatolarining konformal kvantillari. Eskirgan origin yoki ishonchsiz oraliq bostiriladi.",chart:"Tarix va proyeksiya oraliqlari"},
+en:{title:"Forecast (model projection)",intro:"LiquidityWatch model projection — not an official Central Bank statistic or forecast. Only targets that passed B25 backtesting: correspondent balances, UZONIA and spread at 7/30 days. Conditional complex models are research-only; structural liquidity stays unavailable while provision is blank.",target:"Target",horizon:"Horizon",origin:"Origin",targetDate:"Estimated date",central:"Central",band50:"50% band",band80:"80% band",band95:"95% band",method:"Method",mae:"Backtest MAE",coverage:"80% coverage",status:"Status",published:"published",csv:"Forecast CSV",note:"Horizon is published daily observations (7d = 5, 30d = 21 steps); the date is a Monday–Friday estimate and holidays may shift it. Bands are conformal quantiles of past rolling-origin errors. Stale origins and unreliable intervals are suppressed.",chart:"History and projection bands"},
+ru:{title:"Прогноз (модельная проекция)",intro:"Модельная проекция LiquidityWatch — не официальная статистика и не прогноз Центрального банка. Только цели, прошедшие проверку B25: корреспондентские остатки, UZONIA и спред на 7/30 дней. Условные сложные модели — только для исследования; структурная ликвидность недоступна при пустом предоставлении.",target:"Показатель",horizon:"Горизонт",origin:"Точка отсчёта",targetDate:"Оценочная дата",central:"Центральное значение",band50:"Интервал 50%",band80:"Интервал 80%",band95:"Интервал 95%",method:"Метод",mae:"MAE бэктеста",coverage:"Покрытие 80%",status:"Статус",published:"опубликовано",csv:"CSV прогноза",note:"Горизонт — опубликованные дневные наблюдения (7 дн. = 5, 30 дн. = 21 шаг); дата оценена по будням, праздники могут сдвинуть её. Интервалы — конформные квантили прошлых rolling-origin ошибок. Устаревшие точки и ненадёжные интервалы подавляются.",chart:"История и интервалы проекции"}};
+let publicationState={target:null};
+function publicationW(){return publicationText[lang]||publicationText.uz}
+function appendForecastPublication(root){
+ const pub=DATA?.forecast_publication;if(!pub?.forecasts?.length)return;
+ const panel=el("section",undefined,"panel");panel.id="publicationPanel";root.append(panel);publicationFill(panel);
+}
+function publicationFill(panel){
+ const pub=DATA.forecast_publication,w=publicationW();
+ const targets=[...new Set(pub.forecasts.map(f=>f.id))];
+ if(!targets.includes(publicationState.target))publicationState.target=targets[0];
+ panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const controls=el("div",undefined,"researchControls");
+ const label=el("label",w.target),select=el("select");select.id="publicationTarget";select.setAttribute("aria-label",w.target);
+ targets.forEach(id=>{const f=pub.forecasts.find(x=>x.id===id);select.append(new Option(compName(f)+" ("+f.unit+")",id,false,id===publicationState.target))});
+ select.onchange=()=>{publicationState.target=select.value;publicationFill(panel)};
+ label.append(select);controls.append(label);panel.append(controls);
+ const canvas=el("canvas");canvas.id="publicationChart";canvas.setAttribute("role","img");
+ canvas.setAttribute("aria-label",w.chart);canvas.style.width="100%";canvas.style.height="260px";
+ panel.append(canvas);
+ const rows=pub.forecasts.map(f=>[compName(f),f.horizon,f.origin,f.estimated_target_date,
+  f.central==null?"—":fmt(f.central),
+  f.bands?.["50"]?fmt(f.bands["50"].low)+" – "+fmt(f.bands["50"].high):"—",
+  f.bands?.["80"]?fmt(f.bands["80"].low)+" – "+fmt(f.bands["80"].high):"—",
+  f.bands?.["95"]?fmt(f.bands["95"].low)+" – "+fmt(f.bands["95"].high):"—",
+  f.method,fmt(f.backtest.mae),
+  f.bands?.["80"]?(100*f.bands["80"].backtest_coverage).toFixed(1)+"%":"—",
+  w[f.status]||f.status]);
+ panel.append(compTable([w.target,w.horizon,w.origin,w.targetDate,w.central,w.band50,w.band80,w.band95,w.method,w.mae,w.coverage,w.status],rows,"publicationTable"));
+ panel.append(el("p",w.note,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="publicationCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["target_id","unit","horizon","steps","origin","estimated_target_date","last_observed","central","low50","high50","low80","high80","low95","high95","method","backtest_mae","coverage80","status","input_sha256","label"].join(",")];
+  for(const f of pub.forecasts)lines.push([f.id,f.unit,f.horizon,f.steps,f.origin,f.estimated_target_date,f.last_observed,f.central,f.bands?.["50"]?.low,f.bands?.["50"]?.high,f.bands?.["80"]?.low,f.bands?.["80"]?.high,f.bands?.["95"]?.low,f.bands?.["95"]?.high,f.method,f.backtest.mae,f.bands?.["80"]?.backtest_coverage,f.status,f.input_sha256,f.label].map(q).join(","));
+  dynDownload("LiquidityWatch-forecast-publication.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+ publicationDraw(canvas,pub.forecasts.filter(f=>f.id===publicationState.target));
+}
+function publicationDraw(canvas,forecasts){
+ const entry=(DATA?.comparisons?.series||[]).find(s=>s.id===publicationState.target);
+ const history=entry?[...compExtract(entry)].sort().slice(-90):[];
+ const ratio=window.devicePixelRatio||1,width=canvas.clientWidth||800,height=260;
+ canvas.width=width*ratio;canvas.height=height*ratio;
+ const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);ctx.clearRect(0,0,width,height);
+ const values=[...history.map(p=>p[1]),...forecasts.flatMap(f=>[f.central,f.bands?.["95"]?.low,f.bands?.["95"]?.high]).filter(Number.isFinite)];
+ if(!values.length)return;
+ let lo=Math.min(...values),hi=Math.max(...values);const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+ const left=58,right=width-18,top=14,bottom=height-28;
+ const total=history.length+24;
+ const x=i=>left+(right-left)*i/Math.max(1,total-1),y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+ ctx.strokeStyle="#9db3b8";ctx.fillStyle="#44565d";ctx.font="12px Arial";
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillText(fmt(v),4,y(v)+4)}
+ ctx.strokeStyle="#164a52";ctx.lineWidth=2;ctx.beginPath();
+ history.forEach((p,i)=>i?ctx.lineTo(x(i),y(p[1])):ctx.moveTo(x(i),y(p[1])));ctx.stroke();
+ const originX=x(history.length-1);
+ for(const f of forecasts){
+  if(f.central==null)continue;
+  const fx=x(history.length-1+f.steps);
+  for(const[level,color]of[["95","rgba(8,113,106,.15)"],["80","rgba(8,113,106,.28)"],["50","rgba(8,113,106,.45)"]]){
+   const band=f.bands?.[level];if(!band)continue;
+   ctx.fillStyle=color;ctx.fillRect(Math.min(originX,fx)-3,y(band.high),Math.abs(fx-originX)+6,y(band.low)-y(band.high));
+  }
+  ctx.fillStyle="#8a4b08";ctx.beginPath();ctx.arc(fx,y(f.central),4,0,7);ctx.fill();
+  ctx.fillStyle="#263f4b";ctx.fillText(f.horizon,Math.min(fx-8,right-30),bottom+18);
+ }
+ if(history.length){ctx.fillStyle="#44565d";ctx.fillText(history[0][0],left,bottom+18);ctx.fillText(history.at(-1)[0],Math.max(left,originX-70),bottom+18)}
+}
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ publicationText[l].title,publicationText[l].intro+" "+publicationText[l].note);
+
+
+/* B27 scenario simulator: accounting simulation, not prediction. */
+const simulatorText={
+uz:{title:"Stsenariy simulyatori (hisob-kitob)",intro:"Bu ekonometrik prognoz emas, hisob-kitob simulyatsiyasi: L = C − R + A − P. Fiskal/TSA, FX/oltin xaridlari va naqd pul L ni birga-bir o‘zgartiradi; absorbsiya/proviziya faqat tarkibni almashtiradi, L o‘zgarmaydi. Zaxira bazasi tekshirilgan nusxada yo‘q — kiritilgan baza foydalanuvchi taxmini. UZONIA o‘tishi ham taxmin, baholangan sababiy ta’sir emas.",preset:"Stsenariy",baseline:"Baza",component:"Komponent",before:"Oldin, trln so‘m",after:"Keyin, trln so‘m",change:"O‘zgarish",csv:"Stsenariy CSV",png:"Stsenariy PNG",uzonia:"UZONIA stsenariysi, %",flags:"Ogohlantirishlar",invalid:"Kiritilgan qiymat chegaradan tashqari.",fields:{fiscal_tsa_tn:"Fiskal/TSA inyeksiya, trln",cash_change_tn:"Naqd pul o‘sishi, trln",fx_gold_tn:"FX/oltin xaridi, trln",absorption_change_tn:"Absorbsiya o‘zgarishi, trln",provision_change_tn:"Proviziya o‘zgarishi, trln",reserve_ratio_nc_percent:"Zaxira normasi MV, %",reserve_ratio_fx_percent:"Zaxira normasi XV, %",assumed_base_nc_tn:"Taxminiy baza MV, trln",assumed_base_fx_tn:"Taxminiy baza XV, trln",averaging_ratio:"O‘rtachalash koeffitsiyenti",policy_rate_percent:"Asosiy stavka, %",passthrough:"UZONIA o‘tish koeffitsiyenti (taxmin)",spread_shift_pp:"Spred siljishi, f.b. (taxmin)"},presets:{baseline:"Baza",fiscal_injection_10tn:"Fiskal inyeksiya +10 trln",cash_drain_5tn:"Naqd pul +5 trln",fx_gold_purchase_10tn:"FX/oltin xaridi +10 trln",absorption_10tn_reshuffle:"Absorbsiya +10 trln (almashtirish)",provision_10tn_reshuffle:"Proviziya +10 trln (almashtirish)",reserve_tightening_assumed_base:"Zaxira MV 4→5% (baza 400 trln taxmin)",policy_plus_1pp_assumed_passthrough:"Asosiy stavka +1 f.b. (o‘tish 0.8 taxmin)",custom:"Maxsus"}},
+en:{title:"Scenario simulator (accounting)",intro:"Accounting simulation, not an econometric prediction: L = C − R + A − P. Fiscal/TSA, FX/gold purchases and cash move L one-for-one; absorption/provision only reshuffle composition and leave L unchanged. The reservable base is not in the verified snapshot — any base entered is a user assumption. UZONIA pass-through is likewise assumed, not an estimated causal effect.",preset:"Scenario",baseline:"Baseline",component:"Component",before:"Before, trillion UZS",after:"After, trillion UZS",change:"Change",csv:"Scenario CSV",png:"Scenario PNG",uzonia:"UZONIA scenario, %",flags:"Flags",invalid:"An input is out of bounds.",fields:{fiscal_tsa_tn:"Fiscal/TSA injection, tn",cash_change_tn:"Cash increase, tn",fx_gold_tn:"FX/gold purchases, tn",absorption_change_tn:"Absorption change, tn",provision_change_tn:"Provision change, tn",reserve_ratio_nc_percent:"Reserve ratio NC, %",reserve_ratio_fx_percent:"Reserve ratio FX, %",assumed_base_nc_tn:"Assumed base NC, tn",assumed_base_fx_tn:"Assumed base FX, tn",averaging_ratio:"Averaging ratio",policy_rate_percent:"Policy rate, %",passthrough:"UZONIA pass-through (assumed)",spread_shift_pp:"Spread shift, pp (assumed)"},presets:{baseline:"Baseline",fiscal_injection_10tn:"Fiscal injection +10 tn",cash_drain_5tn:"Cash +5 tn",fx_gold_purchase_10tn:"FX/gold purchase +10 tn",absorption_10tn_reshuffle:"Absorption +10 tn (reshuffle)",provision_10tn_reshuffle:"Provision +10 tn (reshuffle)",reserve_tightening_assumed_base:"Reserve NC 4→5% (assumed base 400 tn)",policy_plus_1pp_assumed_passthrough:"Policy +1pp (pass-through 0.8 assumed)",custom:"Custom"}},
+ru:{title:"Симулятор сценариев (учётный)",intro:"Учётная симуляция, а не эконометрический прогноз: L = C − R + A − P. Фискальные/TSA, покупки FX/золота и наличность двигают L один к одному; абсорбция/предоставление только меняют состав, L не меняется. Резервная база отсутствует в проверенном снимке — введённая база является допущением пользователя. Переход в UZONIA также допущение, а не оценённый причинный эффект.",preset:"Сценарий",baseline:"База",component:"Компонент",before:"До, трлн сум",after:"После, трлн сум",change:"Изменение",csv:"CSV сценария",png:"PNG сценария",uzonia:"Сценарий UZONIA, %",flags:"Предупреждения",invalid:"Введённое значение вне границ.",fields:{fiscal_tsa_tn:"Фискальная/TSA инъекция, трлн",cash_change_tn:"Рост наличности, трлн",fx_gold_tn:"Покупки FX/золота, трлн",absorption_change_tn:"Изменение абсорбции, трлн",provision_change_tn:"Изменение предоставления, трлн",reserve_ratio_nc_percent:"Норма резервов НВ, %",reserve_ratio_fx_percent:"Норма резервов ИВ, %",assumed_base_nc_tn:"Допущенная база НВ, трлн",assumed_base_fx_tn:"Допущенная база ИВ, трлн",averaging_ratio:"Коэффициент усреднения",policy_rate_percent:"Основная ставка, %",passthrough:"Переход в UZONIA (допущение)",spread_shift_pp:"Сдвиг спреда, п.п. (допущение)"},presets:{baseline:"База",fiscal_injection_10tn:"Фискальная инъекция +10 трлн",cash_drain_5tn:"Наличность +5 трлн",fx_gold_purchase_10tn:"Покупка FX/золота +10 трлн",absorption_10tn_reshuffle:"Абсорбция +10 трлн (перераспределение)",provision_10tn_reshuffle:"Предоставление +10 трлн (перераспределение)",reserve_tightening_assumed_base:"Резерв НВ 4→5% (база 400 трлн, допущение)",policy_plus_1pp_assumed_passthrough:"Ставка +1 п.п. (переход 0.8, допущение)",custom:"Пользовательский"}}};
+let simulatorState={preset:"baseline",inputs:null};
+function simulatorW(){return simulatorText[lang]||simulatorText.uz}
+function simulatorDefaults(sim){
+ const b=sim.baseline;
+ return{fiscal_tsa_tn:0,cash_change_tn:0,fx_gold_tn:0,absorption_change_tn:0,provision_change_tn:0,
+  reserve_ratio_nc_percent:b.reserve_ratio_nc_percent,reserve_ratio_fx_percent:b.reserve_ratio_fx_percent,
+  assumed_base_nc_tn:0,assumed_base_fx_tn:0,averaging_ratio:b.averaging_ratio,
+  policy_rate_percent:b.policy_rate_percent,passthrough:0.8,spread_shift_pp:0};
+}
+function simulatorRun(sim,inputs){
+ const b=sim.baseline,bounds=sim.bounds,errors=[];
+ for(const[key,[lo,hi]]of Object.entries(bounds)){
+  const v=inputs[key];if(!Number.isFinite(v)||v<lo||v>hi)errors.push(key);
+ }
+ if(errors.length)return{status:"invalid_inputs",errors};
+ const ratioChanged=inputs.reserve_ratio_nc_percent!==b.reserve_ratio_nc_percent||
+  inputs.reserve_ratio_fx_percent!==b.reserve_ratio_fx_percent||inputs.averaging_ratio!==b.averaging_ratio;
+ const baseMissing=(inputs.reserve_ratio_nc_percent!==b.reserve_ratio_nc_percent&&inputs.assumed_base_nc_tn<=0)||
+  (inputs.reserve_ratio_fx_percent!==b.reserve_ratio_fx_percent&&inputs.assumed_base_fx_tn<=0);
+ let deltaR=0;
+ if(ratioChanged&&!baseMissing){
+  const oldR=b.averaging_ratio*(inputs.assumed_base_nc_tn*b.reserve_ratio_nc_percent+
+   inputs.assumed_base_fx_tn*b.reserve_ratio_fx_percent)/100;
+  const newR=inputs.averaging_ratio*(inputs.assumed_base_nc_tn*inputs.reserve_ratio_nc_percent+
+   inputs.assumed_base_fx_tn*inputs.reserve_ratio_fx_percent)/100;
+  deltaR=newR-oldR;
+ }
+ const C=b.C_tn+inputs.fiscal_tsa_tn-inputs.cash_change_tn+inputs.fx_gold_tn-
+  inputs.absorption_change_tn+inputs.provision_change_tn;
+ const R=b.R_tn+deltaR,A=b.A_tn+inputs.absorption_change_tn,P=b.P_tn+inputs.provision_change_tn;
+ const L=C-R+A-P,flags=[];
+ if(baseMissing)flags.push("reserve_base_assumption_missing_delta_r_excluded");
+ if(C<0)flags.push("negative_correspondent_infeasible");
+ if(A<0)flags.push("negative_absorption_infeasible");
+ if(P<0)flags.push("negative_provision_infeasible");
+ if(R<0)flags.push("negative_reserve_requirement_infeasible");
+ return{status:baseMissing?"partial_reserve_base_missing":"simulated",inputs,
+  components_tn:{C,R,A,P,L,excess_C_minus_R:C-R,net_operations_A_minus_P:A-P},
+  delta_L_tn:L-b.L_tn,delta_R_tn:deltaR,flags,
+  uzonia_scenario_percent:b.uzonia_percent+inputs.passthrough*(inputs.policy_rate_percent-b.policy_rate_percent)+inputs.spread_shift_pp,
+  waterfall:[["baseline_L",b.L_tn],["fiscal_tsa",inputs.fiscal_tsa_tn],["cash",-inputs.cash_change_tn],
+   ["fx_gold",inputs.fx_gold_tn],["reserve_requirement",-deltaR],
+   ["absorption_reshuffle",0],["provision_reshuffle",0],["scenario_L",L]]};
+}
+function appendScenarioSimulator(root){
+ const sim=DATA?.scenario_simulator;if(!sim?.baseline)return;
+ const panel=el("section",undefined,"panel");panel.id="simulatorPanel";root.append(panel);simulatorFill(panel);
+}
+function simulatorFill(panel){
+ const sim=DATA.scenario_simulator,w=simulatorW(),b=sim.baseline;
+ if(!simulatorState.inputs)simulatorState.inputs=simulatorDefaults(sim);
+ panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"),
+  el("p",w.baseline+": "+b.date+" · L = "+fmt(b.L_tn)+" · C "+fmt(b.C_tn)+" − R "+fmt(b.R_tn)+" + A "+fmt(b.A_tn)+" − P "+fmt(b.P_tn),"researchNote"));
+ const controls=el("div",undefined,"researchControls");
+ const pLabel=el("label",w.preset),pSelect=el("select");pSelect.id="simulatorPreset";pSelect.setAttribute("aria-label",w.preset);
+ for(const preset of sim.presets)pSelect.append(new Option(w.presets[preset.id]||preset.id,preset.id,false,preset.id===simulatorState.preset));
+ pSelect.append(new Option(w.presets.custom,"custom",false,simulatorState.preset==="custom"));
+ pSelect.onchange=()=>{
+  simulatorState.preset=pSelect.value;
+  if(pSelect.value!=="custom"){
+   const preset=sim.presets.find(p=>p.id===pSelect.value);
+   simulatorState.inputs={...simulatorDefaults(sim),...preset.inputs};
+  }
+  simulatorFill(panel)};
+ pLabel.append(pSelect);controls.append(pLabel);panel.append(controls);
+ const grid=el("div",undefined,"researchControls");grid.id="simulatorInputs";
+ for(const key of Object.keys(w.fields)){
+  const[lo,hi]=sim.bounds[key];
+  const label=el("label",w.fields[key]);
+  const range=el("input");range.type="range";range.min=lo;range.max=hi;
+  range.step=(hi-lo)>100?1:(hi-lo)>10?0.1:0.01;range.value=simulatorState.inputs[key];
+  range.setAttribute("aria-label",w.fields[key]);range.dataset.simField=key;
+  const number=el("input");number.type="number";number.min=lo;number.max=hi;number.step=range.step;
+  number.value=simulatorState.inputs[key];number.setAttribute("aria-label",w.fields[key]);
+  number.dataset.simNumber=key;
+  const update=value=>{simulatorState.inputs[key]=+value;simulatorState.preset="custom";simulatorFill(panel)};
+  range.onchange=()=>update(range.value);number.onchange=()=>update(number.value);
+  label.append(range,number);grid.append(label);
+ }
+ panel.append(grid);
+ const result=simulatorRun(sim,simulatorState.inputs);
+ if(result.status==="invalid_inputs"){panel.append(el("p",w.invalid,"researchNote"));return}
+ const canvas=el("canvas");canvas.id="simulatorChart";canvas.setAttribute("role","img");
+ canvas.setAttribute("aria-label",w.title);canvas.style.width="100%";canvas.style.height="240px";
+ panel.append(canvas);
+ const before={C:b.C_tn,R:b.R_tn,A:b.A_tn,P:b.P_tn,L:b.L_tn,
+  excess_C_minus_R:b.C_tn-b.R_tn,net_operations_A_minus_P:b.A_tn-b.P_tn};
+ const rows=Object.keys(before).map(key=>[key,fmt(before[key]),fmt(result.components_tn[key]),
+  fmt(result.components_tn[key]-before[key])]);
+ panel.append(compTable([w.component,w.before,w.after,w.change],rows,"simulatorTable"));
+ panel.append(el("p",w.uzonia+": "+fmt(result.uzonia_scenario_percent)+
+  (result.flags.length?" · "+w.flags+": "+result.flags.join(", "):""),"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="simulatorCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["baseline_date","component","before_tn","after_tn","change_tn","label"].join(",")];
+  for(const key of Object.keys(before))lines.push([b.date,key,before[key],result.components_tn[key],
+   result.components_tn[key]-before[key],"accounting_simulation_not_prediction"].map(q).join(","));
+  lines.push(["inputs",JSON.stringify(result.inputs),"","","","user_assumptions"].map(q).join(","));
+  dynDownload("LiquidityWatch-scenario.csv",lines.join("\n"))};
+ const png=el("button",w.png);png.type="button";png.id="simulatorPng";
+ png.onclick=()=>dynDownload("LiquidityWatch-scenario.png",canvas.toDataURL("image/png"));
+ const tools=el("div",undefined,"researchControls");tools.append(csv,png);panel.append(tools);
+ simulatorDraw(canvas,result);
+}
+function simulatorDraw(canvas,result){
+ const ratio=window.devicePixelRatio||1,width=canvas.clientWidth||800,height=240;
+ canvas.width=width*ratio;canvas.height=height*ratio;
+ const ctx=canvas.getContext("2d");ctx.scale(ratio,ratio);ctx.clearRect(0,0,width,height);
+ const steps=result.waterfall;let cumulative=steps[0][1];
+ const levels=[cumulative];
+ for(let i=1;i<steps.length-1;i++){cumulative+=steps[i][1];levels.push(cumulative)}
+ levels.push(steps.at(-1)[1]);
+ let lo=Math.min(...levels,0),hi=Math.max(...levels);const pad=(hi-lo)*0.1||1;lo-=pad;hi+=pad;
+ const left=54,right=width-14,top=14,bottom=height-42;
+ const y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+ const slot=(right-left)/steps.length;
+ ctx.strokeStyle="#9db3b8";ctx.fillStyle="#44565d";ctx.font="11px Arial";
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;ctx.beginPath();ctx.moveTo(left,y(v));ctx.lineTo(right,y(v));ctx.stroke();ctx.fillText(fmt(v),4,y(v)+4)}
+ let running=steps[0][1];
+ steps.forEach(([name,delta],i)=>{
+  const x=left+slot*i+4,barW=slot-8;
+  let start,end;
+  if(i===0||i===steps.length-1){start=0;end=delta;running=delta}
+  else{start=running;end=running+delta;running=end}
+  ctx.fillStyle=i===0||i===steps.length-1?"#164a52":delta>=0?"#08716a":"#a34a24";
+  ctx.fillRect(x,y(Math.max(start,end)),barW,Math.max(2,Math.abs(y(start)-y(end))));
+  ctx.fillStyle="#263f4b";
+  ctx.save();ctx.translate(x+barW/2,bottom+8);ctx.rotate(-0.5);ctx.textAlign="right";
+  ctx.fillText(name,0,0);ctx.restore();
+  ctx.fillText(fmt(i===0||i===steps.length-1?delta:delta),x,y(Math.max(start,end))-4);
+ });
+}
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ simulatorText[l].title,simulatorText[l].intro);
+
+
+/* B28 forecast operations: vintages, monitoring, degradation. */
+const operationsText={
+uz:{title:"Prognoz operatsiyalari va monitoring",intro:"Har bir reliz proyeksiyani yangilaydi: benchmarklar yangi originda qayta baholanadi, B25 tanlov qoidasi to‘liq qayta ishlaydi, murakkab model faqat shu qoidadan o‘tsa benchmarkni almashtiradi. Vintajlar arxivda saqlanadi; yetilgan vintajlar haqiqiy qiymatlar bilan solishtiriladi. Eskirgan yoki degradatsiyalangan vintaj bostiriladi, joriy deb qayta e’lon qilinmaydi.",state:"Holat",vintages:"Vintajlar",current:"Joriy vintaj",matured:"Yetilgan kataklar",degraded:"Degradatsiyalangan",target:"Ko‘rsatkich",horizon:"Gorizont",mae:"Realizatsiya MAE",coverage:"Realizatsiya 80% qamrov",verdict:"Xulosa",csv:"Operatsiyalar CSV",noMatured:"Hali yetilgan vintaj yo‘q: birinchi proyeksiya gorizonti tugamagan.",published:"e’lon qilingan",degraded_cells_present:"degradatsiyalangan kataklar bor",suppressed_no_eligible_cells:"mos katak yo‘q — bostirilgan",healthy:"sog‘lom",insufficient_matured_vintages:"yetilgan vintaj yetarli emas",degraded_suppress_recommended:"degradatsiya — bostirish tavsiya etiladi"},
+en:{title:"Forecast operations and monitoring",intro:"Every release refreshes the projection: benchmarks refit at the new origin, the B25 selection rule reruns in full, and a complex model replaces a benchmark only by passing that rule. Vintages are archived append-only; matured vintages are scored against actuals. A stale or degraded vintage is suppressed, never republished as current.",state:"State",vintages:"Vintages",current:"Current vintage",matured:"Matured cells",degraded:"Degraded",target:"Target",horizon:"Horizon",mae:"Realised MAE",coverage:"Realised 80% coverage",verdict:"Verdict",csv:"Operations CSV",noMatured:"No matured vintages yet: the first projection horizon has not elapsed.",published:"published",degraded_cells_present:"degraded cells present",suppressed_no_eligible_cells:"no eligible cells — suppressed",healthy:"healthy",insufficient_matured_vintages:"insufficient matured vintages",degraded_suppress_recommended:"degraded — suppression recommended"},
+ru:{title:"Операции и мониторинг прогноза",intro:"Каждый релиз обновляет проекцию: бенчмарки переоцениваются в новой точке отсчёта, правило выбора B25 перезапускается полностью, сложная модель заменяет бенчмарк только пройдя это правило. Винтажи архивируются без редактирования; созревшие винтажи сверяются с фактом. Устаревший или деградировавший винтаж подавляется и не публикуется как текущий.",state:"Состояние",vintages:"Винтажи",current:"Текущий винтаж",matured:"Созревшие ячейки",degraded:"Деградировавшие",target:"Показатель",horizon:"Горизонт",mae:"Реализованная MAE",coverage:"Реализованное покрытие 80%",verdict:"Вердикт",csv:"CSV операций",noMatured:"Созревших винтажей пока нет: горизонт первой проекции не истёк.",published:"опубликовано",degraded_cells_present:"есть деградировавшие ячейки",suppressed_no_eligible_cells:"нет допустимых ячеек — подавлено",healthy:"в норме",insufficient_matured_vintages:"недостаточно созревших винтажей",degraded_suppress_recommended:"деградация — рекомендуется подавление"}};
+function operationsW(){return operationsText[lang]||operationsText.uz}
+function appendForecastOperations(root){
+ const ops=DATA?.forecast_operations;if(!ops?.summary)return;
+ const w=operationsW(),panel=el("section",undefined,"panel");panel.id="operationsPanel";
+ panel.append(el("h2",w.title),el("p",w.intro,"researchNote"));
+ const s=ops.summary;
+ panel.append(el("p",w.state+": "+(w[s.state]||s.state)+" · "+w.vintages+": "+s.vintages+
+  " · "+w.current+": "+s.current_vintage_id+" · "+w.matured+": "+s.matured_cells+
+  " · "+w.degraded+": "+s.degraded_cells,"researchNote"));
+ const verdicts=ops.monitoring?.verdicts||[];
+ if(verdicts.length){
+  const rows=verdicts.map(v=>[v.id,v.horizon,v.matured,fmt(v.realised_mae),
+   v.realised_coverage_80==null?"—":(100*v.realised_coverage_80).toFixed(1)+"%",
+   w[v.verdict]||v.verdict]);
+  panel.append(compTable([w.target,w.horizon,w.matured,w.mae,w.coverage,w.verdict],rows,"operationsTable"));
+ }else panel.append(el("p",w.noMatured,"researchNote"));
+ const csv=el("button",w.csv);csv.type="button";csv.id="operationsCsv";
+ csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const lines=[["vintage_id","target_id","horizon","origin","actual_date","actual","central","error","covered_80","backtest_mae"].join(",")];
+  for(const m of ops.monitoring?.matured||[])lines.push([m.vintage_id,m.id,m.horizon,m.origin,
+   m.actual_date,m.actual,m.central,m.error,m.covered?.["80"],m.backtest_mae].map(q).join(","));
+  dynDownload("LiquidityWatch-forecast-operations.csv",lines.join("\n"))};
+ const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
+ root.append(panel);
+}
+for(const l of["uz","en","ru"])methodText[l].formulas.push(
+ operationsText[l].title,operationsText[l].intro);
+
 
 const layoutText={
 uz:{groups:["Bosh sahifa","Pul bozori","Likvidlik","Siyosat","Tadqiqot","Hisobotlar","Metodologiya"],
@@ -1410,7 +1992,7 @@ identified:"Aniqlangan avtonom omillar",residual:"Qoldiq (tushuntirilmagan qism)
 driversNote:"Byudjet, naqd pul va qimmatli qog‘ozlar bo‘yicha e’lon qilingan ishorali hissalar; FX va oltin bo‘yicha ishorali oqim mavjud emas, shuning uchun hisob qisman.",
 quarter:"Chorak",benchmark:"Rasmiy o‘rtacha, trln so‘m",recon:"Solishtirish holati",
 reconStatus:{reconciled_provisional:"mos (shartli)",close:"yaqin",unresolved:"aniqlanmagan",reconciled:"mos"},
-outlookText:"Prognoz mavjud emas: model hali tekshirilmagan, shuning uchun kelajak qiymatlar e’lon qilinmaydi.",
+outlookText:"Prognoz e’lon qilinmaydi: faqat imkoniyat auditi; kelajak qiymatlar B25/B26 tekshiruvidan oldin ko‘rsatilmaydi.",
 indicators:"ko‘rsatkich",dailyThrough:"Kunlik ma’lumotlar",samples:"namuna tekshiruvi",generated:"Nusxa yaratilgan",
 toLiquidity:"Likvidlik bo‘limi",toReports:"Hisobotlar",toMethods:"Metodologiya",source:"Manba",trln:"trln so‘m",pp:"f.b.",reserveNC:"Zaxira talabi: milliy valyuta",reserveFX:"Zaxira talabi: xorijiy valyuta",averaging:"O‘rtachalash koeffitsiyenti",bn:"mlrd so‘m"},
 en:{current:"Current conditions",structural:"Structural liquidity",momentum:"Momentum and funding pressure",stance:"Policy stance",drivers:"Drivers",history:"History: quarterly-average structural liquidity",outlook:"Outlook",quality:"Data quality and freshness",
@@ -1425,7 +2007,7 @@ identified:"Identified autonomous factors",residual:"Residual (unexplained part)
 driversNote:"Signed contributions stated by CBU for budget, cash and securities; signed FX and gold-net flows are unavailable, so the account is partial.",
 quarter:"Quarter",benchmark:"Official average, trillion UZS",recon:"Reconciliation status",
 reconStatus:{reconciled_provisional:"reconciled (provisional)",close:"close",unresolved:"unresolved",reconciled:"reconciled"},
-outlookText:"No forecast published: models are not yet validated, so no future values are shown.",
+outlookText:"No forecast published: feasibility audit only; no future values before B25/B26 validation.",
 indicators:"indicators",dailyThrough:"Daily data through",samples:"sample checks",generated:"Snapshot generated",
 toLiquidity:"Liquidity section",toReports:"Reports",toMethods:"Methodology",source:"Source",trln:"trillion UZS",pp:"pp",reserveNC:"Reserve requirement: national currency",reserveFX:"Reserve requirement: foreign currency",averaging:"Reserve averaging ratio",bn:"bn UZS"},
 ru:{current:"Текущие условия",structural:"Структурная ликвидность",momentum:"Динамика и давление финансирования",stance:"Позиция денежно-кредитной политики",drivers:"Факторы",history:"История: квартальная средняя структурная ликвидность",outlook:"Прогноз",quality:"Качество и актуальность данных",
@@ -1440,7 +2022,7 @@ identified:"Выявленные автономные факторы",residual:"
 driversNote:"Знаковые вклады, опубликованные ЦБ по бюджету, наличности и ценным бумагам; знаковые потоки FX и золота недоступны, поэтому счёт частичный.",
 quarter:"Квартал",benchmark:"Официальная средняя, трлн сум",recon:"Статус сверки",
 reconStatus:{reconciled_provisional:"сверено (предварительно)",close:"близко",unresolved:"не разрешено",reconciled:"сверено"},
-outlookText:"Прогноз не публикуется: модели ещё не проверены, поэтому будущие значения не показываются.",
+outlookText:"Прогноз не публикуется: только аудит возможности; будущие значения — после проверки B25/B26.",
 indicators:"показателей",dailyThrough:"Дневные данные до",samples:"выборочных проверок",generated:"Снимок создан",
 toLiquidity:"Раздел ликвидности",toReports:"Отчёты",toMethods:"Методология",source:"Источник",trln:"трлн сум",pp:"п.п.",reserveNC:"Резервное требование: национальная валюта",reserveFX:"Резервное требование: иностранная валюта",averaging:"Коэффициент усреднения",bn:"млрд сум"}};
 function renderHome(land,lt){
@@ -1544,7 +2126,16 @@ function renderHome(land,lt){
     el("td",w.reconStatus[q.status]||q.status));tb.append(tr)}
   tw.append(tb);hist.insertBefore(tw,hist.querySelector(".home-link"))}
  nodes.push(hist);
- nodes.push(section(w.outlook,null,w.outlookText));
+ const feasSum=DATA?.forecast_feasibility?.summary;
+ const pub=DATA?.forecast_publication;
+ if(pub?.forecasts?.some(f=>f.status==="published")){
+  const cards=pub.forecasts.filter(f=>f.status==="published").map(f=>
+   card(compName(f)+" · "+f.horizon,fmt(f.central),compUnit(f.unit),
+    f.origin+" → "+f.estimated_target_date+" · 80%: "+fmt(f.bands["80"].low)+" – "+fmt(f.bands["80"].high),null));
+  nodes.push(section(w.outlook,cards,publicationW().intro,[8,lt.groups[4]]));
+ }else{
+  nodes.push(section(w.outlook,null,w.outlookText+(feasSum?" ("+feasSum.targets+" · "+feasSum.go_research+"/"+feasSum.conditional_research+"/"+feasSum.no_go+")":""),[8,lt.groups[4]]));
+ }
  nodes.push(section(w.quality,[
   card(w.indicators,regSum?fmt(regSum.indicators):"—","",
    Object.entries(byStatus).map(([k,v])=>(freshnessText[lang]?.statuses?.[k]||k)+": "+v).join(" · ")||null,null),
@@ -1614,7 +2205,7 @@ function dynSeriesFor(){
 
 function render(){E("freshness").hidden=true;E("backExplore")?.remove();document.documentElement.lang=lang;E("subtitle").textContent=t("sub");E("eyebrow").textContent=t("private");E("title").textContent=t("titles")[tab];E("periodLabel").textContent=t("period");E("tableTitle").textContent=t("table");E("note").textContent=t("note");
 const lt=layoutText[lang]||layoutText.uz,grp=groupOf();
-E("nav").replaceChildren(...lt.groups.map((x,i)=>{let b=el("button",x);b.role="tab";b.setAttribute("aria-selected",i===grp);b.onclick=()=>{curGroup=i;goTab(GROUPS[i].tabs[0])};return b}));
+E("nav").replaceChildren(...lt.groups.map((x,i)=>{let b=el("button",x);b.role="tab";b.tabIndex=i===grp?0:-1;b.setAttribute("aria-selected",i===grp);b.onclick=()=>{curGroup=i;goTab(GROUPS[i].tabs[0])};return b}));
 const sub=E("subnav"),g=GROUPS[grp];
 if(g.sub){sub.hidden=false;sub.replaceChildren(...g.tabs.map((ti,i)=>{let b=el("button",lt.sub[g.sub][i]);b.setAttribute("aria-pressed",ti===tab);b.onclick=()=>goTab(ti);return b}))}else{sub.hidden=true;sub.replaceChildren()}
 const land=E("landing");
@@ -1650,14 +2241,14 @@ function draw(ss,c=E("plot"),scale=null,marks=[]){
  const all=ss.flatMap(x=>x.points.filter(p=>p[1]!=null));
  ctx.font="12px system-ui, sans-serif";
  if(!all.length){ctx.fillStyle="#64747b";ctx.fillText(t("nodata"),l,30);c._dynGeom=null;return}
- let x0=Math.min(...all.map(x=>Date.parse(x[0]))),x1=Math.max(...all.map(x=>Date.parse(x[0])));
+ const _pc=new Map(),P=d=>{let v=_pc.get(d);if(v==null){v=Date.parse(d);_pc.set(d,v)}return v};let x0=Infinity,x1=-Infinity;for(const x of all){const v=P(x[0]);if(v<x0)x0=v;if(v>x1)x1=v}
  if(x0===x1){x0-=86400000;x1+=86400000}
  const rangeOf=vals=>{let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=1;hi+=1}const m=(hi-lo)*.08;return[lo-m,hi+m]};
  const leftVals=scale||ss.filter(x=>x.axis!==1||!hasRight).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
  const[lo,hi]=rangeOf(leftVals.length?leftVals:all.map(x=>x[1]));
  const rightVals=ss.filter(x=>x.axis===1).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
  const[rlo,rhi]=hasRight&&rightVals.length?rangeOf(rightVals):[lo,hi];
- const X=d=>l+(Date.parse(d)-x0)/(x1-x0)*(w-l-pr);
+ const X=d=>l+(P(d)-x0)/(x1-x0)*(w-l-pr);
  const Y=(v,axis)=>top+(((axis===1&&hasRight?rhi:hi)-v)/((axis===1&&hasRight?rhi-rlo:hi-lo)))*(h-top-b);
  for(let i=0;i<=4;i++){const y=top+(h-top-b)*i/4;ctx.strokeStyle="#e3e6e2";ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-pr,y);ctx.stroke();
   ctx.fillStyle="#64747b";ctx.textAlign="right";ctx.fillText(fmt(hi-(hi-lo)*i/4),l-6,y+4);
@@ -1668,11 +2259,13 @@ function draw(ss,c=E("plot"),scale=null,marks=[]){
   const near=allDates.reduce((a,d)=>Math.abs(Date.parse(d)-target)<Math.abs(Date.parse(a)-target)?d:a,allDates[0]);
   ctx.fillText(labelOf.get(near)||new Date(target).toISOString().slice(0,10),xx,h-10)}
  ctx.save();ctx.strokeStyle="#916323";ctx.setLineDash([4,3]);
- for(const[day]of marks){if(Date.parse(day)<x0||Date.parse(day)>x1)continue;ctx.beginPath();ctx.moveTo(X(day),top);ctx.lineTo(X(day),h-b);ctx.stroke()}
+ for(const[day]of marks){if(P(day)<x0||P(day)>x1)continue;ctx.beginPath();ctx.moveTo(X(day),top);ctx.lineTo(X(day),h-b);ctx.stroke()}
  ctx.restore();
  ss.forEach((x,i)=>{ctx.strokeStyle=x.color||colors[i%colors.length];ctx.fillStyle=x.color||colors[i%colors.length];ctx.lineWidth=1.9;
   ctx.setLineDash(x.dash?[6,4]:[]);ctx.beginPath();let prev=false;
-  for(const[d,v]of x.points){if(v==null){prev=false;continue}const px=X(d),py=Y(v,x.axis);if(prev)ctx.lineTo(px,py);else ctx.moveTo(px,py);prev=true}
+  const bucket=Math.max(1,Math.floor(x.points.length/Math.max(50,(w-l-pr)*2)));let pts=x.points;
+   if(bucket>1){pts=[];for(let i=0;i<x.points.length;i+=bucket){const seg=x.points.slice(i,i+bucket).filter(p=>p[1]!=null);if(!seg.length){pts.push([x.points[i][0],null]);continue}let mn=seg[0],mx=seg[0];for(const p of seg){if(p[1]<mn[1])mn=p;if(p[1]>mx[1])mx=p}pts.push(seg[0]);if(mn!==seg[0])pts.push(mn);if(mx!==seg[0]&&mx!==mn)pts.push(mx);if(seg.at(-1)!==seg[0])pts.push(seg.at(-1))}}
+   for(const[d,v]of pts){if(v==null){prev=false;continue}const px=X(d),py=Y(v,x.axis);if(prev)ctx.lineTo(px,py);else ctx.moveTo(px,py);prev=true}
   ctx.stroke();ctx.setLineDash([]);
   const valid=x.points.filter(p=>p[1]!=null);
   if(valid.length===1){ctx.beginPath();ctx.arc(X(valid[0][0]),Y(valid[0][1],x.axis),3,0,2*Math.PI);ctx.fill()}});
@@ -1717,15 +2310,18 @@ function uzScript(value,script){
  if(typeof value!=="string")return Array.isArray(value)?value.map(x=>uzScript(x,script)):Object.fromEntries(Object.entries(value).map(([k,x])=>[k,uzScript(x,script)]));
  const alphabet="abdefghijklmnopqrstuvxyz",letters="абдефгҳижклмн опқрстувхйз".replace(" ","");
  return value.replace(/[A-Za-z‘’]+/g,word=>{
- if(/^(?:UZONIA|REPO|CSV|JSON|PDF|Excel|UTC|RemitWatch|LiquidityWatch|Pearson|X|Y|A|B|Q|UZ)$/.test(word))return word;
- if(script==="uz-Latn")return word.replace(/O‘/g,"Ö").replace(/o‘/g,"ö").replace(/G‘/g,"Ğ").replace(/g‘/g,"ğ").replace(/SH|Sh/g,"Ş").replace(/sh/g,"ş").replace(/Ch/g,"Ç").replace(/ch/g,"ç");
+ if(/^(?:UZONIA|REPO|CSV|JSON|PDF|Excel|UTC|RemitWatch|LiquidityWatch|Pearson|HHI|UZS|USD|cbu|uz|X|Y|L|C|R|A|B|P|Q|UZ)$/.test(word))return word;
+ if(script==="uz-Latn"){const out=word.replace(/O‘/g,"Ö").replace(/o‘/g,"ö").replace(/G‘/g,"Ğ").replace(/g‘/g,"ğ").replace(/SH|Sh/g,"Ş").replace(/sh/g,"ş").replace(/CH|Ch/g,"Ç").replace(/ch/g,"ç");return word.length>1&&word===word.toUpperCase()?out.toUpperCase():out}
  if(word==="AQSH")return "АҚШ";
+ if(/^MB[a-z]/.test(word))return "МБ"+uzScript(word.slice(2),script);
  const lower=word.toLowerCase().replace(/o‘/g,"ў").replace(/g‘/g,"ғ").replace(/sh/g,"ш").replace(/ch/g,"ч").replace(/’/g,"ъ").replace(/byulleten/g,"бюллетень").replace(/еньlar/g,"енlar").replace(/valyuta/g,"валюта").replace(/inflyatsiya/g,"инфляция").replace(/korrelatsiya/g,"корреляция").replace(/konsentratsiya/g,"концентрация").replace(/operatsiya/g,"операция").replace(/koeffitsiyent/g,"коэффициент").replace(/inersiya/g,"инерция").replace(/persentil/g,"перцентиль").replace(/meъyor/g,"меъёр").replace(/yo(?!‘)/g,"ё").replace(/ya/g,"я").replace(/yu/g,"ю").replace(/ye/g,"е").replace(/^e/g,"э").replace(/[a-z]/g,c=>letters[alphabet.indexOf(c)]||c);
+ if(word.length>1&&word===word.toUpperCase())return lower.toUpperCase();
  return /^[A-Z]/.test(word)?lower[0].toUpperCase()+lower.slice(1):lower
  })
 }
+const I18N={I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText,comparisonText,downloadText,forecastText,benchmarkText,modelText,backtestText,publicationText,simulatorText,operationsText};
 for(const id of ["uz-Cyrl","uz-Latn"]){
- for(const dict of [I,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText,comparisonText])dict[id]=uzScript(dict.uz,id)
+ for(const dict of Object.values(I18N))dict[id]=uzScript(dict.uz,id)
 }
 function setLanguage(id){
  lang=id;E("lang").value=id;E("lang").title=E("lang").selectedOptions[0].textContent;E("nav").setAttribute("aria-label",({uz:"Bo‘limlar","uz-Cyrl":"Бўлимлар","uz-Latn":"Bölimlar",en:"Sections",ru:"Разделы"})[id]);
@@ -1735,5 +2331,9 @@ function setLanguage(id){
 }
 lang="uz-Latn";
 try{const saved=localStorage.getItem("lw-language");if([...E("lang").options].some(o=>o.value===saved))lang=saved}catch{}
-E("lang").onchange=e=>setLanguage(e.target.value);let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(render,80)});setLanguage(lang);
+E("lang").onchange=e=>setLanguage(e.target.value);let resize,lastW=innerWidth;window.addEventListener("resize",()=>{if(Math.abs(innerWidth-lastW)<2)return;lastW=innerWidth;clearTimeout(resize);resize=setTimeout(render,80)},{passive:true});
+for(const id of["nav","subnav"])E(id).addEventListener("keydown",e=>{const bs=[...E(id).querySelectorAll("button")],i=bs.indexOf(document.activeElement);if(i<0)return;let j=null;if(e.key==="ArrowRight")j=(i+1)%bs.length;else if(e.key==="ArrowLeft")j=(i-1+bs.length)%bs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=bs.length-1;if(j!=null){e.preventDefault();bs.forEach((b,k)=>b.tabIndex=k===j?0:-1);bs[j].focus();bs[j].click();requestAnimationFrame(()=>{const nb=E(id).querySelectorAll("button")[j];if(nb){nb.tabIndex=0;nb.focus()}})}});
+new MutationObserver(()=>{document.querySelectorAll("th:not([scope])").forEach(th=>th.scope="col");document.querySelectorAll(".wf-detail:not([aria-live])").forEach(x=>x.setAttribute("aria-live","polite"))}).observe(document.querySelector("main"),{childList:true,subtree:true});
+const _setLanguage=setLanguage;setLanguage=function(id){_setLanguage(id);E("skipLink").textContent={uz:"Mazmunga o‘tish","uz-Cyrl":"Мазмунга ўтиш","uz-Latn":"Mazmunga ötiş",en:"Skip to content",ru:"Перейти к содержимому"}[id]||"Skip to content"};
+setLanguage(lang);
 </script></body></html>

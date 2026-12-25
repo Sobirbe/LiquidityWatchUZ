@@ -81,3 +81,26 @@ python -m liquiditywatch.release_package verify path/to/package \
   `previous_release.snapshot_sha256` identifies the baseline), then run
   dashboard publication and the public monitor. Record the incident and
   the revision-log diff in `PROJECT_PROGRESS.md`.
+
+## Failure matrix (B32 chaos tests)
+
+Every case asserts the production package stays byte-identical:
+
+| Failure | Behaviour |
+|---|---|
+| Timeout / DNS / connection reset | Bounded retries (jittered backoff), then fail closed; persistence never runs |
+| HTTP 429 / 5xx | Retry honouring capped `Retry-After`; 4xx other than 408/425/429 fail immediately |
+| Truncated XLSX, HTML-as-XLSX, PDF-as-XLSX, empty body | Candidate quarantined with reason; verified baseline preserved |
+| Duplicate conflicting / future-dated rows | Quarantined/excluded, never averaged or zero-filled |
+| Stale snapshot / stale daily source / future timestamp | Public monitor fails loudly (freshness is not silently accepted) |
+| Partial deploy (persisted, not deployed) | Monitor hash mismatch detects it; dashboard publication republishes verified snapshot |
+| Empty/shrunken candidate | Release validation rejects coverage/schema/key regression vs baseline |
+| Corrupt candidate package | Atomic staging verify rejects; no staging residue; promotion keeps backup |
+
+Diagnostics are structured and bounded (`failure_diagnostic`: stage, error
+type, redacted/truncated message incl. `Authorization: Bearer …` and URL
+query strings, `production_preserved: true`). Notifications ride on GitHub
+Actions failure emails and the public-monitor workflow; adding a separate
+alert channel or schedule requires a workflow-file change by the repository
+owner (the Muse GitHub App cannot write workflow files) — documented, not
+silently assumed.
