@@ -81,7 +81,7 @@ work only.
 | B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
 | B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
-| B10 | Tested | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed locally. Next: B11 autonomous factor database. |
+| B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
 | B11–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -400,7 +400,9 @@ work only.
   `docs/STRUCTURAL_LIQUIDITY_METHOD.md`, `docs/methodology.md`, `README.md`,
   `PROJECT_PROGRESS.md`. No workflow files touched.
 - Base commit: `521b38d1acfff2e4cf9316b4db170df97a7d36da` (B09 progress
-  merge). Implementation/merge/release SHAs recorded after shipping.
+  merge); implementation commit
+  `88c1db6266038be42fe8f281e5c0fcd9a0bbf92d`; PR #20 merged as
+  `eaaa178676d25cd0a94ada4c30b2f6b09f31f6db`.
 - Criteria stated before judging: reconciled |difference| ≤ 0.05 trillion
   UZS (half official rounding), close ≤ max(0.15, 0.5% of benchmark),
   otherwise unresolved; certified mean below 90% of published days is
@@ -431,6 +433,12 @@ work only.
 - Sprint 2 gate: identity synthetic cases, missing/quarantine null
   propagation, coverage accounting and benchmark reconciliation tests
   pass; official/derived/provisional/unavailable distinguished in
-  snapshot, manifest, dashboard and CSV. Full local suite and JS syntax
-  recorded after final run.
+  snapshot, manifest, dashboard and CSV. Full local suite 99 tests
+  passed; dashboard JS syntax checked.
+- Deployment verification: main release `lw-6229d0e19d05aae17eef`
+  generated 2026-12-25T09:16:35Z, persisted public-data
+  `3acf6839bcbf5b9d3c7207cb74214f5b0520c9b4`; snapshot/index hashes match
+  manifest; public monitor passed against live Pages (daily through
+  2026-12-24, 50/50 samples, registry 55, reconciliation 7 quarters:
+  5 reconciled provisional, 1 close, 1 unresolved).
 - Next actionable task: B11 autonomous factor database.
