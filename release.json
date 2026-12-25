@@ -1,49 +1,49 @@
 {
-  "generated_at": "2026-12-24T19:42:39.251872+00:00",
+  "generated_at": "2026-12-25T05:14:40.519050+00:00",
   "files": {
-    "snapshot.json": "655add13e86143d9b7598c2ea3876db8fcbeab3459906aed3d1e523cb40c4879",
-    "index.html": "ecca94274817f093f1e07bd6254b9877bdbceeb4fcfda2abc419c025fbb87b2d"
+    "snapshot.json": "8357532d81d7a2adeb3bb72860c250d5a5dd542eb737c93b25de2ea0e756b037",
+    "index.html": "57807f385c79816ba4f5bbd9c2d9d90bd2d4665462f1095a799f051a992509f8"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-24T19:42:39.251872+00:00",
+    "generated_at": "2026-12-25T05:14:40.519050+00:00",
     "daily": [
       {
         "source": "uzonia",
-        "sha256": "3ccf73b18817b28a3591d3f549f3b7b39843035a81508415f4a3047866908279",
-        "dates": 1239,
+        "sha256": "cc80d69d64ec1005a48b6100eedb8905854ae54d8bd5db52aac33c093acd3e51",
+        "dates": 1240,
         "first": "2022-01-05",
-        "last": "2026-12-23",
+        "last": "2026-12-24",
         "issues": 42,
         "quarantines": 0,
         "sample_matches": 13
       },
       {
         "source": "interbank_deposits",
-        "sha256": "3436a9ab665442ea4d7d89eb42951cb1e6db9e3df3d87ed56613484a2045a797",
-        "dates": 737,
+        "sha256": "16b330cd5ce3f7947e9fe6efb1bc1228aa202ae27be5883672aa786b972ff548",
+        "dates": 738,
         "first": "2024-01-03",
-        "last": "2026-12-23",
+        "last": "2026-12-24",
         "issues": 11,
         "quarantines": 1,
         "sample_matches": 12
       },
       {
         "source": "interbank_repo",
-        "sha256": "425cdf14cc12449752f18b3ba033b67b790dd1c6aa87c6b35d0248efb3638d28",
-        "dates": 733,
+        "sha256": "e214427a5d8994f697d4cd1e603da727c97a52028481df04c6a91bd403310fbc",
+        "dates": 734,
         "first": "2024-01-05",
-        "last": "2026-12-23",
+        "last": "2026-12-24",
         "issues": 4,
         "quarantines": 2,
         "sample_matches": 12
       },
       {
         "source": "aggregate_liquidity",
-        "sha256": "3ea7c03712cb55110e8facb42ae3966c26e81855f459d67735d841230831382b",
-        "dates": 730,
+        "sha256": "181d6229fa1790d74c4cc9b658ea95ca0c016679228c5524dadcca221af40269",
+        "dates": 731,
         "first": "2024-01-03",
-        "last": "2026-12-23",
+        "last": "2026-12-24",
         "issues": 9,
         "quarantines": 9,
         "sample_matches": 13
@@ -106,13 +106,29 @@
           "url": "https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx",
           "sha256": "e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6"
         }
-      ]
+      ],
+      "bulletin_discovery": {
+        "status": "validated",
+        "discovered_at": "2026-12-25T05:14:13.299359+00:00",
+        "candidate_count": 1,
+        "validated_candidate_count": 1,
+        "quarantined": [],
+        "title": "Statistical bulletin of the Central bank - first half of 2026",
+        "page_url": "https://cbu.uz/en/statistics/buleten/4696524/",
+        "reporting_end": "2026-06-01",
+        "url": "https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx",
+        "sha256": "e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6",
+        "duplicate_validated_urls": [],
+        "discovered_editions": 36,
+        "listing_quarantined": [],
+        "change": "unchanged"
+      }
     },
     "policy": {
       "url": "https://cbu.uz/upload/medialibrary/479/szj8z2sr5oanndna0npgsw6r0xcyi67u/asosiy_stavka.xlsx",
       "sha256": "683f28b467e9760457aba921f13096a634cef5b91baea1b7879b7a9b955209b6",
       "first": "1994-05-02",
-      "last": "2026-12-24",
+      "last": "2026-12-25",
       "intervals": 34,
       "gaps": [],
       "sheet_matches": 4,
