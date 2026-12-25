@@ -76,7 +76,8 @@ work only.
 | B02 | Deployed and verified | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
 | B03 | Deployed and verified | Idempotent revision-preserving reconciliation: observation_revision provenance (period, indicator, original/revised, publication/reporting dates, retrieval, URL/hash, reason, status), historical_current view, newer-edition precedence, same-edition conflicts quarantined, older editions superseded, missing periods preserved, rounding-compatible PDF/XLSX preserved without replacing print, transactional imports. Next after shipping: B04. |
 | B04 | Deployed and verified | Automatic discovery/extraction of official CBU Money Market and Liquidity Reviews (2025Q1–2026Q3, 141 validated observations): structural liquidity, reserve averaging, correspondent balances, excess liquidity, net policy position, deposit/repo/intraday operations, interbank turnover, concentration/HHI, budget/cash/government-securities/gold/FX autonomous factors where stated. Measure types separated (quarterly-average stock/daily balance, cumulative quarterly flow/volume, end-period); page references, evidence, SHA-256 provenance; conflicts and arithmetic failures quarantined; missing fields unavailable, never zero. Release import with baseline preservation on source failure; snapshot/catalogue integration. Next: B05 CBUSS compatibility. |
-| B05–B34 | Pending | Proceed in sprint order after B03; no implementation claimed yet. |
+| B05 | Tested | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
+| B06–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -155,3 +156,39 @@ work only.
   English full reviews on the official archive are processed; monthly-only
   values are never promoted to quarterly measures.
 - Next actionable task: B05 CBUSS compatibility.
+
+### B05 increment record
+
+- Modified: `liquiditywatch/cbuss.py` (new), `liquiditywatch/release.py`,
+  `tests/test_cbuss.py` (new), `docs/SOURCE_REGISTRY_3.1.csv`,
+  `docs/DATA_INVENTORY_3.1.csv`, `docs/DATA_REFRESH_POLICY.md`, `README.md`,
+  `PROJECT_PROGRESS.md`.
+- Base commit: `96533995fbcf7de2b9e977c6a05bdaa3e330287d` (B04 progress merge);
+  implementation/merge SHAs recorded after shipping.
+- Official evidence checked 2026-12-25:
+  https://cbu.uz/en/press_center/releases/5096992/ states CBUSS launched in
+  September 2026, presents statistical-bulletin data for macroeconomic and
+  monetary indicators, Central Bank instruments, financial markets, credit
+  institutions and payment systems; DataBank compares up to ten same-unit
+  indicators; selected data download in Excel/CSV; publication calendar shows
+  each table's next update; metadata covers definition, methodology, source
+  and update frequency; monthly/quarterly indicators update at their own
+  frequency. The announcement documents no public API or endpoint.
+- Genuine direct-access check 2026-12-25: https://cbuss.uz/robots.txt and
+  https://cbuss.uz/ closed the connection without an HTTP response from this
+  environment; a site-restricted web search returned no indexed CBUSS pages.
+  Therefore catalogue contents, historical coverage, calendar entries,
+  metadata records and export schemas are **not directly verified**.
+- Implementation: strict announced-origin/redirect validation, robots-first
+  single-attempt probe, 10-second timeout, 1 MB cap, homepage parser for
+  DataBank/calendar/metadata/download/auth/JS-shell signals, off-origin link
+  quarantine, release-manifest compatibility report, and validation that
+  CBUSS remains `not_integrated` with `cbu_bulletin_fallback` production
+  source. No CBUSS observations are imported and no endpoint is invented.
+- Tests: targeted CBUSS/release suite passed (11 tests); full unit suite passed (63 tests).
+- Limitations/blocker: direct access unavailable from the checking
+  environment; if GitHub release runners also cannot reach CBUSS, the probe
+  will keep recording `unavailable` while production data remain bulletin-
+  based. A future accessible catalogue requires shadow export validation
+  (schema, units, dates, definitions and bulletin overlap) before any switch.
+- Next actionable task: B06 indicator-specific freshness monitoring.

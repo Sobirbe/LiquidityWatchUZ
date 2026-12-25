@@ -20,6 +20,7 @@ from liquiditywatch.bulletin_discovery import (
 from liquiditywatch.policy import import_policy
 from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
 from liquiditywatch.diagnostics import diagnose
+from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
 
 HISTORICAL={"historical/monthly:"+name for name in ("turnover_bn_uzs","weighted_rate_percent","outstanding_bn_uzs")}
@@ -80,6 +81,10 @@ def validate(data,previous=None,today=None):
             raise ValueError(f"Invalid quarterly review value: {key}")
     if previous and len(reviews)<len(previous.get("quarterly_reviews",[])):
         raise ValueError("Quarterly review coverage regressed")
+    cbuss=data.get("release",{}).get("cbuss_compatibility")
+    if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
+                              cbuss.get("integration")!="not_integrated"):
+        raise ValueError("CBUSS must remain unintegrated until exports are validated")
     return True
 
 def read_previous(path):
@@ -174,6 +179,13 @@ def build(root,output,previous=None,full=False):
                       "reason":f"{type(exc).__name__}: {exc}",
                       "preserved_observations":len(baseline.get("quarterly_reviews",[])) if baseline else 0}
     print(json.dumps({"liquidity_reviews":{k:review_audit.get(k) for k in ("status","editions_discovered","latest_quarter","reason")}}),flush=True)
+    try:
+        cbuss_audit=probe_cbuss()
+    except Exception as exc:  # Monitoring must never break verified production data.
+        cbuss_audit={"status":"unavailable","production_source":"cbu_bulletin_fallback",
+                     "integration":"not_integrated",
+                     "reason":f"probe failed: {type(exc).__name__}: {exc}"}
+    print(json.dumps({"cbuss_compatibility":{k:cbuss_audit.get(k) for k in ("status","production_source","integration","reason")}}),flush=True)
     data=load_data(root/"observations.sqlite")
     if review_audit["status"]=="unavailable" and baseline is not None:
         data["quarterly_reviews"]=copy.deepcopy(baseline.get("quarterly_reviews",[]))
@@ -182,7 +194,8 @@ def build(root,output,previous=None,full=False):
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
-          "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit}
+          "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,
+          "cbuss_compatibility":cbuss_audit}
     data["release"]=meta
     validate(data,baseline)
     output=Path(output);output.mkdir(parents=True,exist_ok=False)

@@ -7,7 +7,7 @@ monthly_interbank,CBU,monthly,2017-01,2026-06,114,months,manifest_verified,P0,In
 policy_rate,CBU,interval,1994-05-02,2026-12-23,34,intervals,manifest_verified,P0,Four disputed spans excluded
 concentration,CBU,quarterly,2025-Q1,2026-Q3,7,quarters,progress_documented,P1,Top-three shares only
 remittances,CBU via RemitWatch,monthly,2019-01,2026-09,93,months,progress_documented,P1,Pinned snapshot
-cbuss_catalogue,CBUSS,unknown,,,,,unverified,P0,Direct catalogue and exports not inspected
+cbuss_catalogue,CBUSS,monthly_and_quarterly_announced,,,,,announced_not_directly_verified,P0,Direct access unavailable on 2026-12-25; historical coverage and export schemas unverified; bulletin fallback retained
 fiscal_deposits,CBU or CBUSS,unknown,,,,,candidate,P0,Verify definitions and history
 central_bank_balance_sheet,CBU or CBUSS,unknown,,,,,candidate,P0,Verify stocks and valuation effects
 policy_corridor,CBU,unknown,,,,,candidate,P0,Verify effective dates and instruments

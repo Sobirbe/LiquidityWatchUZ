@@ -1,6 +1,6 @@
 source_id,url,scope,status,next_action
-cbuss,https://cbuss.uz/,Monthly and quarterly statistical exports,direct_access_failed,Inspect public export interface without bypassing access controls
-cbuss_announcement,https://cbu.uz/en/press_center/releases/5096992/,Metadata and publication calendar,official_announcement_verified,Use calendar when accessible
+cbuss,https://cbuss.uz/,Announced DataBank with monthly/quarterly indicators and Excel/CSV downloads; catalogue coverage not directly verified,probe_monitored_direct_access_unavailable_2026_12_25,Monitor each release; if catalogue becomes accessible validate export schema units dates and bulletin overlap before any shadow import
+cbuss_announcement,https://cbu.uz/en/press_center/releases/5096992/,Official announcement: DataBank Excel/CSV downloads publication calendar metadata and indicator-frequency updates; no public API documented,official_announcement_verified_2026_12_25,Use as capability evidence only until direct catalogue access is verified
 cbu_statistics,https://cbu.uz/en/statistics/,Historical PDF and XLSX bulletins,listing_verified,Discover edition links and inspect workbook schemas
 cbu_monetary,https://cbu.uz/upload/medialibrary/8ec/hjtnu897m10pkwxj123r51xj6v20r4i3/Statistical-bulletin-of-CB-_-September-2025.pdf#page=106,Central bank survey and monetary aggregates,methodology_verified,Extract table 2.1 and monetary aggregates with units and dates
 cbu_deposit_lending,https://cbu.uz/upload/medialibrary/8ec/hjtnu897m10pkwxj123r51xj6v20r4i3/Statistical-bulletin-of-CB-_-September-2025.pdf#page=121,Deposits and lending sections 5.2 and 5.3,methodology_verified,Inspect monthly coverage and currency splits
