@@ -81,3 +81,18 @@ class HomepageManifestTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Homepage manifest"):
             validate({"release": {"homepage": {"schema": 1, "sections": [],
                                                 "outlook": "forecast"}}})
+
+
+class ComparisonTemplateTest(unittest.TestCase):
+    def test_comparison_labels_all_languages(self):
+        html = (Path(__file__).resolve().parent.parent
+                / "dashboard" / "index.html").read_text()
+        for text in ("Indicator comparisons",
+                     "Ko‘rsatkichlar taqqoslanishi",
+                     "Сравнение показателей",
+                     "No interpolation and no forward-fill",
+                     "dual axes are not used",
+                     "not causal, not significance-tested",
+                     "comparisonPanel", "comparisonAssocTable",
+                     "appendComparisons", "compCompare"):
+            self.assertIn(text, html)

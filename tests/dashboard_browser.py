@@ -8,6 +8,8 @@ from liquiditywatch.commentary import build_commentary
 from test_dashboard import fixture
 from liquiditywatch.liquidity_decomposition import build_decomposition
 from liquiditywatch.liquidity_regimes import build_regimes
+from liquiditywatch.comparisons import build_comparisons
+from liquiditywatch.indicator_registry import load_research_input
 from test_liquidity_decomposition import fixture as decomposition_fixture
 
 with tempfile.TemporaryDirectory() as td:
@@ -141,6 +143,38 @@ with tempfile.TemporaryDirectory() as td:
         with page.expect_download() as dl:
             page.locator("#regimePanel button").filter(has_text="CSV").click()
         assert dl.value.suggested_filename=="liquidity-regimes.csv"
+        # B18: indicator comparisons panel in Research
+        data["policy"]={"intervals":[["2026-01-01","2026-12-31",14.0]],
+                        "source":"https://cbu.uz/policy","disputed":[]}
+        data["series"]["uzonia/daily:rate"]={
+            "source":"https://cbu.uz/uzonia",
+            "points":[["2026-03-31",13.9],["2026-06-30",14.1]]}
+        data["comparisons"]=build_comparisons(data,load_research_input())
+        out4=Path(td)/"comparisons.html"; render_data(data,out4)
+        page.goto(out4.as_uri()); page.wait_for_timeout(400)
+        page.evaluate("goTab(8)"); page.wait_for_timeout(400)
+        assert page.locator("#comparisonPanel").count()==1
+        assert page.locator("#comparisonFreq").count()==1
+        assert page.locator("#comparisonSeries0").count()==1
+        assert page.locator("#comparisonPanel").get_attribute(
+            "data-matched-n")=="2"
+        assert page.locator("#comparisonAssocTable tr").count()>=2
+        assert page.locator("#comparisonUnavailableTable tr").count()==9
+        page.locator("#comparisonTransform").select_option("zscore")
+        page.wait_for_timeout(300)
+        assert page.locator("#comparisonPanel").get_attribute(
+            "data-transform")=="zscore"
+        page.locator("#comparisonFreq").select_option("quarterly")
+        page.wait_for_timeout(300)
+        assert "—" in page.locator("#comparisonAssocTable").inner_text()
+        with page.expect_download() as dl:
+            page.locator("#comparisonCsv").click()
+        assert dl.value.suggested_filename.startswith(
+            "LiquidityWatch-comparisons-quarterly-")
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang)
+            page.wait_for_timeout(250)
+            assert page.locator("#comparisonPanel h2").inner_text().strip()
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

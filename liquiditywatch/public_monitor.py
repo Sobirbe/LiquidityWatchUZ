@@ -92,6 +92,8 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             expected_ids.add("derived:liquidity_change_decomposition")
         if snapshot.get("liquidity_regimes"):
             expected_ids.add("derived:liquidity_regime")
+        if snapshot.get("comparisons"):
+            expected_ids.add("derived:indicator_comparisons")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
         expected_ids.update(
@@ -286,6 +288,44 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             if row["regime"] not in valid:
                 raise ValueError(f"Unknown quarterly regime: {row['quarter']}")
         regimes_report = regimes["summary"]
+    comparisons_report = None
+    comparisons = snapshot.get("comparisons")
+    if comparisons is not None:
+        if comparisons.get("classification") != \
+                "descriptive_matched_date_comparison":
+            raise ValueError("Comparisons must stay descriptive")
+        if "association, not a causal effect" not in \
+                comparisons.get("disclaimer", ""):
+            raise ValueError("Comparison association disclaimer missing")
+        if meta.get("comparisons") != comparisons.get("summary"):
+            raise ValueError("Comparison manifest summary mismatch")
+        available = [e for e in comparisons.get("series", [])
+                     if e.get("status") == "available"]
+        if comparisons["summary"].get("series_available") != \
+                len(available):
+            raise ValueError("Comparison series count mismatch")
+        if comparisons["summary"].get("unavailable") != \
+                len(comparisons.get("unavailable", [])):
+            raise ValueError("Comparison unavailable count mismatch")
+        for row in comparisons.get("unavailable", []):
+            if row.get("status") != "unavailable" or not row.get("reason"):
+                raise ValueError(
+                    f"Unavailable comparison series unlabelled: "
+                    f"{row.get('id')}")
+        ids = {e["id"] for e in comparisons.get("series", [])}
+        for frequency, default in \
+                (comparisons.get("defaults") or {}).items():
+            if default.get("status") == "available" and \
+                    not set(default.get("series", [])) <= ids:
+                raise ValueError(
+                    f"Comparison default series unknown: {frequency}")
+            for pair in default.get("pairs", []):
+                if pair["n"] < comparisons.get("min_correlation_n", 8) \
+                        and (pair.get("pearson") is not None
+                             or pair.get("spearman") is not None):
+                    raise ValueError(
+                        f"Correlation below minimum n: {frequency}")
+        comparisons_report = comparisons["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -301,6 +341,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "structural_breaks":breaks_report,
             "commentary":commentary_report,
             "liquidity_regimes":regimes_report,
+            "comparisons":comparisons_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),

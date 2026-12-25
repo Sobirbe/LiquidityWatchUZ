@@ -50,6 +50,9 @@ from liquiditywatch.commentary import (
 from liquiditywatch.liquidity_regimes import (
     build_regimes,summary as regimes_summary,validate_regimes,
 )
+from liquiditywatch.comparisons import (
+    build_comparisons,summary as comparisons_summary,validate_comparisons,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -210,6 +213,16 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("liquidity_regimes")
         if manifest_summary is not None and manifest_summary!=regimes_summary(regimes):
             raise ValueError("Liquidity regime manifest summary mismatch")
+    comparisons=data.get("comparisons")
+    if previous and previous.get("comparisons") and comparisons is None:
+        raise ValueError("Indicator comparison coverage regressed")
+    if comparisons is not None:
+        validate_comparisons(
+            comparisons,data,load_research_input(),
+            previous.get("comparisons") if previous else None)
+        manifest_summary=data.get("release",{}).get("comparisons")
+        if manifest_summary is not None and manifest_summary!=comparisons_summary(comparisons):
+            raise ValueError("Indicator comparison manifest summary mismatch")
     commentary=data.get("commentary")
     if previous and previous.get("commentary") and commentary is None:
         raise ValueError("Commentary coverage regressed")
@@ -397,6 +410,9 @@ def build(root,output,previous=None,full=False):
     regimes=build_regimes(data)
     data["liquidity_regimes"]=regimes
     print(json.dumps({"liquidity_regimes":regimes["summary"]}),flush=True)
+    comparisons=build_comparisons(data,load_research_input())
+    data["comparisons"]=comparisons
+    print(json.dumps({"comparisons":comparisons["summary"]}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
@@ -405,6 +421,7 @@ def build(root,output,previous=None,full=False):
           "liquidity_decomposition":decomposition_summary(decomposition),
           "structural_breaks":breaks_summary(breaks),
           "liquidity_regimes":regimes_summary(regimes),
+          "comparisons":comparisons_summary(comparisons),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,
