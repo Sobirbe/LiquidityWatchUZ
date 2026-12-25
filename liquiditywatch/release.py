@@ -20,6 +20,7 @@ from liquiditywatch.bulletin_discovery import (
 from liquiditywatch.policy import import_policy
 from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
 from liquiditywatch.diagnostics import diagnose
+from liquiditywatch.daily_definitions import validate_daily_definitions
 from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
 from liquiditywatch.indicator_registry import build_registry,load_research_input,validate_registry
@@ -165,6 +166,9 @@ def history_refresh_decision(baseline,fetcher,today=None):
 def build(root,output,previous=None,full=False):
     root=Path(root)
     baseline,baseline_sha256=read_previous(previous)
+    # B08: refuse to publish if any daily series lacks a verified
+    # definition (stock/flow, currency, unit, blank semantics, evidence).
+    validate_daily_definitions()
     fetcher=Fetcher()
     daily=[]
     payloads={}
