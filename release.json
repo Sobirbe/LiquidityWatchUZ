@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-25T05:54:48.661440+00:00",
+  "generated_at": "2026-12-25T06:25:57.802206+00:00",
   "files": {
-    "snapshot.json": "84a1d3882f43c99cd72b53d4c7a8bc1076606bad433fe5c1cef2bf25f2efb441",
-    "index.html": "1ab26a785afd4cd48d957cd2e522fe22d1f6fd68dbb2918daf13da2b31f3c311"
+    "snapshot.json": "93d8ea23d087fdf18d04377da9d3341f2c93578f9fd6a20ab9af7dfb8340a904",
+    "index.html": "0767035e4dce7fca0df0b2805d84fa9e61813eba0d60c87d5ecfc218c13e8942"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T05:54:48.661440+00:00",
+    "generated_at": "2026-12-25T06:25:57.802206+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -109,7 +109,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T05:54:03.924411+00:00",
+        "discovered_at": "2026-12-25T06:24:53.571652+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -269,7 +269,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T05:54:27.765737+00:00",
+      "retrieved_at": "2026-12-25T06:25:22.294715+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -889,6 +889,39 @@
       ],
       "latest_quarter": "2026-Q3",
       "status": "validated"
+    },
+    "cbuss_compatibility": {
+      "status": "unavailable",
+      "checked_at": "2026-12-25T06:25:57.766545+00:00",
+      "origin": "https://cbuss.uz/",
+      "announced_capabilities": {
+        "source": "https://cbu.uz/en/press_center/releases/5096992/",
+        "launched": "2026-09",
+        "scope": [
+          "macroeconomic and monetary indicators",
+          "Central Bank instruments",
+          "financial market",
+          "credit institutions",
+          "payment systems"
+        ],
+        "databank": "select indicators; compare up to ten in the same unit",
+        "download_formats": [
+          "xlsx",
+          "csv"
+        ],
+        "publication_calendar": "next update date for each statistical table",
+        "metadata": [
+          "definition",
+          "calculation methodology",
+          "data source",
+          "update frequency"
+        ],
+        "update_frequency": "monthly indicators monthly; quarterly indicators quarterly",
+        "api_documented": false
+      },
+      "production_source": "cbu_bulletin_fallback",
+      "integration": "not_integrated",
+      "reason": "robots.txt retrieval failed: URLError: <urlopen error [Errno 113] No route to host>"
     }
   }
 }
