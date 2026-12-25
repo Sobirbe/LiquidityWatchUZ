@@ -184,6 +184,28 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             if host not in ("cbu.uz", "lex.uz"):
                 raise ValueError(f"Break source not official: {record['id']}")
         breaks_report = breaks["summary"]
+    commentary_report = None
+    commentary = snapshot.get("commentary")
+    if commentary is not None:
+        items = commentary.get("items", [])
+        if commentary.get("summary", {}).get("items") != len(items):
+            raise ValueError("Commentary summary mismatch")
+        if meta.get("commentary", {}).get("commentary_hash") != \
+                commentary.get("commentary_hash"):
+            raise ValueError("Commentary manifest hash mismatch")
+        if meta.get("commentary", {}).get("input_snapshot_id") != \
+                commentary.get("input_snapshot_id"):
+            raise ValueError("Commentary input snapshot mismatch")
+        for item in items:
+            if item.get("claim_type") not in (
+                    "observed", "accounting", "association",
+                    "interpretation", "unavailable"):
+                raise ValueError(f"Unknown commentary claim type: {item.get('id')}")
+            for lang in ("uz", "en", "ru"):
+                if not (item.get("text") or {}).get(lang):
+                    raise ValueError(
+                        f"Missing {lang} commentary text: {item.get('id')}")
+        commentary_report = commentary["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -197,6 +219,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "autonomous_factors":autonomous_report,
             "liquidity_decomposition":decomposition_report,
             "structural_breaks":breaks_report,
+            "commentary":commentary_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),

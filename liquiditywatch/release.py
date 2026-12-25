@@ -44,6 +44,9 @@ from liquiditywatch.structural_breaks import (
     build_structural_breaks,summary as breaks_summary,
     validate_structural_breaks,
 )
+from liquiditywatch.commentary import (
+    build_commentary,summary as commentary_summary,validate_commentary,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -178,6 +181,16 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("structural_breaks")
         if manifest_summary is not None and manifest_summary!=breaks_summary(breaks):
             raise ValueError("Structural-break manifest summary mismatch")
+    commentary=data.get("commentary")
+    if previous and previous.get("commentary") and commentary is None:
+        raise ValueError("Commentary coverage regressed")
+    if commentary is not None:
+        validate_commentary(
+            commentary,data,
+            previous.get("commentary") if previous else None)
+        manifest_summary=data.get("release",{}).get("commentary")
+        if manifest_summary is not None and manifest_summary!=commentary_summary(commentary):
+            raise ValueError("Commentary manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -365,10 +378,14 @@ def build(root,output,previous=None,full=False):
           "cbuss_compatibility":cbuss_audit}
     registry=build_registry(data,meta,load_research_input())
     meta["indicator_registry"]=registry["summary"]
+    data["indicator_registry"]=registry
+    commentary=build_commentary(data)
+    data["commentary"]=commentary
+    meta["commentary"]=commentary_summary(commentary)
+    print(json.dumps({"commentary":meta["commentary"]}),flush=True)
     meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
     meta["revision_log"]=revision_log(baseline,data)
     meta["release_id"]=make_release_id(meta)
-    data["indicator_registry"]=registry
     data["release"]=meta
     validate(data,baseline)
     def write_package(staging):

@@ -4,6 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from liquiditywatch.dashboard import load_data,render,render_data
 from liquiditywatch.structural_breaks import build_structural_breaks
+from liquiditywatch.commentary import build_commentary
 from test_dashboard import fixture
 
 with tempfile.TemporaryDirectory() as td:
@@ -51,6 +52,7 @@ with tempfile.TemporaryDirectory() as td:
         # real registry payload injected into the fixture snapshot
         data=load_data(db)
         data["structural_breaks"]=build_structural_breaks()
+        data["commentary"]=build_commentary(data)
         data["release"]={"generated_at":"2026-12-25T00:00:00+00:00"}
         out2=Path(td)/"breaks.html"; render_data(data,out2)
         page.goto(out2.as_uri()); page.wait_for_timeout(400)
@@ -64,6 +66,16 @@ with tempfile.TemporaryDirectory() as td:
         method_tabs.nth(3).click(); page.wait_for_timeout(300)
         assert page.locator("#methods table tr").count()==20
         assert page.locator("#methods button").filter(has_text="CSV").count()>=1
+        # B14: commentary panel in Reports, all languages + download
+        page.locator("nav button").nth(5).click(); page.wait_for_timeout(300)
+        assert page.locator("#commentaryPanel li").count()>=1
+        assert page.locator("#commentaryPanel .claim").count()>=1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(200)
+            assert page.locator("#commentaryPanel li").first.inner_text().strip()
+        with page.expect_download() as dl:
+            page.locator("#commentaryPanel button").filter(has_text="TXT").click()
+        assert dl.value.suggested_filename.endswith(".txt")
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
