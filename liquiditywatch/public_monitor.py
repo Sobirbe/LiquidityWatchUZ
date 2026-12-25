@@ -90,6 +90,8 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             expected_ids.add("derived:structural_liquidity")
         if snapshot.get("liquidity_decomposition"):
             expected_ids.add("derived:liquidity_change_decomposition")
+        if snapshot.get("liquidity_regimes"):
+            expected_ids.add("derived:liquidity_regime")
         expected_ids.update(f"review:{row['indicator']}:{row['measure_type']}"
                             for row in snapshot.get("quarterly_reviews", []))
         expected_ids.update(
@@ -253,6 +255,37 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
                     raise ValueError(
                         f"Missing {lang} commentary text: {item.get('id')}")
         commentary_report = commentary["summary"]
+    regimes_report = None
+    regimes = snapshot.get("liquidity_regimes")
+    if regimes is not None:
+        if regimes.get("classification") != \
+                "liquiditywatch_descriptive_rule_based":
+            raise ValueError("Liquidity regimes must stay descriptive")
+        if "not an official CBU assessment" not in \
+                regimes.get("disclaimer", ""):
+            raise ValueError("Liquidity regime disclaimer missing")
+        if meta.get("liquidity_regimes") != regimes.get("summary"):
+            raise ValueError("Liquidity regime manifest summary mismatch")
+        valid = {"deficit", "near_balanced", "surplus_absorption_led",
+                 "surplus_excess_led", "surplus_offsetting",
+                 "insufficient_coverage", "unavailable",
+                 "composition_unavailable"}
+        for row in regimes.get("monthly", []):
+            if row["regime"] not in valid:
+                raise ValueError(f"Unknown monthly regime: {row['period']}")
+            if row["regime"] in valid - {"insufficient_coverage",
+                                         "unavailable"} and \
+                    not row["eligible"]:
+                raise ValueError(
+                    f"Ineligible month classified: {row['period']}")
+            if row["certified_days"] == 0 and \
+                    row["mean_L_trillion_uzs"] is not None:
+                raise ValueError(
+                    f"Unavailable month carries a value: {row['period']}")
+        for row in regimes.get("quarterly", []):
+            if row["regime"] not in valid:
+                raise ValueError(f"Unknown quarterly regime: {row['quarter']}")
+        regimes_report = regimes["summary"]
     quarters = snapshot["concentration"]
     if not quarters or quarters[-1]["quarter"] != meta["concentration_latest"]:
         raise ValueError("Concentration endpoint and audit disagree")
@@ -267,6 +300,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "liquidity_decomposition":decomposition_report,
             "structural_breaks":breaks_report,
             "commentary":commentary_report,
+            "liquidity_regimes":regimes_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
                 if snapshot.get("structural_reconciliation") else None),
