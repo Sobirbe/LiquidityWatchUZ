@@ -23,7 +23,8 @@ from liquiditywatch.diagnostics import diagnose
 from liquiditywatch.daily_definitions import validate_daily_definitions
 from liquiditywatch.cbuss import probe_cbuss
 from liquiditywatch.liquidity_review import import_reviews,INDICATORS as REVIEW_INDICATORS
-from liquiditywatch.indicator_registry import build_registry,load_research_input,validate_registry
+from liquiditywatch.indicator_registry import (
+    build_registry,expected_indicator_ids,load_research_input,validate_registry)
 from liquiditywatch.structural_liquidity import (
     build_daily_series,summary as structural_summary,validate_structural,
 )
@@ -38,6 +39,10 @@ from liquiditywatch.autonomous_factors import (
 from liquiditywatch.liquidity_decomposition import (
     build_decomposition,summary as decomposition_summary,
     validate_decomposition,
+)
+from liquiditywatch.structural_breaks import (
+    build_structural_breaks,summary as breaks_summary,
+    validate_structural_breaks,
 )
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
@@ -163,6 +168,16 @@ def validate(data,previous=None,today=None):
         manifest_summary=data.get("release",{}).get("liquidity_decomposition")
         if manifest_summary is not None and manifest_summary!=decomposition_summary(decomposition):
             raise ValueError("Liquidity decomposition manifest summary mismatch")
+    breaks=data.get("structural_breaks")
+    if previous and previous.get("structural_breaks") and breaks is None:
+        raise ValueError("Structural-break coverage regressed")
+    if breaks is not None:
+        validate_structural_breaks(
+            breaks,expected_indicator_ids(data,load_research_input()),
+            previous.get("structural_breaks") if previous else None,today=today)
+        manifest_summary=data.get("release",{}).get("structural_breaks")
+        if manifest_summary is not None and manifest_summary!=breaks_summary(breaks):
+            raise ValueError("Structural-break manifest summary mismatch")
     registry=data.get("indicator_registry")
     if registry is not None:
         validate_registry(registry,data,load_research_input())
@@ -334,12 +349,16 @@ def build(root,output,previous=None,full=False):
     data["liquidity_decomposition"]=decomposition
     print(json.dumps({"liquidity_decomposition":
                       decomposition["summary"]}),flush=True)
+    breaks=build_structural_breaks()
+    data["structural_breaks"]=breaks
+    print(json.dumps({"structural_breaks":breaks["summary"]}),flush=True)
     meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
           "autonomous_factors":autonomous_summary(autonomous),
           "autonomous_factor_audit":autonomous["audit"],
           "liquidity_decomposition":decomposition_summary(decomposition),
+          "structural_breaks":breaks_summary(breaks),
           "history":history,"policy":policy,"policy_reference":policy_ref,
           "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
           "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,

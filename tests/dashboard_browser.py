@@ -2,7 +2,8 @@
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from liquiditywatch.dashboard import render
+from liquiditywatch.dashboard import load_data,render,render_data
+from liquiditywatch.structural_breaks import build_structural_breaks
 from test_dashboard import fixture
 
 with tempfile.TemporaryDirectory() as td:
@@ -46,6 +47,23 @@ with tempfile.TemporaryDirectory() as td:
         assert "81%" in page.locator("#rings").inner_text()
         page.locator("nav button").nth(0).click()
         assert page.locator("#table tr").count()==3
+        # B13: breaks timeline + chart annotation toggle, rendered from the
+        # real registry payload injected into the fixture snapshot
+        data=load_data(db)
+        data["structural_breaks"]=build_structural_breaks()
+        data["release"]={"generated_at":"2026-12-25T00:00:00+00:00"}
+        out2=Path(td)/"breaks.html"; render_data(data,out2)
+        page.goto(out2.as_uri()); page.wait_for_timeout(400)
+        toggle=page.locator("#dynControls button").filter(has_text="Institutsional")
+        assert toggle.count()==1
+        toggle.first.click(); page.wait_for_timeout(150)
+        assert toggle.first.get_attribute("aria-pressed")=="false"
+        page.locator("nav button").last.click(); page.wait_for_timeout(300)
+        method_tabs=page.locator("#methods .reportTools button")
+        assert method_tabs.count()>=4, method_tabs.count()
+        method_tabs.nth(3).click(); page.wait_for_timeout(300)
+        assert page.locator("#methods table tr").count()==20
+        assert page.locator("#methods button").filter(has_text="CSV").count()>=1
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

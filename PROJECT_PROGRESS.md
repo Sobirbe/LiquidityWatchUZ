@@ -84,7 +84,8 @@ work only.
 | B10 | Deployed and verified | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed. Next: B11 autonomous factor database. |
 | B11 | Deployed and verified | Autonomous factor database (`autonomous_factors.py`): 29 factors classified observed contribution (6) / gross flow (3) / unsigned volume (1) / stock (5) / valuation stock not flow (2) / labelled proxy (1) / reserve parameter (3) / unavailable (8); only CBU-stated contributions carry a signed contribution. Quarterly review factors 2025Q1–2026Q3 (issuance and budget-organization deposits extraction added; gold/FX 2025Q1–Q2 only), monthly bulletin table 2.1/3.3 stocks 2020-01–2026-07 (79 each, identity-checked), reserve-ratio schedule checked against live CBU page. Snapshot/manifest/registry/dashboard drivers table+CSV/catalogue uz/en/ru. Genuine check 623 observations; full suite 104 tests. Next: B12 liquidity-change decomposition. |
 | B12 | Deployed and verified | Liquidity change decomposition (`liquidity_decomposition.py`): dL = dC − dR + dA − dP in three separate layers — quarterly-average identity change dL = d(C−R) + d(A−P) with published residual (2026Q3 +0.3 official inconsistency unresolved; 2026Q1 excess unpublished), partial autonomous signed-flow account (budget total + cash + securities net impact only; budget components memo, double-count/class/duplicate guards; signed FX/gold-net unavailable every quarter; identified/residual/completeness published), exact certified daily endpoint decompositions. Snapshot/manifest/registry (87)/liquidity waterfall+selector/tables/CSV uz/en/ru. Genuine check on live snapshot; full suite 108 tests. Next: B13 institutional structural-break registry. |
-| B13–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B13 | Implemented, unverified | Institutional structural-break registry (`structural_breaks.py`): 19 records (17 realised, 1 scheduled, 1 unresolved) across FX regime, monetary framework, policy rate, corridor, benchmark, reserve requirements, banking reform, instruments, statistical publication; announcement vs effective dates, explicit day/month/year/period/unknown precision, uz/en/ru titles/descriptions, affected registry IDs, mechanism/direction, official cbu.uz/lex.uz source URL+SHA-256+retrieval, verification status, dummy/sample-split/annotation-only flags. Snapshot/manifest/registry (`structural_break_ids` per indicator)/toggleable chart annotations/timeline table+CSV uz/en/ru. Corridor introduction date unresolved; reserve-base expansion to 2030 scheduled, never realised. Full suite 114 tests. Next: B14 reproducible automated commentary. |
+| B14–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -562,3 +563,50 @@ work only.
   monitor/hash identity, local genuine-data render and CI browser
   check, not a live screenshot.
 - Next actionable task: B13 institutional structural-break registry.
+
+### B13 increment record
+
+- Modified: `liquiditywatch/structural_breaks.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/indicator_registry.py`
+  (`structural_break_ids` per entry; registry stays 87),
+  `liquiditywatch/public_monitor.py`, `dashboard/index.html`
+  (toggleable institutional-break annotations on policy/UZONIA and
+  liquidity charts, methodology timeline table + CSV; uz/en/ru with
+  generated Uzbek script variants), `tests/test_structural_breaks.py`
+  (new, 6 tests), `tests/dashboard_browser.py`,
+  `docs/STRUCTURAL_BREAKS.md` (new), `PROJECT_PROGRESS.md`.
+  No workflow files touched.
+- Base commit: `e045f70` (B12 progress merge, PR #25), verified clean
+  and synced before starting.
+- Breaks (effective date, precision): FX liberalisation 2017-09-05
+  (announced 2017-09-02, PF-5177; effective date secondary, flagged
+  partially verified); policy rate introduced 2020-01-01;
+  inflation-targeting framework 2020 (year); banking reform strategy
+  2020-05-12–2025 (period, PF-5992); corridor widened to ±2pp
+  2021-08-01; corridor introduction unresolved (no primary official
+  source, no chart/model use); deposit auctions fixed-rate/full
+  allotment 2022-03 (month); UZONIA methodology approved 2022-07-21;
+  operational target UZONIA≈policy rate 2022-12-15; FX reserve ratio
+  18→14% and averaging 80→100% 2024-07-01; reserve-base expansion
+  begins + FX ratio 10.5% 2025-04-01; UZONIA base deposits→REPO
+  2025-08-01 (announced 2025-07-25); absorption deposit auctions→1-week
+  CBU bonds 2025-08-01; reserve-base scope 10→15% + FX ratio 9.5%
+  2025-10-01; FX ratio 8.5% 2026-01-01 (reported 15→20% scope step
+  unverified, not encoded); FX ratio 7% 2026-07-01; absorption
+  bonds→7-day REPO auctions 2026-07-16; CBUSS launched 2026-09
+  (month); reserve-base expansion toward 2030 scheduled (year,
+  exact future steps unpublished).
+- Sources fetched and SHA-256 hashed 2026-12-25: lex.uz PF-5177 and
+  PF-5992; CBU concept, policy-rate, operations, corridor-2021,
+  UZONIA-target, UZONIA-2025, reserve page, reserve-2024, REPO-2026
+  and CBUSS pages; Money Market and Liquidity Reviews 2025Q3/Q4 PDFs.
+  Validation enforces official hosts, hash format, precision/date
+  agreement, affected IDs in registry, scheduled≠realised, unresolved
+  records not chart/model usable, and coverage regression.
+- Tests: 6 new targeted; full suite 114 passed; dashboard JS syntax
+  checked; genuine check against live snapshot
+  `lw-d3221e8c21eec9e7b359` (87 registry IDs, all affected IDs exist)
+  and local genuine-data render. Local Playwright unavailable; CI
+  browser check pending on the PR.
+- Deployment verification: pending PR/merge/release/live monitor.
+- Next actionable task: B14 reproducible automated commentary.
