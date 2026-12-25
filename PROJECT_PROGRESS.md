@@ -79,7 +79,8 @@ work only.
 | B05 | Deployed and verified | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
 | B06 | Deployed and verified | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
 | B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
-| B08–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B08 | Tested | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
+| B09–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -293,3 +294,40 @@ work only.
   publication republishes the verified snapshot. Legacy snapshots predate
   the release chain; the monitor validates the chain when present.
 - Next actionable task: B08 daily source definition verification.
+
+### B08 increment record
+
+- Modified: `liquiditywatch/daily_definitions.py` (new),
+  `liquiditywatch/indicator_registry.py`, `liquiditywatch/diagnostics.py`,
+  `dashboard/index.html` (catalogue definition-check fact, uz/en/ru),
+  `tests/test_daily_definitions.py` (new), `docs/DAILY_DEFINITIONS.md`
+  (new), `docs/SOURCE_REGISTRY_3.1.csv`, `docs/methodology.md`,
+  `PROJECT_PROGRESS.md`. No values changed; no parser mapping was wrong.
+- Verification (2026-12-25, originals): four daily pages; UZONIA
+  methodology PDF (trimmed weighted overnight REPO rate since
+  2025-08-01, deposit-based before, fallbacks, index base 2022-01-05,
+  next-business-day 10:00 publication, correction only above 0.05 pp);
+  reserve-requirements page (averaging mechanism/ratio, reserves formed
+  only in national currency); quarterly reviews (identity footnote,
+  trillion-UZS averages). Daily pages publish no unit label; bn UZS
+  verified by magnitude (2026Q2 daily means correspondent 20.1,
+  deviation 1.12, absorption 73.5 trln vs review 21 / 1.8 / 72.6–73).
+- Genuine live audit: UZONIA 1,240 dates 2022-01-05–2026-12-24,
+  deposits 738, REPO 734, aggregate liquidity 731 (2024-01-03–
+  2026-12-24); 50/50 sampled cells matched display pages. Zero numeric
+  zero cells in all 18 series. Term-UZONIA blanks are warm-up only
+  (5/22/60/122). Identical positive deposit/REPO rows on 8 days
+  (2025-06-24/25, 2025-08-20/21, 2026-02-26, 2026-06-11/18/23) flagged
+  suspect, not corrected. Quarantines: 9 deviation-equals-balance days,
+  REPO 2024-01-03/04 conflicts, one 16.01.1900 deposit row. Provision
+  numeric 352/731 days (2026: 10), blank 379; blank never zero.
+- Guards: registry daily entries must match verified definitions;
+  `check_combination` refuses stock/flow, currency or unit mixing;
+  surplus proxy flags `blank_provision_treated_as_zero`, uncertified.
+  Identity inputs for B09: C usable, C−R usable with quarantined days,
+  A usable, P under review (blank semantics).
+- Tests: 7 new targeted tests; full suite 84 passed.
+- Limitations: blank semantics unresolved by CBU (no published
+  convention); identical-row market attribution unprovable; averaging
+  convention differences vs quarterly reviews remain for B10.
+- Next actionable task: B09 structural liquidity identity.
