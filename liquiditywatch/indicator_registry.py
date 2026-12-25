@@ -1,0 +1,437 @@
+"""Centralized indicator registry and source-specific freshness monitoring.
+
+The registry is generated from the exact snapshot being released.  Expected
+lags below are operational monitoring thresholds inferred from the observed
+publication cadence of each CBU source family; they are not presented as
+official CBU deadlines.  A quarterly indicator therefore remains current
+through the quarter in which the next review is being prepared, and a sparse
+narrative field absent from the latest review is awaiting publication rather
+than delayed or discontinued without evidence.
+"""
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+import json
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from liquiditywatch.daily import SOURCES
+from liquiditywatch.liquidity_review import INDICATORS as REVIEW_INDICATORS, REQUIRED as REVIEW_REQUIRED
+
+STATUSES = (
+    "current", "awaiting_publication", "delayed", "source_unavailable",
+    "under_review", "discontinued",
+)
+TASHKENT = ZoneInfo("Asia/Tashkent")
+BASIS = "operational_threshold_not_official_deadline"
+
+# Names copied from the dashboard's existing uz/en/ru dictionaries.  Uzbek
+# Cyrillic and alternate Latin are generated in the dashboard from `uz` by its
+# existing script converter; they are not separately invented here.  Review
+# indicators currently have only the English catalogue label, so uz/ru stay
+# explicitly missing.
+NAMES = {
+    "uzonia/daily:rate": ("UZONIA", "UZONIA", "UZONIA"),
+    "uzonia/daily:rate_7d": ("UZONIA · 7 kunlik", "UZONIA · 7 days", "UZONIA · 7 дней"),
+    "uzonia/daily:rate_30d": ("UZONIA · 30 kunlik", "UZONIA · 30 days", "UZONIA · 30 дней"),
+    "uzonia/daily:rate_90d": ("UZONIA · 90 kunlik", "UZONIA · 90 days", "UZONIA · 90 дней"),
+    "uzonia/daily:rate_180d": ("UZONIA · 180 kunlik", "UZONIA · 180 days", "UZONIA · 180 дней"),
+    "uzonia/daily:index": ("UZONIA indeksi", "UZONIA index", "Индекс UZONIA"),
+    "aggregate_liquidity/daily:correspondent": ("Vakillik hisobvaraqlari", "Correspondent accounts", "Корреспондентские счета"),
+    "aggregate_liquidity/daily:reserve_deviation": ("Zaxira tafovuti", "Reserve deviation", "Отклонение резервов"),
+    "aggregate_liquidity/daily:absorption": ("Likvidlikni jalb etish", "Absorption", "Абсорбирование"),
+    "aggregate_liquidity/daily:provision": ("Likvidlik berish", "Provision", "Предоставление"),
+    "historical/monthly:turnover_bn_uzs": ("Oylik depozitlar · Aylanma", "Monthly deposits · Turnover", "Месячные депозиты · Оборот"),
+    "historical/monthly:weighted_rate_percent": ("Oylik depozitlar · O‘rtacha vaznli foiz stavkasi", "Monthly deposits · Weighted rate", "Месячные депозиты · Средневзвешенная ставка"),
+    "historical/monthly:outstanding_bn_uzs": ("Oylik depozitlar · Qoldiq", "Monthly deposits · Outstanding", "Месячные депозиты · Остаток"),
+    "policy": ("Asosiy stavka / qayta moliyalash stavkasi", "Policy / refinancing rate", "Основная ставка / рефинансирование"),
+    "borrow_top3": ("Konsentratsiya · Likvidlik jalb etish", "Concentration · Liquidity borrowing", "Концентрация · Привлечение ликвидности"),
+    "lend_top3": ("Konsentratsiya · Likvidlik berish", "Concentration · Liquidity lending", "Концентрация · Предоставление ликвидности"),
+    "remittances": ("O‘zbekistonga kelib tushgan transchegaraviy pul o‘tkazmalari",
+                    "Inward cross-border transfers to Uzbekistan",
+                    "Входящие трансграничные переводы в Узбекистан"),
+    "derived:uzonia_policy_spread": (None, "UZONIA–policy spread", None),
+    "derived:implied_reserve_averaging_target": (None, "Implied reserve averaging target", None),
+}
+for _source, _prefix in (("interbank_deposits", ("Depozit", "Deposits", "Депозиты")),
+                         ("interbank_repo", ("REPO", "REPO", "РЕПО"))):
+    for _item, _labels in {
+        "overnight": ("Overnayt", "Overnight", "Овернайт"),
+        "days_2_7": ("2–7 kun", "2–7 days", "2–7 дней"),
+        "days_8_30": ("8–30 kun", "8–30 days", "8–30 дней"),
+        "over_30": ("30 kundan ortiq", "Over 30 days", "Более 30 дней"),
+    }.items():
+        NAMES[f"{_source}/daily:{_item}"] = tuple(
+            f"{prefix} · {label}" for prefix, label in zip(_prefix, _labels))
+
+LAG_RULES = {
+    "daily": {"unit": "business_days_since_latest", "current_max": 1,
+              "awaiting_max": 3,
+              "description": "Daily CBU exports normally lag 1–2 calendar days; weekends do not count."},
+    "monthly_bulletin": {"unit": "months_since_latest", "current_max": 4,
+                         "awaiting_max": 9,
+                         "description": "Monthly table 4.1.1 arrives in interim/annual statistical bulletins, not as a monthly release."},
+    "monthly_remittance": {"unit": "months_since_latest", "current_max": 3,
+                           "awaiting_max": 5,
+                           "description": "Pinned RemitWatch/CBU monthly snapshot; reviewed import, no automatic sync."},
+    "quarterly": {"unit": "completed_quarters_behind", "current_max": 0,
+                  "awaiting_max": 1,
+                  "description": "Quarterly review/concentration: current through the next quarter, awaiting for one completed quarter, delayed thereafter."},
+    "interval": {"unit": "days_past_interval_end", "current_max": 0,
+                 "awaiting_max": 10,
+                 "description": "Policy workbook interval should cover the retrieval date."},
+}
+
+REVISION_POLICIES = {
+    "daily": "Full-history export re-imported each release; conflicting duplicates quarantined, blanks preserved as missing.",
+    "monthly_bulletin": "Revision-preserving reconciliation (B03): newer edition precedence, same-edition conflicts quarantined, missing periods preserved, rounding-compatible print retained.",
+    "quarterly_review": "Each review edition stored by hash with page evidence; conflicting extracted values quarantined; missing narrative fields unavailable, never zero.",
+    "concentration_csv": "Reviewed source-linked CSV; changes require explicit review against the cited CBU review page.",
+    "policy": "Workbook reconciled with bulletin; disputed spans quarantined from the published intervals.",
+    "remittance": "Pinned reviewed RemitWatch snapshot with blob identities; revisions imported only after explicit review.",
+    "derived": "Recomputed from verified dependencies; inherits the least-fresh dependency status.",
+}
+
+
+def _names(identifier, english_fallback=None):
+    uz, en, ru = NAMES.get(identifier, (None, english_fallback, None))
+    names = {"uz": uz, "en": en, "ru": ru}
+    return names, [lang for lang, value in names.items() if not value]
+
+
+def business_day_age(latest, today):
+    """Weekdays after `latest` up to and including `today` (0 if same/future)."""
+    if today <= latest:
+        return 0
+    age, cursor = 0, latest
+    while cursor < today:
+        cursor += timedelta(days=1)
+        if cursor.weekday() < 5:
+            age += 1
+    return age
+
+
+def month_age(latest, today):
+    return max(0, (today.year - latest.year) * 12 + today.month - latest.month)
+
+
+def quarter_start(value):
+    if isinstance(value, str):
+        year, quarter = value.split("-Q")
+        return date(int(year), (int(quarter) - 1) * 3 + 1, 1)
+    return date(value.year, ((value.month - 1) // 3) * 3 + 1, 1)
+
+
+def completed_quarters_behind(latest_quarter, today):
+    """0 when latest is the last completed quarter (or the current quarter)."""
+    current = quarter_start(today)
+    last_completed = date(current.year - (1 if current.month == 1 else 0),
+                          10 if current.month == 1 else current.month - 3, 1)
+    latest = quarter_start(latest_quarter)
+    if latest >= last_completed:
+        return 0
+    return ((last_completed.year - latest.year) * 12 +
+            last_completed.month - latest.month) // 3
+
+
+def freshness_status(rule, age, *, source_status="validated", explicit_status=None):
+    if explicit_status in ("under_review", "discontinued"):
+        return explicit_status
+    if source_status == "unavailable":
+        return "source_unavailable"
+    if age <= LAG_RULES[rule]["current_max"]:
+        return "current"
+    if age <= LAG_RULES[rule]["awaiting_max"]:
+        return "awaiting_publication"
+    return "delayed"
+
+
+def _coverage(periods, values):
+    numeric = sum(1 for value in values if isinstance(value, (int, float)))
+    return {"first": periods[0] if periods else None,
+            "last": periods[-1] if periods else None,
+            "observations": len(periods), "numeric": numeric,
+            "missing": len(periods) - numeric}
+
+
+def _entry(identifier, *, kind, english, source_url, adapter, frequency, unit,
+           measure_type, definition, rule, age, latest, retrieval, coverage,
+           revision, validation, dependencies=(), source_status="validated",
+           explicit_status=None, reason=None, publisher="Central Bank of Uzbekistan"):
+    names, missing = _names(identifier, english)
+    status = freshness_status(rule, age, source_status=source_status,
+                              explicit_status=explicit_status)
+    return {
+        "id": identifier, "kind": kind, "names": names, "name_missing": missing,
+        "source": {"publisher": publisher, "url": source_url, "adapter": adapter},
+        "frequency": frequency, "unit": unit, "measure_type": measure_type,
+        "definition": definition,
+        "expected_publication_lag": {**LAG_RULES[rule], "basis": BASIS},
+        "latest_observation": latest,
+        "latest_successful_retrieval": retrieval,
+        "coverage": coverage, "revision_policy": REVISION_POLICIES[revision],
+        "validation_status": validation, "dependencies": list(dependencies),
+        "freshness": {"status": status, "age": age,
+                      "age_unit": LAG_RULES[rule]["unit"],
+                      "reason": reason or status.replace("_", " ")},
+    }
+
+
+def _series_unit(key):
+    if key.endswith(":index"):
+        return "index"
+    if key.startswith("uzonia/") or key.endswith("weighted_rate_percent"):
+        return "percent"
+    return "billion UZS"
+
+
+def _series_definition(key):
+    source, item = key.split(":", 1)
+    if source == "uzonia/daily":
+        return "UZONIA overnight rate, term averages and index as published in the CBU daily export."
+    if source == "aggregate_liquidity/daily":
+        return ("Daily aggregate liquidity stock/deviation as published by CBU; "
+                "outstanding balances, not turnover. Blank provision cells are missing, not zero.")
+    if source.startswith("interbank_"):
+        return "Daily interbank transaction turnover by maturity bucket as published by CBU."
+    return ("Monthly interbank deposit operations in national currency, statistical "
+            "bulletin table 4.1.1: turnover and end-period balance in billion UZS, "
+            "weighted average rate in percent.")
+
+
+def expected_indicator_ids(data, research=None):
+    ids = set(data.get("series", {}))
+    if data.get("policy"):
+        ids.add("policy")
+    if data.get("concentration"):
+        ids.update(("borrow_top3", "lend_top3"))
+    for row in data.get("quarterly_reviews", []):
+        ids.add(f"review:{row['indicator']}:{row['measure_type']}")
+    if research:
+        ids.add("remittances")
+    ids.update(("derived:uzonia_policy_spread",
+                "derived:implied_reserve_averaging_target"))
+    return ids
+
+
+def build_registry(data, meta, research=None, today=None):
+    generated = datetime.fromisoformat(meta["generated_at"])
+    today = today or generated.astimezone(TASHKENT).date()
+    retrieval = meta["generated_at"]
+    entries = []
+
+    history = meta.get("history", {})
+    workbook_unavailable = history.get("workbook", {}).get("status") == "unavailable"
+    for key, series in sorted(data.get("series", {}).items()):
+        points = series["points"]
+        periods = [point[0] for point in points]
+        values = [point[1] for point in points]
+        latest = date.fromisoformat(periods[-1])
+        monthly = key.startswith("historical/monthly:")
+        rule = "monthly_bulletin" if monthly else "daily"
+        age = month_age(latest, today) if monthly else business_day_age(latest, today)
+        entries.append(_entry(
+            key, kind="published", english=key, source_url=series.get("source"),
+            adapter="bulletin_discovery+history_reconcile" if monthly else "daily_export",
+            frequency="monthly" if monthly else "daily", unit=_series_unit(key),
+            measure_type="monthly_table_4_1_1" if monthly else "daily_observation",
+            definition=_series_definition(key), rule=rule, age=age,
+            latest=periods[-1], retrieval=retrieval,
+            coverage=_coverage(periods, values),
+            revision="monthly_bulletin" if monthly else "daily",
+            validation="validated_with_quarantined_conflicts" if series.get("conflicts") else "validated",
+            source_status="unavailable" if monthly and workbook_unavailable else "validated",
+            reason=("latest bulletin workbook unavailable; verified history preserved"
+                    if monthly and workbook_unavailable else None),
+        ))
+
+    policy = data.get("policy") or {}
+    if policy:
+        intervals = policy.get("intervals", [])
+        latest_end = date.fromisoformat(intervals[-1][1]) if intervals else today
+        entries.append(_entry(
+            "policy", kind="published", english="Policy / refinancing rate",
+            source_url=policy.get("source"), adapter="policy_workbook",
+            frequency="interval", unit="percent", measure_type="effective_rate_interval",
+            definition="CBU policy/refinancing rate over its effective interval; disputed spans quarantined.",
+            rule="interval", age=max(0, (today - latest_end).days),
+            latest=intervals[-1][1] if intervals else None, retrieval=retrieval,
+            coverage={"first": intervals[0][0] if intervals else None,
+                      "last": intervals[-1][1] if intervals else None,
+                      "observations": len(intervals), "numeric": len(intervals),
+                      "missing": len(policy.get("disputed", []))},
+            revision="policy",
+            validation="validated_with_disputed_spans_quarantined" if policy.get("disputed") else "validated",
+        ))
+
+    concentration = data.get("concentration", [])
+    for key in ("borrow_top3", "lend_top3"):
+        if not concentration:
+            continue
+        periods = [row["quarter"] for row in concentration]
+        entries.append(_entry(
+            key, kind="published", english=key,
+            source_url=concentration[-1].get("source"), adapter="reviewed_concentration_csv",
+            frequency="quarterly", unit="percent", measure_type="quarterly_average_share",
+            definition="Combined share of the three most active banks in interbank liquidity borrowing/lending, from CBU reviews.",
+            rule="quarterly", age=completed_quarters_behind(periods[-1], today),
+            latest=periods[-1], retrieval=None,
+            coverage=_coverage(periods, [row.get(key) for row in concentration]),
+            revision="concentration_csv", validation="validated",
+            reason="reviewed CSV; retrieval timestamp not recorded",
+        ))
+
+    reviews = data.get("quarterly_reviews", [])
+    review_status = meta.get("liquidity_reviews", {}).get("status", "validated")
+    latest_review_quarter = max((row["quarter"] for row in reviews), default=None)
+    groups = {}
+    for row in reviews:
+        groups.setdefault((row["indicator"], row["measure_type"]), []).append(row)
+    for (indicator, measure), rows in sorted(groups.items()):
+        rows = sorted(rows, key=lambda row: row["quarter"])
+        periods = [row["quarter"] for row in rows]
+        sparse = indicator not in REVIEW_REQUIRED and periods[-1] != latest_review_quarter
+        age = completed_quarters_behind(periods[-1], today)
+        entry = _entry(
+            f"review:{indicator}:{measure}", kind="published",
+            english=f"{indicator.replace('_', ' ')} · {measure.replace('_', ' ')}",
+            source_url=rows[-1].get("source"), adapter="liquidity_review_extraction",
+            frequency="quarterly", unit=rows[-1]["unit"], measure_type=measure,
+            definition=(f"CBU Money Market and Liquidity Review indicator '{indicator}' "
+                        f"({measure.replace('_', ' ')}), extracted with page evidence; "
+                        "measure types are never combined."),
+            rule="quarterly", age=age, latest=periods[-1], retrieval=retrieval,
+            coverage=_coverage(periods, [row["value"] for row in rows]),
+            revision="quarterly_review",
+            validation="validated_sparse_narrative" if sparse else "validated",
+            source_status="unavailable" if review_status == "unavailable" else "validated",
+            reason=("field not stated in latest review edition; unavailable, not zero or discontinued"
+                    if sparse else None),
+        )
+        if sparse and entry["freshness"]["status"] == "delayed":
+            # The source edition is checked and current; absence of a narrative
+            # field is not evidence of delay or discontinuation.
+            entry["freshness"]["status"] = "awaiting_publication"
+        entries.append(entry)
+
+    if research:
+        rem = research["remittances"]
+        periods = [row["period"] for row in rem["rows"]]
+        latest = date.fromisoformat(periods[-1] + "-01")
+        entries.append(_entry(
+            "remittances", kind="research_input", english=rem["indicator"],
+            source_url=rem["project_url"], adapter="pinned_remitwatch_snapshot",
+            frequency="monthly", unit=rem["unit"], measure_type="monthly_flow",
+            definition=rem["indicator"] + "; CBU sources via reviewed RemitWatch snapshot.",
+            rule="monthly_remittance", age=month_age(latest, today),
+            latest=periods[-1], retrieval=None,
+            coverage=_coverage(periods, [row["usd_million"] for row in rem["rows"]]),
+            revision="remittance", validation="validated_pinned_snapshot",
+            reason="pinned reviewed snapshot; retrieval timestamp not recorded",
+            publisher="Central Bank of Uzbekistan via RemitWatch UZ",
+        ))
+
+    by_id = {entry["id"]: entry for entry in entries}
+    derived_specs = (
+        ("derived:uzonia_policy_spread", "UZONIA–policy spread", "percentage points",
+         "UZONIA minus effective policy rate on matched dates; descriptive, not causal.",
+         ("uzonia/daily:rate", "policy")),
+        ("derived:implied_reserve_averaging_target", "Implied reserve averaging target",
+         "billion UZS",
+         "Correspondent balances minus reserve deviation; an accounting implication, not net excess liquidity.",
+         ("aggregate_liquidity/daily:correspondent",
+          "aggregate_liquidity/daily:reserve_deviation")),
+    )
+    for identifier, english, unit, definition, dependencies in derived_specs:
+        deps = [by_id[dep] for dep in dependencies if dep in by_id]
+        latest = min((dep["latest_observation"] for dep in deps), default=None)
+        first = max((dep["coverage"]["first"] for dep in deps
+                     if dep["coverage"]["first"]), default=None)
+        status = "current"
+        for candidate in ("source_unavailable", "delayed", "awaiting_publication"):
+            if any(dep["freshness"]["status"] == candidate for dep in deps):
+                status = candidate
+                break
+        entry = _entry(
+            identifier, kind="derived", english=english, source_url=None,
+            adapter="dashboard_calculation", frequency="daily", unit=unit,
+            measure_type="derived_daily", definition=definition, rule="daily",
+            age=max((dep["freshness"]["age"] for dep in deps), default=0),
+            latest=latest, retrieval=retrieval,
+            coverage={"first": first, "last": latest, "observations": None,
+                      "numeric": None, "missing": None},
+            revision="derived", validation="validated_descriptive",
+            dependencies=dependencies, publisher="LiquidityWatch UZ (derived)",
+            reason="inherits least-fresh dependency status",
+        )
+        entry["freshness"]["status"] = status
+        entries.append(entry)
+
+    registry = {
+        "schema": 1, "generated_at": retrieval, "as_of": today.isoformat(),
+        "lag_basis": BASIS, "indicators": entries,
+    }
+    registry["summary"] = registry_summary(registry)
+    validate_registry(registry, data, research)
+    return registry
+
+
+def registry_summary(registry):
+    entries = registry["indicators"]
+    return {
+        "indicators": len(entries),
+        "by_kind": dict(sorted(Counter(e["kind"] for e in entries).items())),
+        "by_frequency": dict(sorted(Counter(e["frequency"] for e in entries).items())),
+        "by_status": dict(sorted(Counter(e["freshness"]["status"] for e in entries).items())),
+        "names_missing": sum(len(e["name_missing"]) for e in entries),
+    }
+
+
+def validate_registry(registry, data, research=None):
+    entries = registry.get("indicators", [])
+    ids = [entry.get("id") for entry in entries]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate indicator registry entries")
+    expected = expected_indicator_ids(data, research)
+    if set(ids) != expected:
+        raise ValueError(
+            f"Indicator registry completeness mismatch: missing={sorted(expected-set(ids))} "
+            f"phantom={sorted(set(ids)-expected)}")
+    required = {"id", "kind", "names", "name_missing", "source", "frequency",
+                "unit", "measure_type", "definition", "expected_publication_lag",
+                "latest_observation", "latest_successful_retrieval", "coverage",
+                "revision_policy", "validation_status", "dependencies", "freshness"}
+    for entry in entries:
+        if set(entry) != required:
+            raise ValueError(f"Registry entry fields mismatch: {entry.get('id')}")
+        if set(entry["names"]) != {"uz", "en", "ru"} or not entry["names"]["en"]:
+            raise ValueError(f"Registry names incomplete: {entry['id']}")
+        if entry["name_missing"] != [lang for lang in ("uz", "en", "ru")
+                                      if not entry["names"][lang]]:
+            raise ValueError(f"Registry missing-name flags wrong: {entry['id']}")
+        if entry["freshness"]["status"] not in STATUSES:
+            raise ValueError(f"Unknown freshness status: {entry['id']}")
+        if entry["expected_publication_lag"]["basis"] != BASIS:
+            raise ValueError(f"Expected lag basis unlabelled: {entry['id']}")
+        if any(dep not in expected for dep in entry["dependencies"]):
+            raise ValueError(f"Registry dependency missing: {entry['id']}")
+        if entry["kind"] == "derived" and not entry["dependencies"]:
+            raise ValueError(f"Derived indicator without dependencies: {entry['id']}")
+    if registry.get("summary") != registry_summary(registry):
+        raise ValueError("Indicator registry summary mismatch")
+    return True
+
+
+def load_research_input():
+    from liquiditywatch.dashboard import read_research_input
+    path = Path(__file__).resolve().parent.parent / "dashboard" / "research-input.json"
+    return read_research_input(path)
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Build registry from a snapshot JSON")
+    parser.add_argument("snapshot", type=Path)
+    args = parser.parse_args()
+    snapshot = json.loads(args.snapshot.read_text())
+    print(json.dumps(build_registry(snapshot, snapshot["release"],
+                                    load_research_input())["summary"], indent=2))
