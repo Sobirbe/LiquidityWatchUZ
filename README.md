@@ -93,4 +93,10 @@ automated commentary from snapshot facts only — 13 labelled claims
 Uzbek, English and Russian with residuals and completeness published, no
 forecast and no causal association language — in the snapshot, manifest,
 Reports view and TXT/CSV/JSON downloads. Validation recomputes every claim
-from the snapshot. See docs/COMMENTARY.md.
+from the snapshot. See docs/COMMENTARY.md. B17 adds
+`liquidity_regimes`: a descriptive rule-based historical regime
+classification (not an official CBU assessment) — deficit /
+near-balanced / surplus split by accounting composition, monthly only
+with sufficient certified coverage, official quarterly averages
+separately, sensitivity bands and funding-pressure overlays published.
+See docs/LIQUIDITY_REGIMES.md.

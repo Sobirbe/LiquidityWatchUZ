@@ -7,6 +7,7 @@ from liquiditywatch.structural_breaks import build_structural_breaks
 from liquiditywatch.commentary import build_commentary
 from test_dashboard import fixture
 from liquiditywatch.liquidity_decomposition import build_decomposition
+from liquiditywatch.liquidity_regimes import build_regimes
 from test_liquidity_decomposition import fixture as decomposition_fixture
 
 with tempfile.TemporaryDirectory() as td:
@@ -97,6 +98,8 @@ with tempfile.TemporaryDirectory() as td:
         data["structural_liquidity"]=structural
         data["liquidity_decomposition"]=build_decomposition(
             series,structural,reviews,autonomous)
+        data["quarterly_reviews"]=reviews
+        data["liquidity_regimes"]=build_regimes(data)
         out3=Path(td)/"waterfall.html"; render_data(data,out3)
         page.goto(out3.as_uri()); page.wait_for_timeout(400)
         page.evaluate("goTab(2); choice=2; render()"); page.wait_for_timeout(400)
@@ -128,6 +131,16 @@ with tempfile.TemporaryDirectory() as td:
             page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
             assert page.locator("#waterfallControls").inner_text().strip()
             assert page.locator("#decompositionWaterfall").count()==1
+        # B17: descriptive regime panel, quarterly + monthly + sensitivity
+        assert page.locator("#regimePanel").count()==1
+        assert page.locator("#regimeQuarterlyTable tr").count()>=2
+        assert page.locator("#regimeSensitivityTable tr").count()==5
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
+            assert page.locator("#regimePanel h2").inner_text().strip()
+        with page.expect_download() as dl:
+            page.locator("#regimePanel button").filter(has_text="CSV").click()
+        assert dl.value.suggested_filename=="liquidity-regimes.csv"
         page.set_viewport_size({"width":390,"height":844})
         page.wait_for_timeout(150)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

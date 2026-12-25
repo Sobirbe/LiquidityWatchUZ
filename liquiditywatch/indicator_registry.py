@@ -60,6 +60,9 @@ NAMES = {
         "Likvidlik o‘zgarishi dekompozitsiyasi",
         "Liquidity change decomposition",
         "Декомпозиция изменения ликвидности"),
+    "derived:liquidity_regime": (
+        "Likvidlik rejimi (tasnif)", "Liquidity regime (descriptive)",
+        "Режим ликвидности (описательный)"),
 }
 for _row in AUTONOMOUS_FACTORS:
     NAMES[f"factor:{_row[0]}"] = _row[1]
@@ -233,6 +236,8 @@ def expected_indicator_ids(data, research=None):
         ids.add("derived:structural_liquidity")
     if data.get("liquidity_decomposition"):
         ids.add("derived:liquidity_change_decomposition")
+    if data.get("liquidity_regimes"):
+        ids.add("derived:liquidity_regime")
     for factor in (data.get("autonomous_factors") or {}).get("factors", []):
         ids.add(f"factor:{factor['id']}")
     return ids
@@ -531,6 +536,51 @@ def build_registry(data, meta, research=None, today=None):
             explicit_status="under_review",
             reason=("autonomous account partial: signed FX/gold-net "
                     "unavailable; residual and completeness published"),
+        ))
+
+    regimes = data.get("liquidity_regimes")
+    if regimes:
+        latest = regimes["summary"].get("latest_quarter")
+        age = (completed_quarters_behind(latest, today) if latest else 999)
+        expected_ids = expected_indicator_ids(data, research)
+        dependencies = [dep for dep in (
+            "derived:structural_liquidity",
+            "review:structural_liquidity:quarterly_average_stock",
+            "derived:uzonia_policy_spread",
+            "borrow_top3",
+        ) if dep in expected_ids]
+        entries.append(_entry(
+            "derived:liquidity_regime", kind="derived",
+            english="Liquidity regime (descriptive)",
+            source_url=None, adapter="liquidity_regimes",
+            frequency="quarterly", unit="regime label",
+            measure_type="derived_descriptive_classification",
+            definition=(
+                "LiquidityWatch descriptive rule-based classification, "
+                "not an official CBU assessment: deficit / "
+                "near-balanced (|L| <= 2 trillion UZS) / surplus split "
+                "by accounting composition (absorption-led, "
+                "excess-led, offsetting). Monthly available-day means "
+                "classified only with >=10 certified days and >=50% "
+                "coverage; official quarterly averages classified "
+                "separately. Funding-pressure flags are overlays, "
+                "never part of the label."),
+            rule="quarterly", age=age, latest=latest,
+            retrieval=retrieval,
+            coverage={"first": regimes["monthly"][0]["period"]
+                      if regimes["monthly"] else None,
+                      "last": latest,
+                      "observations": regimes["summary"]["monthly_periods"],
+                      "numeric": regimes["summary"]["monthly_eligible"],
+                      "missing": regimes["summary"]["monthly_periods"]
+                      - regimes["summary"]["monthly_eligible"]},
+            revision="derived",
+            validation="validated_descriptive_sparse_monthly_coverage",
+            dependencies=dependencies,
+            publisher="LiquidityWatch UZ (derived from CBU inputs)",
+            explicit_status="under_review",
+            reason=("descriptive classification; monthly coverage "
+                    "sparse after 2025-07, quarterly layer official"),
         ))
 
     break_map = {}
