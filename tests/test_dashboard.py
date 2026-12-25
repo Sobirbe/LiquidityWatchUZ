@@ -37,6 +37,11 @@ class StructuralLiquidityTemplateTest(unittest.TestCase):
                      "blank provision is unavailable, not zero",
                      "structural_liquidity_bn_uzs",
                      "derived:structural_liquidity",
-                     "L = C − R + A − P"):
+                     "L = C − R + A − P",
+                     "Reconciliation to official quarterly averages",
+                     "Choraklik rasmiy o‘rtacha bilan solishtirish",
+                     "Сверка с официальными квартальными средними",
+                     "structural-liquidity-reconciliation.csv",
+                     "reconciliationTable"):
             self.assertIn(text, html)
         self.assertNotIn("No net surplus is estimated", html)

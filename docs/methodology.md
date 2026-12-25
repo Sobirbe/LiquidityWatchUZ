@@ -21,3 +21,13 @@ validated same-date outstanding stock; blank provision makes the day
 unavailable, never zero. The published daily series is sparse (352 of 740
 attempted days numeric at 2026-12-25) and is not a continuous surplus
 series. See docs/STRUCTURAL_LIQUIDITY_METHOD.md.
+
+Quarterly reconciliation (B10): daily structural liquidity is compared with
+official quarterly-average review benchmarks using certified available-day,
+conditional published-day (blank provision as zero, provisional),
+component-implied, calendar carry-forward and weekday-denominator means.
+Reconciled means within 0.05 trillion UZS of the official value; certified
+means below 90% published-day coverage are unavailable for reconciliation.
+Calendar carry-forward reconciles five of seven quarters within rounding;
+2026Q2 is unresolved (quarantined source rows). Blank provision remains
+missing in the identity. See docs/STRUCTURAL_LIQUIDITY_METHOD.md.

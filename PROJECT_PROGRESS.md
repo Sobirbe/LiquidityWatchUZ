@@ -81,7 +81,8 @@ work only.
 | B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
 | B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
 | B09 | Deployed and verified | Structural liquidity identity L(t)=C(t)-R(t)+A(t)-P(t) per CBU Review 2026 Q2 p.4 (official URL corrected: supplied link 404, archive copy verified). Pure function rejects turnover/mismatched dates/incompatible units/currencies; R derived as C-(C-R), deviation-equals-balance quarantined; missing/quarantined/under-review inputs unavailable, never zero. Sparse daily series in snapshot/manifest/registry (under review)/liquidity view/catalogue/CSV, uz/en/ru. Genuine check: 352 numeric of 740 attempted days, 379 blank-provision, 9 quarantined; latest available 2026-12-21, 109.719 trln UZS. Conditional proxy remains experimental/uncertified. Next: B10 quarterly benchmark reconciliation. |
-| B10–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
+| B10 | Tested | Quarterly benchmark reconciliation (`benchmark_reconciliation.py`): certified/conditional/component/calendar carry-forward/weekday-denominator means vs official review averages 2025Q1–2026Q3 under pre-stated criteria (reconciled ≤0.05 trln, close ≤max(0.15, 0.5%), certified <90% coverage unavailable). Calendar carry-forward conditional reconciles 5/7 quarters within rounding (provisional), 2025Q1 close (−0.064), 2026Q2 unresolved (+0.595; 8 quarantined rows). Blank provision likely near zero but semantics unchanged. Snapshot/manifest/liquidity table/CSV uz/en/ru. Sprint 2 gate passed locally. Next: B11 autonomous factor database. |
+| B11–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -388,3 +389,48 @@ work only.
   2026-12-21 = 109.719 trillion UZS). Rendered live liquidity view
   checked: structural node shows unavailable on 2026-12-24 (blank
   provision) with sparse-series note. Full local suite 95 tests passed.
+
+### B10 increment record
+
+- Modified: `liquiditywatch/benchmark_reconciliation.py` (new),
+  `liquiditywatch/release.py`, `liquiditywatch/public_monitor.py`,
+  `dashboard/index.html` (liquidity reconciliation table + CSV, methodology
+  formula; uz/en/ru, script variants generated),
+  `tests/test_benchmark_reconciliation.py` (new), dashboard tests,
+  `docs/STRUCTURAL_LIQUIDITY_METHOD.md`, `docs/methodology.md`, `README.md`,
+  `PROJECT_PROGRESS.md`. No workflow files touched.
+- Base commit: `521b38d1acfff2e4cf9316b4db170df97a7d36da` (B09 progress
+  merge). Implementation/merge/release SHAs recorded after shipping.
+- Criteria stated before judging: reconciled |difference| ≤ 0.05 trillion
+  UZS (half official rounding), close ≤ max(0.15, 0.5% of benchmark),
+  otherwise unresolved; certified mean below 90% of published days is
+  unavailable for reconciliation. Conditional/carry-forward always
+  provisional.
+- Quarter table on the verified 2026-12-25 snapshot (official; calendar
+  carry-forward conditional, difference, status; published days;
+  quarantined; certified count): 2025Q1 20.6; 20.536, −0.064, close; 60;
+  0; 54 (certified 20.219, −0.381, unresolved). 2025Q2 26.3; 26.334,
+  +0.034, reconciled provisional; 61; 0; 22 unavailable. 2025Q3 21.4;
+  21.357, −0.043, reconciled provisional; 64; 1; 29 unavailable. 2025Q4
+  32.0; 31.951, −0.049, reconciled provisional; 63; 0; 6 unavailable.
+  2026Q1 55.4; 55.427, +0.027, reconciled provisional; 59; 0; 1
+  unavailable. 2026Q2 74.4; 74.995, +0.595, unresolved; 52; 8; 2
+  unavailable (conditional published-day 74.567, +0.167, close). 2026Q3
+  87.3; 87.265, −0.035, reconciled provisional; 64; 0; 1 unavailable.
+- Conclusion: official averages are consistent with calendar-day
+  averaging carrying the last published balance over non-publication
+  days and blank provision near zero (implied blank provision under
+  carry-forward −0.82 to +0.61 trillion, near zero in most quarters;
+  negatives impossible for a stock, so residuals also reflect averaging
+  details/revisions/definitions). Evidence only, not an official
+  convention; blank stays missing in the identity. Published-day
+  conditional differences −0.125..+0.307; weekday-denominator far off.
+  Recorded official inconsistency: 2026Q1 review states net position and
+  total liquidity both 55.4, implying zero excess vs daily deviation
+  ≈1.5 trillion; not corrected.
+- Sprint 2 gate: identity synthetic cases, missing/quarantine null
+  propagation, coverage accounting and benchmark reconciliation tests
+  pass; official/derived/provisional/unavailable distinguished in
+  snapshot, manifest, dashboard and CSV. Full local suite and JS syntax
+  recorded after final run.
+- Next actionable task: B11 autonomous factor database.
