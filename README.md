@@ -44,4 +44,6 @@ python -m unittest discover -s tests -v
 
 See `PROJECT_PROGRESS.md` for implementation and verification status.
 
+Quarterly Money Market and Liquidity Reviews are discovered from the official CBU archive during each release (`python -m liquiditywatch.liquidity_review --root data` runs the same import standalone). Extracted values keep their measure type (quarterly average, cumulative quarterly flow or end-period), PDF page reference and SHA-256; unavailable fields stay unavailable and ambiguous extraction is quarantined. A review-source failure preserves the previously verified quarterly data and is recorded in the release manifest.
+
 Bulletin discovery is publication-aware: `python -m liquiditywatch.bulletin_discovery --validate-workbook` reads the official CBU statistics listing, identifies the latest non-future reporting period, validates every XLSX candidate for table 4.1.1, and reports quarantined or ambiguous candidates without importing them.

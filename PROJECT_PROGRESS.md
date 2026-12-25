@@ -75,7 +75,8 @@ work only.
 | B01 | Deployed and verified | Dynamic discovery from https://cbu.uz/en/statistics/; reporting-period parsing for annual/interim titles; deduplication; future-edition exclusion; every latest XLSX candidate downloaded and validated; invalid/ambiguous candidates quarantined; revision detection by SHA-256. Daily scheduled workflow still requires a workflow-file change (GitHub App lacks workflows permission); weekday release performs discovery meanwhile. |
 | B02 | Deployed and verified | Removed fixed 2026 workbook page, 2020–2026 parser range, June 2026 coverage and release cutoff. Workbook coverage is January-starting, contiguous, non-future and must end at the discovered edition period; release rebuilds history for a newer period or changed hash and preserves baseline on discovery failure. |
 | B03 | Tested | Idempotent revision-preserving reconciliation: observation_revision provenance (period, indicator, original/revised, publication/reporting dates, retrieval, URL/hash, reason, status), historical_current view, newer-edition precedence, same-edition conflicts quarantined, older editions superseded, missing periods preserved, rounding-compatible PDF/XLSX preserved without replacing print, transactional imports. Next after shipping: B04. |
-| B04–B34 | Pending | Proceed in sprint order after B03; no implementation claimed yet. |
+| B04 | Tested | Automatic discovery/extraction of official CBU Money Market and Liquidity Reviews (2025Q1–2026Q3, 141 validated observations): structural liquidity, reserve averaging, correspondent balances, excess liquidity, net policy position, deposit/repo/intraday operations, interbank turnover, concentration/HHI, budget/cash/government-securities/gold/FX autonomous factors where stated. Measure types separated (quarterly-average stock/daily balance, cumulative quarterly flow/volume, end-period); page references, evidence, SHA-256 provenance; conflicts and arithmetic failures quarantined; missing fields unavailable, never zero. Release import with baseline preservation on source failure; snapshot/catalogue integration. Next: B05 CBUSS compatibility. |
+| B05–B34 | Pending | Proceed in sprint order after B03; no implementation claimed yet. |
 
 ### B01–B02 increment record
 
@@ -108,7 +109,7 @@ work only.
   `liquiditywatch/dashboard.py`, `tests/test_history_reconcile.py` (new),
   `PROJECT_PROGRESS.md`.
 - Base commit: `174c7da916d741dd14ea5747feeaf6c80b2aed42` (B01–B02 merge);
-  implementation commit is the B03 pull-request head, recorded after merge.
+  PR #7 merged as `799d8114a694880633ac1bbece58dd91b2d90c48`.
 - Tests: targeted reconciliation/history/bulletin/dashboard/db/release/
   discovery suite passed (23 tests); full unit suite passed (49 tests).
   Genuine official-source import on 2026-12-25 (PDF editions 2018–2023 plus
@@ -125,3 +126,32 @@ work only.
   changed through the GitHub App.
 - Next actionable task: ship and verify B03, then B04 quarterly report
   extraction.
+
+### B04 increment record
+
+- Modified: `liquiditywatch/liquidity_review.py` (new), `liquiditywatch/db.py`,
+  `liquiditywatch/dashboard.py`, `liquiditywatch/release.py`,
+  `dashboard/index.html`, `tests/test_liquidity_review.py` (new),
+  `docs/SOURCE_REGISTRY_3.1.csv`, `docs/STRUCTURAL_LIQUIDITY_METHOD.md`,
+  `README.md`, `PROJECT_PROGRESS.md`.
+- Base commit: `799d8114a694880633ac1bbece58dd91b2d90c48` (B03 merge);
+  implementation/merge SHAs recorded after shipping.
+- Genuine official-source check on 2026-12-25: archive
+  https://cbu.uz/en/monetary-policy/publications/money-market/ listed seven
+  English full reviews, 2025Q1–2026Q3; all downloaded through the existing
+  robots/security fetcher, 141 observations accepted, 0 quarantined, 0 required
+  fields missing, arithmetic identities passed where inputs were stated, and an
+  immediate rerun was idempotent. Structural-liquidity benchmarks reverified
+  from originals: 2026Q1 55.4 trillion UZS (p.5), 2026Q2 74.4 (p.4), 2026Q3
+  87.3 (p.4), all quarterly-average stocks. Concentration extraction matched
+  the existing reviewed CSV for every quarter.
+- Unavailable examples (not zero): correspondent balances before 2026Q2 and
+  excess liquidity in 2026Q1 are not stated in extractable quarterly form;
+  gold purchases/FX intervention volumes are stated only in 2025Q1–Q2;
+  2026Q3 budget components and borrowing HHI are sign/range-ambiguous in the
+  narrative and remain unavailable.
+- Limitations: extraction is pattern-based over narrative PDFs, so a future
+  wording change can make a field unavailable (recorded, not filled); only the
+  English full reviews on the official archive are processed; monthly-only
+  values are never promoted to quarterly measures.
+- Next actionable task: B05 CBUSS compatibility.

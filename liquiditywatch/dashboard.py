@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from datetime import date,timedelta
 from liquiditywatch.concentration import load_concentration
+from liquiditywatch.liquidity_review import load_quarterly_reviews
 
 def load_data(db_path):
     db_path=Path(db_path).resolve()
@@ -69,7 +70,8 @@ def load_data(db_path):
                         if end>b: clean.append([str(date.fromisoformat(b)+timedelta(days=1)),end,v])
                     policy=clean
         else: policy_source=None
-    return {"series":result,"policy":{"intervals":policy,"source":policy_source,"disputed":disputed},"concentration":load_concentration()}
+        quarterly_reviews=load_quarterly_reviews(db)
+    return {"series":result,"quarterly_reviews":quarterly_reviews,"policy":{"intervals":policy,"source":policy_source,"disputed":disputed},"concentration":load_concentration()}
 
 def render(db_path,output,template=None):
     render_data(load_data(db_path),output,template)
