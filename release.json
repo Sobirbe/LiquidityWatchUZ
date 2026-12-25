@@ -1,12 +1,38 @@
 {
-  "generated_at": "2026-12-25T06:36:18.734821+00:00",
+  "release_id": "lw-de8209e43c7f359cb77d",
+  "generated_at": "2026-12-25T07:18:22.729319+00:00",
+  "previous_release": {
+    "release_id": null,
+    "generated_at": "2026-12-25T06:36:18.734821+00:00",
+    "schema": 1,
+    "snapshot_sha256": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
+    "daily_through": "2026-12-24",
+    "monthly_through": "2026-06-01",
+    "quarterly_through": "2026-Q3"
+  },
+  "revision_log": {
+    "baseline": "previous_release",
+    "series_observations_added": 0,
+    "series_observations_removed": 0,
+    "values_revised": 0,
+    "values_became_missing": 0,
+    "values_became_available": 0,
+    "quarterly_review_observations_added": 0,
+    "quarterly_review_observations_removed": 0,
+    "quarterly_review_values_revised": 0,
+    "concentration_quarters_added": [],
+    "policy_intervals_added": 0,
+    "policy_intervals_removed": 0,
+    "examples": [],
+    "examples_truncated": false
+  },
   "files": {
-    "snapshot.json": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
-    "index.html": "e4ea177bffb7faf4e7703ce6917b2710c6593a67b9beb1ecd2b3be3f7bf8a50f"
+    "snapshot.json": "b8daf94ea11ed455797283469d54618fdf05bb9b3e8ef50d476387aaffa81e06",
+    "index.html": "5bfce30d1eedb0dc57273db29eba226d215e695c9f145bbf5e4d34d497d38bb6"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-25T06:36:18.734821+00:00",
+    "generated_at": "2026-12-25T07:18:22.729319+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -109,7 +135,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-25T06:35:21.108127+00:00",
+        "discovered_at": "2026-12-25T07:15:28.484933+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -269,7 +295,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-25T06:35:47.068891+00:00",
+      "retrieved_at": "2026-12-25T07:17:47.405109+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -892,7 +918,7 @@
     },
     "cbuss_compatibility": {
       "status": "unavailable",
-      "checked_at": "2026-12-25T06:36:18.688964+00:00",
+      "checked_at": "2026-12-25T07:18:22.689422+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -941,6 +967,32 @@
         "current": 44
       },
       "names_missing": 58
-    }
+    },
+    "previous_release": {
+      "release_id": null,
+      "generated_at": "2026-12-25T06:36:18.734821+00:00",
+      "schema": 1,
+      "snapshot_sha256": "d5be76e0a95489e2dad2dd2dba9817968ba1a8b71bbae329de55a210cfc49cb4",
+      "daily_through": "2026-12-24",
+      "monthly_through": "2026-06-01",
+      "quarterly_through": "2026-Q3"
+    },
+    "revision_log": {
+      "baseline": "previous_release",
+      "series_observations_added": 0,
+      "series_observations_removed": 0,
+      "values_revised": 0,
+      "values_became_missing": 0,
+      "values_became_available": 0,
+      "quarterly_review_observations_added": 0,
+      "quarterly_review_observations_removed": 0,
+      "quarterly_review_values_revised": 0,
+      "concentration_quarters_added": [],
+      "policy_intervals_added": 0,
+      "policy_intervals_removed": 0,
+      "examples": [],
+      "examples_truncated": false
+    },
+    "release_id": "lw-de8209e43c7f359cb77d"
   }
 }
