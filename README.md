@@ -87,4 +87,10 @@ government-securities net impact; budget components memo only, signed
 FX/gold-net unavailable, residual and completeness shown), and exact
 certified daily endpoint decompositions — in the snapshot, manifest,
 registry, liquidity-view waterfall and CSV. See
-docs/LIQUIDITY_DECOMPOSITION.md.
+docs/LIQUIDITY_DECOMPOSITION.md. B14 adds `commentary`: deterministic
+automated commentary from snapshot facts only — 13 labelled claims
+(observed / accounting / association / interpretation / unavailable) in
+Uzbek, English and Russian with residuals and completeness published, no
+forecast and no causal association language — in the snapshot, manifest,
+Reports view and TXT/CSV/JSON downloads. Validation recomputes every claim
+from the snapshot. See docs/COMMENTARY.md.
