@@ -79,7 +79,7 @@ work only.
 | B05 | Deployed and verified | CBUSS compatibility probe/monitoring, not integration: official announcement verifies DataBank, Excel/CSV downloads, publication calendar, metadata and indicator-frequency updates, with no public API documented. Direct cbuss.uz access was unavailable on 2026-12-25 (connection closed without HTTP response; no indexed catalogue found), so historical coverage/export schemas remain unverified. Release manifest records probe status; bulletin acquisition remains production source. Next: B06 freshness monitoring. |
 | B06 | Deployed and verified | Centralized indicator registry generated from the exact release snapshot: 54 indicators (51 published catalogue, 1 pinned remittance research input, 2 derived with explicit dependencies), multilingual names reused from dashboard dictionary (58 uz/ru name slots explicitly missing for review/derived indicators, not invented), source/frequency/unit/definition/expected lag/latest observation/retrieval/coverage/revision policy/validation status per indicator. Source-specific operational thresholds (labelled not official CBU deadlines): daily business-day age, monthly bulletin/remittance month age, quarterly completed-quarters-behind, policy interval end. Sparse review fields absent from latest edition are awaiting publication, not delayed/discontinued. Registry in snapshot, summary in release manifest, status/latest shown in dashboard catalogue, public monitor validates completeness. Next: B07. |
 | B07 | Deployed and verified | Atomic staged release packages (verify-then-rename, existing output never overwritten), release ID + previous-release chain (ID/time/schema/snapshot SHA-256/coverage) + bounded revision log in snapshot audit and manifest, schema/coverage/key regression rejection, immutable content-addressed source storage with hash-reverified reuse, structured redacted failure diagnostics, recovery CLI + runbook (`docs/RECOVERY.md`). Simulated corrupt/missing/empty/hash-mismatch candidates and failed source update preserve last-known-good. Pages deploy remains a separate step from the atomic public-data commit (monitor detects mismatch). Next: B08. |
-| B08 | Tested | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
+| B08 | Deployed and verified | Daily definitions verified against original CBU pages, UZONIA methodology (decision 18/1, 2025-07-25), reserve-requirements page and quarterly reviews: turnover buckets are flows, correspondent/deviation/absorption/provision outstanding stocks, bn UZS (unit unlabelled on pages, verified by magnitude), national currency only. Machine-readable records (`daily_definitions.py`) in registry `definition_verification`; stock/flow/currency/unit combination guard; manifest blank/duplicate audit. No numeric zeros in any daily export; blank stays missing. 8 identical deposit/REPO rows suspect unresolved; 9 deviation-equals-balance days quarantined; blank provision (379/731 days) blocks structural identity, P under review. Next: B09. |
 | B09–B34 | Pending | Proceed in sprint order; no implementation claimed yet. |
 
 ### B01–B02 increment record
@@ -326,7 +326,18 @@ work only.
   surplus proxy flags `blank_provision_treated_as_zero`, uncertified.
   Identity inputs for B09: C usable, C−R usable with quarantined days,
   A usable, P under review (blank semantics).
-- Tests: 7 new targeted tests; full suite 84 passed.
+- Tests: 7 new targeted tests; full suite 84 passed. PR #15 merged
+  `fdeb09209ffb0dd1ba5ea69075ed95e0ede69974` (implementation
+  `f5c673af2676297f71efccaafaed88de1b5dfd3b`; test x2 + browser green);
+  release-guard PR #16 merged `fbb2d70a14c7d24c8c4d0b55db3c1618c0d32ef7`.
+  Main release persisted public-data `a80a377`, release
+  `lw-e0288435c1931f5ec104` generated 2026-12-25T07:56:23Z; live
+  homepage/manifest/snapshot HTTP 200 with hashes matching manifest and
+  persisted public-data byte-identically; live registry carries
+  definition_verification (9 verified, 9 verified with blank semantics
+  unresolved), manifest audit zero_cells=0, identical rows=8, provision
+  numeric 352/blank 379; public monitor passed (daily through
+  2026-12-24, 50/50 samples, registry 54).
 - Limitations: blank semantics unresolved by CBU (no published
   convention); identical-row market attribution unprovable; averaging
   convention differences vs quarterly reviews remain for B10.
