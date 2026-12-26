@@ -1232,3 +1232,14 @@ work only.
   owner workflow changes documented (daily discovery cron; dashboard gate).
 - Tests 225 passed (genuine fixture). Detail: docs/PROGRAMME_4.md.
   Deployment/live record appended after merge and verification.
+- Programme 4.0 deployed: PR #40 (ee7b914) merged a2448b3; tests success,
+  dashboard publish success, release run 51981904921 success, public health
+  check success. Live release lw-ad4af2559a1898e3a823 (2026-12-26T17:26Z),
+  snapshot SHA-256 00f13baf…7930 and index 11e0985a…a659 match manifest.
+  Live programme4: audit 96 (54 current/23 awaiting/8 unavailable/11 under
+  review — freshness moved with calendar, thresholds unchanged), monthly
+  aggregates validated to 2026-12-01, corroborated-zero 63 days, forecast
+  cells archived 12, matured 0. Mobile render of live bundle: hero present,
+  8 sections, zero overflow in four languages, no page errors. Dashboard
+  browser workflow failed in CI on main (also failed pre-PR on 19b0c57);
+  same test passes locally — recorded limitation, not independently verified.
