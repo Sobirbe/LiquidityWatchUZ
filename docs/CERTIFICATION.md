@@ -78,3 +78,30 @@ document claims the local stack is live.
 - Coverage audit and chaos matrix rerun before any major change:
   `python -m liquiditywatch.coverage_audit`,
   `python -m unittest tests.test_b32_chaos`.
+
+## Programme 4.0 certification (2026-12-26)
+
+- Implemented: 96-indicator machine-readable audit (thresholds unchanged);
+  monthly monetary-aggregates discovery/ingestion (Feb 2013–1 Dec 2026,
+  identity-validated); CBUSS bounded retries + explicit source states;
+  turnover diagnostics reproducing Q2 −5.874 / Q3 −0.0271 trillion UZS;
+  narrow corroborated derived-zero layer (63 days, raw blanks retained);
+  decomposition layers separated with residuals published; prospective
+  observation-vintage archive; forecast-performance dashboard with separated
+  evaluation bases; monetary-intelligence indicators incl. deposit
+  dollarization 18.53% (1 Dec 2026), five indicators explicitly unavailable,
+  no composite score; homepage hero chart + full-screen dynamic charts.
+- Tests: 225 passed locally with genuine hash-pinned fixture (219 baseline
+  + 6 Programme 4.0). Audit commits 3c2c7ce, 9e68433, 1b6c386, 5f7630c,
+  ff068ad preserved on main ff068ad base.
+- Statuses: 4.1 Tested (CBUSS Blocked by source availability from this
+  environment); 4.2 Tested (blank semantics corroborated only narrowly);
+  4.3 Tested (first-published scoring prospective); 4.4 Tested (five
+  indicators Blocked by source availability); 4.5 Tested; 4.6 Tested (two
+  owner workflow changes documented in docs/PROGRAMME_4.md); 4.7 this record.
+- Deployment identifiers and live verification are recorded in
+  PROJECT_PROGRESS.md after merge; deployment alone is not independent
+  verification.
+- Remaining: CBUSS live-browser verification, corridor/CPI/loan-stock
+  ingestion, Q2 turnover gap cause, Q1 component inconsistency, matured
+  forecast vintages, daily discovery cron (owner workflow edit).

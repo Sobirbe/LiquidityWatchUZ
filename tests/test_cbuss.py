@@ -51,11 +51,12 @@ class CbussProbeTest(unittest.TestCase):
 
     def test_robots_unavailable_fails_safe_without_homepage_fetch(self):
         opener = FakeOpener({CBUSS_ROBOTS: ConnectionResetError("closed")})
-        report = probe_cbuss(opener)
+        report = probe_cbuss(opener, sleep=lambda _: None)
         self.assertEqual(report["status"], "unavailable")
+        self.assertEqual(report["source_state"], "source_temporarily_unavailable")
         self.assertEqual(report["production_source"], "cbu_bulletin_fallback")
         self.assertEqual(report["integration"], "not_integrated")
-        self.assertEqual([call[0] for call in opener.calls], [CBUSS_ROBOTS])
+        self.assertEqual([call[0] for call in opener.calls], [CBUSS_ROBOTS, CBUSS_ROBOTS])
 
     def test_robots_disallow_and_auth(self):
         opener = FakeOpener({

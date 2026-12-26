@@ -460,6 +460,16 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             raise ValueError("Simulator manifest summary mismatch")
         simulator_report = simulator["summary"]
     operations_report = None
+    programme4 = snapshot.get("programme4")
+    programme4_report = None
+    if programme4 is not None:
+        from liquiditywatch.programme4 import summary as programme4_summary
+        if meta.get("programme4") != programme4_summary(programme4):
+            raise ValueError("Programme4 manifest summary mismatch")
+        if programme4["indicator_audit"]["summary"]["audited"] != len(
+                snapshot.get("indicator_registry", {}).get("indicators", [])):
+            raise ValueError("Programme4 indicator audit incomplete")
+        programme4_report = meta.get("programme4")
     operations = snapshot.get("forecast_operations")
     if operations is not None:
         if operations.get("classification") != \
@@ -495,6 +505,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "forecast_publication":publication_report,
             "scenario_simulator":simulator_report,
             "forecast_operations":operations_report,
+            "programme4":programme4_report,
             "downloads":downloads_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]
