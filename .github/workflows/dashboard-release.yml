@@ -96,7 +96,9 @@ jobs:
             assert p.locator('#research .kpi strong').first.inner_text()=='—'
             p.locator('#nav button').nth(6).click()
             p.locator('#methods > .reportTools button').first.click()
-            assert p.locator('#catalogKey option').count()==24
+            keys=p.evaluate('catalog(DATA).map(s=>s.key)')
+            assert len(keys)>=24 and 'derived:structural_liquidity' in keys
+            assert p.locator('#catalogKey option').evaluate_all('(nodes)=>nodes.map(n=>n.value)')==keys
             assert p.locator('#methods .methodFacts strong').count()==6
             p.select_option('#catalogKey','historical/monthly:weighted_rate_percent')
             assert p.locator('#methods .methodLinks').last.locator('a').count()>=6
@@ -106,7 +108,7 @@ jobs:
             import csv
             records=list(csv.DictReader(open(all_data.value.path(),encoding='utf-8')))
             assert len(records)==p.evaluate('catalog(DATA).reduce((a,s)=>a+s.rows.length,0)')
-            assert len(set(r['indicator'] for r in records))==24
+            assert set(r['indicator'] for r in records)==set(keys)
             blank=next(r for r in records if r['indicator']=='aggregate_liquidity/daily:provision' and r['period']=='2026-12-17')
             assert blank['value']=='' and blank['status']=='missing_or_withheld'
             monthly=next(r for r in records if r['frequency']=='monthly')
@@ -115,7 +117,7 @@ jobs:
             assert all(r['value']=='' for r in records if r['status']=='disputed')
             assert all(r['source'] and r['snapshot_utc'] for r in records)
             p.locator('#methods > .reportTools button').nth(1).click()
-            assert p.locator('#methods article h3').count()==6
+            assert p.locator('#methods article h3').count()==p.evaluate('methodText[lang].formulas.length/2')>=6
             p.locator('#methods > .reportTools button').nth(2).click()
             assert p.locator('#methods article table').count()==3
             assert '169.126' in p.locator('#methods article table').first.inner_text()
