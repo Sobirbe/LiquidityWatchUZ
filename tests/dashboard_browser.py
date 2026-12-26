@@ -52,9 +52,14 @@ with tempfile.TemporaryDirectory() as td:
         page.locator("nav button").nth(1).click()
         page.locator("#subnav button").nth(1).click()
         assert page.locator("#rings .donut").count()==2
-        assert page.locator("#rings").inner_text().find("66%")>=0
-        page.locator("#range").select_option("2026-Q1")
-        assert "81%" in page.locator("#rings").inner_text()
+        from playwright.sync_api import expect
+        for quarter, borrower in [('2026-Q3', 66), ('2026-Q1', 81)]:
+            page.locator("#range").select_option(quarter)
+            record = page.evaluate("q=>DATA.concentration.find(r=>r.quarter===q)", quarter)
+            assert record["borrow_top3"] == borrower
+            for i, key in enumerate(("borrow_top3", "lend_top3")):
+                expected = page.evaluate("v=>fmt(v)+'%'", record[key])
+                expect(page.locator("#rings .donut strong").nth(i)).to_have_text(expected)
         page.locator("nav button").nth(0).click()
         assert page.locator("#table tr").count()==3
         # B15: analytical homepage hierarchy, generic KPI row hidden on Home
