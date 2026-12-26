@@ -148,7 +148,10 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator("#regimeSensitivityTable tr").count()==5
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
-            assert page.locator("#regimePanel h2").inner_text().strip()
+            import re
+            heading = page.locator("#regimePanel h2")
+            expect(heading).to_be_visible()
+            expect(heading).to_have_text(re.compile(r"\S"))
         with page.expect_download() as dl:
             page.locator("#regimePanel button").filter(has_text="CSV").click()
         assert dl.value.suggested_filename=="liquidity-regimes.csv"
