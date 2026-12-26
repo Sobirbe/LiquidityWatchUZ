@@ -1196,3 +1196,11 @@ work only.
 ## Deployment record 2026-12-26
 
 - PR #38 merged `19b0c57` (CI fix `e7c7386`, test x2 green). Release `lw-39b4fc77fccc1107ab46` generated 2026-12-25T20:03:53Z; live snapshot/index SHA-256 match manifest; registry 96, names_missing 0; forecast publication 6 cells origin 2026-12-24; downloads 20,238 observations; daily through 2026-12-24. Hash-identical live index rendered mobile (latest Uzbek Latin, UZONIA 13.74%, L 109.72 tn 2026-12-21, blank provision unavailable). B01-B34 deployed and verified.
+
+## 2026-12-26 independent implementation audit
+
+- Reviewed main b00ed59 against public-data dcf7f15 (lw-39b4fc77fccc1107ab46). Prior B34 sign-off overstated test coverage. Dashboard-only publication 51840282170 failed independently of the successful data release.
+- 3c2c7ce restores a pinned, hash-checked regression fixture in CI. Previously nine snapshot tests skipped. 219/219 passed locally and in run 51975726373.
+- 9e68433 reproduces calculations as of the release day while retaining current-time monitoring. Local package audit passed all five stages, including derived recalculation and reopening 13 downloads. Rebuilt HTML hash matches persisted manifest. No previous snapshot supplied for chain comparison.
+- Remaining limits: June 2026 monthly endpoint, CBUSS unavailable, 2026-Q2 structural reconciliation unresolved (2/52 complete days), Q3 provisional (1/64). Six projections cover correspondent balances, UZONIA and its spread only. Backtests use final revised data.
+- Browser workflow 1b6c386 fixed stale catalogue checks, export selectors, mock-clock lifetime and component checks. GitHub Actions 51976611941 passed all five viewport/language combinations and deployed. Live post-deployment hash check pending. Next investigate Q2 provision blanks and the monthly source lag. Keep provisional labels.
