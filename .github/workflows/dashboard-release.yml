@@ -99,12 +99,12 @@ jobs:
             keys=p.evaluate('catalog(DATA).map(s=>s.key)')
             assert len(keys)>=24 and 'derived:structural_liquidity' in keys
             assert p.locator('#catalogKey option').evaluate_all('(nodes)=>nodes.map(n=>n.value)')==keys
-            assert p.locator('#methods .methodFacts strong').count()==6
+            assert p.locator('#methods .methodFacts strong').count()>=8
             p.select_option('#catalogKey','historical/monthly:weighted_rate_percent')
             assert p.locator('#methods .methodLinks').last.locator('a').count()>=6
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             with p.expect_download(timeout=10000) as all_data:
-             p.locator('#methods article button').last.click()
+             p.locator('#methods article > .reportTools button').last.click()
             import csv
             records=list(csv.DictReader(open(all_data.value.path(),encoding='utf-8')))
             assert len(records)==p.evaluate('catalog(DATA).reduce((a,s)=>a+s.rows.length,0)')
@@ -130,7 +130,7 @@ jobs:
              assert p.evaluate("document.documentElement.scrollWidth")<=width+1
              assert p.locator('#reports canvas').count()==int(kind>0)
              with p.expect_download(timeout=10000) as report:
-              p.locator('#reports').get_by_text('CSV',exact=True).click()
+              p.locator('#reports > .reportTools').get_by_text('CSV',exact=True).click()
              import csv
              records=list(csv.DictReader(open(report.value.path())))
              assert len(records)==9
@@ -153,7 +153,7 @@ jobs:
             p.select_option('#marketQuarter','2026-Q2')
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
             with p.expect_download(timeout=10000) as market:
-             p.locator('#marketView').get_by_text('CSV',exact=True).click()
+             p.locator('#marketView').get_by_text('CSV',exact=True).first.click()
             import csv
             volumes=list(csv.DictReader(open(market.value.path())))
             assert len(volumes)==8
@@ -161,7 +161,7 @@ jobs:
             assert abs(sum(float(v['reported_bn_uzs'] or 0) for v in volumes)/1000-p.evaluate("Number(DATA.release.diagnostics.turnover_diagnostics.find(v=>v.quarter==='2026-Q2').reported_cell_sum_trillion_uzs)"))<1e-6
             p.locator('#nav button').nth(2).click()
             p.locator('#choices button').last.click()
-            assert p.locator('#flow [data-component]').count()==5
+            assert p.locator('#flow [data-component]').count()==6
             p.select_option('#flowDate','2026-12-17')
             p.locator('#flow [data-component="4"]').click()
             assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(22324)")
@@ -172,7 +172,7 @@ jobs:
             assert p.evaluate('liqSummary([[1,0],[2,0]])')==[0,0,50,2]
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
             with p.expect_download(timeout=10000) as flowfile:
-             p.locator('#flow').get_by_text('CSV',exact=True).click()
+             p.locator('#flow .panel:has(#flowStats) > button').filter(has_text='CSV').click()
             assert open(flowfile.value.path()).read().splitlines()[-1].startswith('2026-12-16,')
             p.locator('#nav button').nth(3).click(); p.locator('#subnav button').nth(1).click()
             p.locator('#choices button').last.click()
@@ -218,7 +218,7 @@ jobs:
             assert p.evaluate("alignedRates([['a',13],['b',10]],[['a','a',14]]).map(r=>r[3])")==[-1,None]
             assert p.evaluate("streak([[0,0,0,-1],[0,0,0,1],[0,0,0,2]])")==2
             with p.expect_download(timeout=10000) as file:
-             p.locator('#transmission button').click()
+             p.locator('#transmission').get_by_text('CSV',exact=True).first.click()
             import csv
             rows=list(csv.DictReader(open(file.value.path())))
             assert len([r for r in rows if r['announcement']=='1'])==1
