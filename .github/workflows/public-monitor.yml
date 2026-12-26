@@ -1,5 +1,9 @@
 name: Public dashboard health check
 on:
+  workflow_run:
+    workflows: ["Publish tested dashboard from verified snapshot", "LiquidityWatch release"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,6 +17,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
