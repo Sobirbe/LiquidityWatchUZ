@@ -14,4 +14,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Restore pinned forecast and scenario regression fixture
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin dcf7f1558caaa0b826c0408cd417c8f1fdf1df70
+          git show FETCH_HEAD:snapshot.json > "$RUNNER_TEMP/reference.json"
+          echo "7a38b69bd6236108d36bd9b4f2043052ed6870aea5e71a0a6ffc1e24c8ce5e1f  $RUNNER_TEMP/reference.json" | sha256sum -c -
+          for version in 25 26 27; do
+            cp "$RUNNER_TEMP/reference.json" "/tmp/lw-b$version-snapshot.json"
+          done
       - run: python -m unittest discover -s tests -v
