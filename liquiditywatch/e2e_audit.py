@@ -6,6 +6,7 @@ derived payloads) -> download bundle build/reopen validation -> counts.
 It never writes to the package or to production.
 """
 import argparse
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -44,7 +45,9 @@ def audit_package(package, baseline_snapshot=None):
         manifest_bytes, snapshot_bytes, index_bytes, manifest))
 
     from liquiditywatch.release import validate
-    stage("release_validate_recompute", lambda: validate(snapshot, baseline))
+    # Reproduce the release as built. check_bundle above checks freshness now.
+    as_of = datetime.fromisoformat(manifest["generated_at"]).date()
+    stage("release_validate_recompute", lambda: validate(snapshot, baseline, today=as_of))
 
     from liquiditywatch.downloads import build_bundle, validate_bundle
     from liquiditywatch.indicator_registry import load_research_input
