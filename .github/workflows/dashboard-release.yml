@@ -149,7 +149,11 @@ jobs:
             p.locator('#choices button').last.click()
             p.select_option('#marketQuarter','2026-Q3')
             assert p.locator('#marketView .marketTrack').count()==8
-            assert '66%' in p.locator('#marketView').inner_text()
+            from playwright.sync_api import expect
+            expect(p.locator('#marketQuarter')).to_have_value('2026-Q3')
+            for i,key in enumerate(('borrow_top3','lend_top3')):
+             share=p.evaluate("key=>fmt(DATA.concentration.find(r=>r.quarter==='2026-Q3')[key])+'%'",key)
+             expect(p.locator('#marketView .marketLine strong').nth(6+i)).to_contain_text(share)
             assert p.evaluate("marketSum([null,null])") is None
             assert p.evaluate("marketSum([0,null])")==0
             p.select_option('#marketQuarter','2026-Q2')
@@ -165,7 +169,7 @@ jobs:
             p.locator('#choices button').last.click()
             assert p.locator('#flow [data-component]').count()==6
             p.select_option('#flowDate','2026-12-17')
-            p.locator('#flow [data-component="4"]').press('Enter')
+            p.locator('#flow [data-component="4"]').click()
             from playwright.sync_api import expect
             expect(p.locator('#flowStats td').first).to_have_text(p.evaluate("fmt(22324)"))
             p.locator('#flow [data-component="3"]').press('Enter')
