@@ -120,8 +120,10 @@ jobs:
             assert p.locator('#methods article h3').count()==p.evaluate('methodText[lang].formulas.length/2')>=6
             p.locator('#methods > .reportTools button').nth(2).click()
             assert p.locator('#methods article table').count()==3
-            assert '169.126' in p.locator('#methods article table').first.inner_text()
-            assert p.locator('#methods article table').nth(1).locator('tr').nth(1).locator('td').nth(1).inner_text()=='48'
+            expected_sums=p.evaluate("DATA.release.diagnostics.turnover_diagnostics.map(r=>String(r.reported_cell_sum_trillion_uzs))")
+            actual_sums=p.locator('#methods article table').first.locator('td:nth-child(3)').all_text_contents()
+            assert expected_sums and actual_sums==expected_sums,(actual_sums,expected_sums)
+            assert p.locator('#methods article table').nth(1).locator('tr').nth(1).locator('td').nth(1).text_content()==p.evaluate('String(DATA.policy.disputed[0][3])')
             assert p.evaluate('document.documentElement.scrollWidth')<=width+1
             p.locator('#nav button').nth(5).click()
             for kind in range(3):
