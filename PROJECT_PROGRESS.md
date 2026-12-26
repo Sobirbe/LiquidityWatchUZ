@@ -1243,3 +1243,7 @@ work only.
   8 sections, zero overflow in four languages, no page errors. Dashboard
   browser workflow failed in CI on main (also failed pre-PR on 19b0c57);
   same test passes locally — recorded limitation, not independently verified.
+
+### Programme 4 audit follow-up
+- db7e142 and ebb9645 check both concentration rings for explicit quarters and wait for visible translated regime headings. Browser run 51985252733 and foundation run 51985252736 passed.
+- 5888a67 scheduled daily dynamic discovery at 08:17 UTC. Run 51985163548 validated the unchanged June 2026 workbook. Weekday ingestion remains separate. Upcoming work includes gating data releases on browser checks and resolving sparse provision coverage. No new economic observations published by these fixes.
