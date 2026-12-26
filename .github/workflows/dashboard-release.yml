@@ -93,7 +93,7 @@ jobs:
             p.select_option('#researchLag','0')
             p.locator('#researchTo').fill(p.locator('#researchFrom').input_value())
             p.locator('#researchTo').press('Tab')
-            assert p.locator('#research .kpi strong').first.inner_text()=='—'
+            assert p.locator('#research .kpi strong').first.inner_text()==p.evaluate("fmt(null)")
             p.locator('#nav button').nth(6).click()
             p.locator('#methods > .reportTools button').first.click()
             keys=p.evaluate('catalog(DATA).map(s=>s.key)')
@@ -168,6 +168,7 @@ jobs:
             p.locator('#flow [data-component="4"]').click()
             assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(22324)")
             p.locator('#flow [data-component="3"]').click()
+            assert p.evaluate("fmt(null)!==fmt(0)")
             assert p.locator('#flowStats td').first.inner_text()=='—'
             p.select_option('#flowDate','2026-12-16')
             assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(494)")
