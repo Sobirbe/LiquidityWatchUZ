@@ -14,6 +14,7 @@ import hashlib
 from html.parser import HTMLParser
 import json
 import re
+import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -168,9 +169,21 @@ def _response(opener, url):
         }
 
 
+SOURCE_STATES={
+ "unavailable":"source_temporarily_unavailable",
+ "auth_required":"access_restricted",
+ "robots_disallowed":"access_restricted",
+ "accessible_unvalidated":"no_validated_publication_yet",
+ "accessible_js_shell_unvalidated":"no_validated_publication_yet",
+ "accessible_catalogue_candidate":"publication_candidate_unvalidated",
+}
 def _base_report(status, reason=None):
     return {
         "status": status,
+        "source_state": SOURCE_STATES.get(status,"under_methodological_review"),
+        "retry_policy":{"max_attempts":2,"timeout_seconds":TIMEOUT_SECONDS,
+                        "backoff_seconds":2,"retry_on":"transient network/5xx only",
+                        "never_bypass":"authentication or robots restrictions"},
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "origin": CBUSS_ORIGIN,
         "announced_capabilities": ANNOUNCED_CAPABILITIES,
@@ -180,16 +193,29 @@ def _base_report(status, reason=None):
     }
 
 
-def probe_cbuss(opener=None):
+def _response_retry(opener,url,sleep=time.sleep):
+    """Two bounded attempts for transient failures; never retry auth/robots."""
+    attempts=0
+    while True:
+        attempts+=1
+        try:
+            result=_response(opener,url); result["attempts"]=attempts; return result
+        except HTTPError as exc:
+            if exc.code<500 or attempts>=2: raise
+        except Exception:
+            if attempts>=2: raise
+        sleep(2)
+
+def probe_cbuss(opener=None,sleep=time.sleep):
     """Probe robots.txt then, only if allowed, the CBUSS homepage once.
 
-    No retries are made against an unavailable origin in the release path:
-    the probe is monitoring, and a failure must neither delay nor corrupt
-    the verified bulletin-based production snapshot.
+    At most two bounded attempts are made for transient failures.  The
+    probe is monitoring, and a failure must neither delay beyond that bound
+    nor corrupt the verified bulletin-based production snapshot.
     """
     opener = opener or build_opener(_SafeRedirect())
     try:
-        robots_response = _response(opener, CBUSS_ROBOTS)
+        robots_response = _response_retry(opener, CBUSS_ROBOTS, sleep)
     except HTTPError as exc:
         if exc.code == 404:
             robots_text = ""
@@ -209,7 +235,7 @@ def probe_cbuss(opener=None):
         return _base_report("robots_disallowed", "CBUSS robots.txt disallows the probe")
 
     try:
-        response = _response(opener, CBUSS_ORIGIN)
+        response = _response_retry(opener, CBUSS_ORIGIN, sleep)
     except HTTPError as exc:
         status = "auth_required" if exc.code in (401, 403) else "unavailable"
         return _base_report(status, f"homepage returned HTTP {exc.code}")

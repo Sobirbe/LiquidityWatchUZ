@@ -1204,3 +1204,31 @@ work only.
 - 9e68433 reproduces calculations as of the release day while retaining current-time monitoring. Local package audit passed all five stages, including derived recalculation and reopening 13 downloads. Rebuilt HTML hash matches persisted manifest. No previous snapshot supplied for chain comparison.
 - Remaining limits: June 2026 monthly endpoint, CBUSS unavailable, 2026-Q2 structural reconciliation unresolved (2/52 complete days), Q3 provisional (1/64). Six projections cover correspondent balances, UZONIA and its spread only. Backtests use final revised data.
 - Browser workflow 1b6c386 fixed stale catalogue checks, export selectors, mock-clock lifetime and component checks. GitHub Actions 51976611941 passed all five viewport/language combinations and deployed. Live monitor 51976797051 passed after deployment. 5f7630c also adds automatic monitoring on successful main deployments. Next investigate Q2 provision blanks and the monthly source lag. Keep provisional labels.
+
+## Programme 4.0 post-audit remediation (2026-12-26)
+
+- Base main ff068ad; audit commits 3c2c7ce/9e68433/1b6c386/5f7630c/ff068ad
+  preserved. Baseline verified: registry 96 (52 current/25 awaiting/8
+  source-unavailable/11 under review), monthly Jan 2017–Jun 2026, daily
+  through 2026-12-24, 7 quarterly reviews, 6 forecast cells.
+- 4.1 Tested: Q3 bulletin absent all languages; monthly monetary aggregates
+  discovered/ingested dynamically (Feb 2013–1 Dec 2026, identity-validated);
+  CBUSS bounded retries + source-state taxonomy, still not integrated;
+  96-indicator audit in snapshot, thresholds unchanged.
+- 4.2 Tested: narrow corroborated derived-zero (63 days Apr–May/Jul–Aug
+  2026 excl. spillover week, raw blank retained, certified series unchanged);
+  turnover Q2 169.126 vs 175.0, Q3 159.9729 vs 160.0 reproduced, 8 identical
+  deposit/REPO days flagged uncorrected; decomposition layers separated,
+  Q3 residual +0.3 tn published (likely rounding/mixed precision).
+- 4.3 Tested: prospective vintage archive (changed cells, append-only);
+  evaluation bases separated; performance dashboard + CSV, failures published.
+- 4.4 Tested: momentum/spread/absorption ratio/concentration/deposit
+  dollarization (18.53%, 1 Dec 2026); corridor, credit/deposit, credit
+  dollarization, real policy rate, credit growth explicitly unavailable;
+  no composite score.
+- 4.5 Tested: homepage hero structural chart, full-screen dynamic charts,
+  recent findings, four languages, mobile render checked.
+- 4.6 Tested: programme4 recompute-validated in release + public monitor;
+  owner workflow changes documented (daily discovery cron; dashboard gate).
+- Tests 225 passed (genuine fixture). Detail: docs/PROGRAMME_4.md.
+  Deployment/live record appended after merge and verification.

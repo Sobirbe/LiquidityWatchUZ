@@ -117,7 +117,7 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 @media(max-width:800px){.dyn input[type=date]{max-width:140px}.dyn .dyn-chip{font-size:13px;padding:4px 9px}}
 #landing{max-width:1180px;text-align:left}
 #landing .home-intro{text-align:center;max-width:900px}
-.home-sec{margin:26px 0}.home-sec>h2{text-align:center;margin:0 0 14px}
+.home-sec{margin:26px 0}.dyn-wrap:fullscreen{background:#fff;padding:18px}.dyn-wrap:fullscreen canvas{height:82vh!important}.home-sec>h2{text-align:center;margin:0 0 14px}
 .home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .home-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .home-card small{display:block;color:var(--muted);font-size:13px}
@@ -1954,6 +1954,18 @@ function appendForecastOperations(root){
   for(const m of ops.monitoring?.matured||[])lines.push([m.vintage_id,m.id,m.horizon,m.origin,
    m.actual_date,m.actual,m.central,m.error,m.covered?.["80"],m.backtest_mae].map(q).join(","));
   dynDownload("LiquidityWatch-forecast-operations.csv",lines.join("\n"))};
+ const perf=DATA?.programme4?.forecast_performance;
+ if(perf?.rows?.length){
+  panel.append(el("p",Object.values(perf.evaluation_bases||{}).join(" · "),"researchNote"));
+  const prows=perf.rows.map(r=>[r.forecast_date,r.target,r.horizon,r.estimated_target_date,fmt(r.predicted),r.actual_latest_revised==null?"—":fmt(r.actual_latest_revised),r.error==null?"—":fmt(r.error),r.method,r.vintage_id]);
+  panel.append(compTable([w.current,w.target,w.horizon,"→",fmt(0)==="0"?"ŷ":"ŷ","y","e",w.verdict,w.vintages],prows,"performanceTable"));
+  const pcsv=el("button","Performance CSV");pcsv.type="button";pcsv.id="performanceCsv";
+  pcsv.onclick=()=>{const q=v=>'\"'+String(v??"").replaceAll('"','\"\"')+'\"';
+   const lines=[["vintage_id","forecast_date","origin","target","horizon","estimated_target_date","predicted","actual_latest_revised","actual_date","error","benchmark_error","method","backtest_mae","matured"].join(",")];
+   for(const r of perf.rows)lines.push([r.vintage_id,r.forecast_date,r.origin,r.target,r.horizon,r.estimated_target_date,r.predicted,r.actual_latest_revised,r.actual_date,r.error,r.benchmark_error,r.method,r.backtest_mae,r.matured].map(q).join(","));
+   dynDownload("LiquidityWatch-forecast-performance.csv",lines.join("\n"))};
+  const tools2=el("div",undefined,"researchControls");tools2.append(pcsv);panel.append(tools2);
+ }
  const tools=el("div",undefined,"researchControls");tools.append(csv);panel.append(tools);
  root.append(panel);
 }
@@ -2073,7 +2085,7 @@ function renderHome(land,lt){
   card("UZONIA",uzLast?fmt(uzLast[1]):"—","%",meta(uzLast?.[0],"uzonia/daily:rate"),src("uzonia/daily:rate")),
   card(t("policy"),pol?fmt(pol[2]):"—","%",meta(uzLast?.[0],"policy"),DATA?.policy?.source),
   card(w.spread,signed(spread),w.pp,meta(uzLast?.[0],"derived:uzonia_policy_spread"),null)]));
- nodes.push(section(w.structural,[
+ const structuralSec=section(w.structural,[
   card(w.certified,slLatest?fmt(slLatest.value_trillion_uzs):"—",w.trln,
    [meta(slLatest?.date,"derived:structural_liquidity"),
     slCov?w.coverage+": "+slCov.numeric+"/"+slCov.observations+" "+w.days:null,
@@ -2087,7 +2099,12 @@ function renderHome(land,lt){
   card((regimeText[lang]||regimeText.uz).latest,
    DATA?.liquidity_regimes?.summary?.latest_quarter_regime?regimeLabel(DATA.liquidity_regimes.summary.latest_quarter_regime):"—","",
    DATA?.liquidity_regimes?.summary?.latest_quarter||null,null)],
-  sl?.formula?"L = C − R + A − P":null,[2,w.toLiquidity]));
+  sl?.formula?"L = C − R + A − P":null,[2,w.toLiquidity]);
+ nodes.push(structuralSec);
+ if(sl?.points?.length){const hero=el("div",undefined,"home-hero");structuralSec.insertBefore(hero,structuralSec.querySelector(".home-note"));
+  dynChart(hero,{id:"home-structural",title:w.structural,filename:"LiquidityWatch-structural-liquidity",defaultPreset:"1Y",series:[
+   {key:"certified",label:w.certified,unit:w.trln,source:sl.method_source,points:sl.points.map(p=>[p[0],p[1]==null?null:p[1]/1000])},
+   {key:"excess",label:w.excess,unit:w.trln,defaultOff:true,source:src("aggregate_liquidity/daily:reserve_deviation"),points:pts("aggregate_liquidity/daily:reserve_deviation").map(p=>[p[0],p[1]/1000])}]});}
  nodes.push(section(w.momentum,[
   card(w.dL,pair?signed(pair.change_trillion_uzs):"—",w.trln,
    pair?pair.start_date+" → "+pair.end_date:null,null),
@@ -2142,13 +2159,13 @@ function renderHome(land,lt){
   card(w.dailyThrough,dailyThrough||"—","",samples?samples+" "+w.samples:null,null),
   card(w.generated,DATA?.release?.generated_at?DATA.release.generated_at.slice(0,10):"—","",
    DATA?.commentary?.as_of||null,null)],
-  null,[7,w.toMethods]));
+  (DATA?.commentary?.items||[]).slice(0,3).map(i=>i.text?.[lang.startsWith("uz")?"uz":lang]||i.text?.en).filter(Boolean).join(" ")||null,[7,w.toMethods]));
  land.replaceChildren(...nodes);
 }
 const dynText={
-uz:{chart:"Dinamik grafik",from:"Boshlanish",to:"Tugash",all:"Barchasi",csv:"Grafik CSV",png:"Grafik PNG",policyNote:"Asosiy stavka chizig‘i ko‘rsatilgan; foiz koridori ma’lumotlari tekshirilgan nusxada yo‘q.",right:"o‘ng o‘q",hint:"Grafik ustiga olib boring: aniq qiymatlar ko‘rinadi.",breaks:"Institutsional o‘zgarishlar"},
-en:{chart:"Dynamic chart",from:"From",to:"To",all:"All",csv:"Chart CSV",png:"Chart PNG",policyNote:"Policy-rate line shown; interest-rate corridor data are not in the verified snapshot.",right:"right axis",hint:"Hover or touch the chart for exact values.",breaks:"Institutional breaks"},
-ru:{chart:"Динамический график",from:"С",to:"По",all:"Всё",csv:"График CSV",png:"График PNG",policyNote:"Показана линия основной ставки; данных о процентном коридоре в проверенном снимке нет.",right:"правая ось",hint:"Наведите курсор или коснитесь графика для точных значений.",breaks:"Институциональные изменения"}};
+uz:{chart:"Dinamik grafik",from:"Boshlanish",to:"Tugash",all:"Barchasi",csv:"Grafik CSV",png:"Grafik PNG",policyNote:"Asosiy stavka chizig‘i ko‘rsatilgan; foiz koridori ma’lumotlari tekshirilgan nusxada yo‘q.",right:"o‘ng o‘q",hint:"Grafik ustiga olib boring: aniq qiymatlar ko‘rinadi.",breaks:"Institutsional o‘zgarishlar",fullscreen:"To‘liq ekran"},
+en:{chart:"Dynamic chart",from:"From",to:"To",all:"All",csv:"Chart CSV",png:"Chart PNG",policyNote:"Policy-rate line shown; interest-rate corridor data are not in the verified snapshot.",right:"right axis",hint:"Hover or touch the chart for exact values.",breaks:"Institutional breaks",fullscreen:"Full screen"},
+ru:{chart:"Динамический график",from:"С",to:"По",all:"Всё",csv:"График CSV",png:"График PNG",policyNote:"Показана линия основной ставки; данных о процентном коридоре в проверенном снимке нет.",right:"правая ось",hint:"Наведите курсор или коснитесь графика для точных значений.",breaks:"Институциональные изменения",fullscreen:"Во весь экран"}};
 const dynState={};
 const breakText={
 uz:{tab:"Institutsional o‘zgarishlar",note:"Sana aniqligi ochiq ko‘rsatilgan: kun, oy, yil yoki davr. Rejalashtirilgan o‘zgarish amalga oshgan deb hisoblanmaydi. Model uchun belgilar tekshirish bo‘yicha tavsiya, statistik uzilish isboti emas.",date:"Sana",announced:"E’lon qilingan",break:"O‘zgarish",category:"Turkum",status:"Holat",affected:"Ta’sirlangan ko‘rsatkichlar",use:"Modelda qo‘llash",source:"Manba",download:"O‘zgarishlar CSV",realised:"Amalga oshgan",scheduled:"Rejalashtirilgan",unresolved:"Aniqlanmagan",ongoing:"Davom etmoqda",dummy:"uzilish o‘zgaruvchisi",split:"tanlanma bo‘linishi",annotationOnly:"faqat izoh",categories:{fx_regime:"Valyuta rejimi",monetary_framework:"Pul-kredit rejimi",policy_rate:"Asosiy stavka",interest_rate_corridor:"Foiz koridori",benchmark_rate:"Benchmark stavka",reserve_requirements:"Zaxira talablari",banking_reform:"Bank islohoti",monetary_instruments:"Pul-kredit vositalari",statistical_publication:"Statistik nashr"}},
@@ -2180,6 +2197,8 @@ function dynChart(mount,opts){
  const csv=el("button",w.csv);csv.type="button";csv.onclick=()=>{const f=filtered(),[a,b]=bounds(),all=[...new Set(f.flatMap(x=>x.points.map(p=>p[0])))].sort(),maps=f.map(x=>new Map(x.points.map(p=>[p[0],p]))),q=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
   dynDownload((opts.filename||"LiquidityWatch-chart")+"-"+a+"-"+b+".csv",["date,"+f.map(x=>q(x.label+(x.unit?" ("+x.unit+")":""))).join(",")+","+f.map(x=>q(x.label+" source")).join(","),
    ...all.map(d=>[maps.map(m=>m.get(d)?.[2]).find(Boolean)||d,...maps.map(m=>m.get(d)?.[1]??""),...f.map(x=>q(x.source||""))].join(","))].join("\n"))};box.append(csv);
+ const fs=el("button",w.fullscreen);fs.type="button";fs.dataset.fullscreen="1";fs.onclick=()=>{const target=canvas.parentElement||box;if(document.fullscreenElement)document.exitFullscreen();else if(target.requestFullscreen)target.requestFullscreen().then(()=>paint()).catch(()=>{})};box.append(fs);
+ document.addEventListener("fullscreenchange",()=>requestAnimationFrame(paint));
  const png=el("button",w.png);png.type="button";png.onclick=()=>{paint();const[a,b]=bounds();dynDownload((opts.filename||"LiquidityWatch-chart")+"-"+a+"-"+b+".png",canvas.toDataURL("image/png"))};box.append(png);
  if(opts.note)box.append(el("span",opts.note,"dyn-note"));
  paint();return{canvas,paint,filtered};

@@ -79,6 +79,10 @@ from liquiditywatch.forecast_operations import (
     build_operations,summary as operations_summary,
     validate_operations,
 )
+from liquiditywatch.monthly_tables import fetch_aggregates
+from liquiditywatch.programme4 import (
+    build_programme4,summary as programme4_summary,validate_programme4,
+)
 from liquiditywatch.release_package import (
     atomic_package,failure_diagnostic,make_release_id,previous_release_metadata,
     revision_log,sha256_bytes,
@@ -348,6 +352,13 @@ def validate(data,previous=None,today=None):
     if downloads is not None and downloads!=downloads_summary(
             data,load_research_input()):
         raise ValueError("Downloads manifest summary mismatch")
+    programme4=data.get("programme4")
+    if previous and previous.get("programme4") and programme4 is None:
+        raise ValueError("Programme4 coverage regressed")
+    if programme4 is not None:
+        validate_programme4(programme4,data,previous,data.get("release",{}))
+        if data.get("release",{}).get("programme4") not in (None,programme4_summary(programme4)):
+            raise ValueError("Programme4 manifest summary mismatch")
     cbuss=data.get("release",{}).get("cbuss_compatibility")
     if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
                               cbuss.get("integration")!="not_integrated"):
@@ -579,6 +590,16 @@ def build(root,output,previous=None,full=False):
     meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
     meta["revision_log"]=revision_log(baseline,data)
     meta["release_id"]=make_release_id(meta)
+    try:
+        data["monthly_tables"]=fetch_aggregates(fetcher)
+    except Exception as exc:
+        data["monthly_tables"]=copy.deepcopy((baseline or {}).get("monthly_tables")) or {
+            "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
+    print(json.dumps({"monthly_tables":{k:data["monthly_tables"].get(k) for k in ("status","last","observations","reason")}}),flush=True)
+    programme4=build_programme4(data,baseline,meta)
+    data["programme4"]=programme4
+    meta["programme4"]=programme4_summary(programme4)
+    print(json.dumps({"programme4":meta["programme4"]}),flush=True)
     data["release"]=meta
     validate(data,baseline)
     def write_package(staging):
