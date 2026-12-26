@@ -165,13 +165,16 @@ jobs:
             p.locator('#choices button').last.click()
             assert p.locator('#flow [data-component]').count()==6
             p.select_option('#flowDate','2026-12-17')
-            p.locator('#flow [data-component="4"]').click()
-            assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(22324)")
-            p.locator('#flow [data-component="3"]').click()
+            p.locator('#flow [data-component="4"]').press('Enter')
+            from playwright.sync_api import expect
+            expect(p.locator('#flowStats td').first).to_have_text(p.evaluate("fmt(22324)"))
+            p.locator('#flow [data-component="3"]').press('Enter')
             assert p.evaluate("fmt(null)!==fmt(0)")
-            assert p.locator('#flowStats td').first.inner_text()=='—'
+            from playwright.sync_api import expect
+            expect(p.locator('#flowStats td').first).to_have_text(p.evaluate("fmt(null)"))
             p.select_option('#flowDate','2026-12-16')
-            assert p.locator('#flowStats td').first.inner_text()==p.evaluate("fmt(494)")
+            from playwright.sync_api import expect
+            expect(p.locator('#flowStats td').first).to_have_text(p.evaluate("fmt(494)"))
             assert p.evaluate('liqSummary([[1,0],[2,0]])')==[0,0,50,2]
             assert p.evaluate("document.documentElement.scrollWidth")<=width+1
             with p.expect_download(timeout=10000) as flowfile:
