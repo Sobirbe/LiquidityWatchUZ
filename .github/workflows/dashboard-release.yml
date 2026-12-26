@@ -82,7 +82,8 @@ jobs:
              assert matches and all(r['lag_months']=='3' and r['x_source'] and r['y_source'] and r['x_raw_unit'] and r['y_raw_unit'] for r in matches)
              assert all(p.evaluate("(m)=>shiftMonth(m,3)",r['x_month'])==r['y_month'] for r in matches)
              with p.expect_download(timeout=10000) as correlations:
-              p.locator('#research .researchControls button').last.click()
+              p.locator('#research .researchControls button').nth(1).click()
+             assert correlations.value.suggested_filename.startswith('LiquidityWatch-research-lags-')
              scans=list(csv.DictReader(open(correlations.value.path(),encoding='utf-8')))
              assert len(scans)==13
              assert int(scans[9]['n'])==len(matches)
