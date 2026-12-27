@@ -642,6 +642,8 @@ def build(root,output,previous=None,full=False):
     data["programme5"]=programme5
     meta["programme5"]=programme5_summary(programme5)
     print(json.dumps({"programme5":meta["programme5"]}),flush=True)
+    # Programme6 section must be JSON-round-trip stable: the candidate
+    # package is verified by recomputing it from parsed snapshot.json.
     programme6=build_programme6(data,(baseline or {}).get("programme6"))
     data["programme6"]=programme6
     meta["programme6"]=programme6_summary(programme6)
