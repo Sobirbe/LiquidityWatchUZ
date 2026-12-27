@@ -70,7 +70,7 @@ class Programme4Test(unittest.TestCase):
         self.assertIn("reconstructed_real_time", perf["evaluation_bases"])
         intel = section["monetary_intelligence"]
         self.assertIsNone(intel["composite_score"])
-        self.assertEqual(len(intel["unavailable"]), 5)
+        self.assertEqual(len(intel["unavailable"]), 1)  # P5 superseded four
         for row in intel["unavailable"]:
             self.assertEqual(row["status"], "unavailable")
             self.assertTrue(row["missing_input"])
