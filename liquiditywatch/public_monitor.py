@@ -479,6 +479,19 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
         if meta.get("programme5") != programme5_summary(programme5):
             raise ValueError("Programme5 manifest summary mismatch")
         programme5_report = meta.get("programme5")
+    programme6 = snapshot.get("programme6")
+    programme6_report = None
+    if programme6 is not None:
+        from liquiditywatch.programme6 import (
+            summary as programme6_summary, validate_programme6)
+        archive = programme6.get("brief_archive") or []
+        validate_programme6(
+            programme6, snapshot, {"brief_archive": archive[:-1]})
+        if meta.get("programme6") != programme6_summary(programme6):
+            raise ValueError("Programme6 manifest summary mismatch")
+        if programme6.get("composite_score") is not None:
+            raise ValueError("Programme6 composite score must stay null")
+        programme6_report = meta.get("programme6")
     operations = snapshot.get("forecast_operations")
     if operations is not None:
         if operations.get("classification") != \
@@ -516,6 +529,7 @@ def check_bundle(manifest_bytes, snapshot_bytes, index_bytes, expected, now=None
             "forecast_operations":operations_report,
             "programme4":programme4_report,
             "programme5":programme5_report,
+            "programme6":programme6_report,
             "downloads":downloads_report,
             "structural_reconciliation":(
                 snapshot["structural_reconciliation"]["summary"]

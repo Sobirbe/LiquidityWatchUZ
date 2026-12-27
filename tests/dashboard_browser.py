@@ -304,6 +304,23 @@ with tempfile.TemporaryDirectory() as td:
         with page.expect_download() as dl:
             page.locator("#operationsCsv").click()
         assert dl.value.suggested_filename=="LiquidityWatch-forecast-operations.csv"
+        # Programme 6: weekly brief, divergences, cycle panels (no composite)
+        from liquiditywatch.programme6 import build_programme6
+        data["programme6"]=build_programme6(data)
+        out5=Path(td)/"programme6.html"; render_data(data,out5)
+        page.goto(out5.as_uri()); page.wait_for_timeout(400)
+        assert page.locator("[data-divergence]").count()==6
+        assert page.locator("[data-cycle]").count()>=12
+        page.evaluate("goTab(6)"); page.wait_for_timeout(400)
+        assert page.locator("#briefPanel").count()==1
+        assert page.locator("#briefArchive").count()==1
+        for lang in ("en","ru","uz-Cyrl","uz-Latn"):
+            page.locator("#lang").select_option(lang); page.wait_for_timeout(250)
+            assert page.locator("#briefPanel h2").text_content().strip()
+        page.locator("#lang").select_option("en"); page.wait_for_timeout(250)
+        with page.expect_download() as dl:
+            page.locator("#briefPanel button").filter(has_text="Telegram").click()
+        assert dl.value.suggested_filename.startswith("weekly-brief-telegram-")
         # B20: download centre in Methods catalogue
         page.evaluate("goTab(7)"); page.wait_for_timeout(400)
         assert page.locator("#downloadCentre").count()==1
