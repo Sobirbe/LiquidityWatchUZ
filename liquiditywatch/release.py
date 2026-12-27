@@ -644,6 +644,8 @@ def build(root,output,previous=None,full=False):
     print(json.dumps({"programme5":meta["programme5"]}),flush=True)
     # Programme6 section must be JSON-round-trip stable: the candidate
     # package is verified by recomputing it from parsed snapshot.json.
+    # Uzbek brief/divergence/cycle text is generated here, so wording
+    # fixes in programme5/programme6 need a data release to go live.
     programme6=build_programme6(data,(baseline or {}).get("programme6"))
     data["programme6"]=programme6
     meta["programme6"]=programme6_summary(programme6)

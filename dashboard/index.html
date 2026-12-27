@@ -758,14 +758,22 @@ function marketView(){
 let reportKind=0,reportDate="";
 
 const p6Text={
-uz:{dimensions:"Likvidlik o‘lchamlari",divergences:"Tafovutlar",cycles:"Iqtisodiy sikllar",brief:"Haftalik pul-kredit sharhi",archive:"Arxiv",print:"Chop etish / PDF (A4)",telegram:"Telegram matni",flagged:"belgilangan",notFlagged:"belgilanmagan",indeterminate:"aniqlanmagan",noComposite:"Yig‘ma ball yo‘q: sikllar alohida e’lon qilinadi.",unavailable:"Mavjud emas",momentum:"Momentum",level:"Daraja",price:"Narx",distribution:"Taqsimot",effectiveness:"Samaradorlik",outlook:"Istiqbol",status:{rising:"o‘smoqda",rising_decelerating:"o‘sish sekinlashmoqda",falling:"pasaymoqda",falling_decelerating:"pasayish sekinlashmoqda",stable:"barqaror",indeterminate:"aniqlanmagan"}},
+uz:{dimensions:"Likvidlikning asosiy jihatlari",divergences:"Tafovutlar",cycles:"Iqtisodiy sikllar",brief:"Haftalik pul-kredit sharhi",archive:"Arxiv",print:"Chop etish / PDF (A4)",telegram:"Telegram uchun matn",flagged:"aniqlandi",notFlagged:"aniqlanmadi",indeterminate:"aniqlab bo‘lmadi",noComposite:"Yig‘ma baho hisoblanmaydi: har bir sikl alohida ko‘rsatiladi.",unavailable:"Ma’lumot mavjud emas",momentum:"O‘zgarish",level:"Daraja",price:"Stavka farqi",distribution:"Taqsimot",effectiveness:"Samaradorlik",outlook:"Istiqbol",threshold:"Chegara",status:{rising:"o‘smoqda",rising_decelerating:"o‘smoqda, sur’at sekinlashmoqda",falling:"pasaymoqda",falling_decelerating:"pasaymoqda, sur’at sekinlashmoqda",stable:"barqaror",indeterminate:"aniqlab bo‘lmadi"},
+units:{"trillion UZS":"trln so‘m","billion UZS":"mlrd so‘m",percent:"foiz","percent YoY":"foiz, yillik",pp:"f.b.",ratio:"nisbat","USD million":"mln AQSh dollari"},
+dimBasis:{level:"rasmiy choraklik o‘rtacha tarkibiy likvidlik",momentum:"rasmiy choraklik o‘rtachaning oldingi chorakka nisbatan o‘zgarishi; kunlik tasdiqlangan qator to‘liq emas (bo‘sh katak mavjud emas deb olinadi) va farqlanmaydi",price:"UZONIA va asosiy stavka farqi; foiz koridoridagi o‘rni 0–1 oralig‘ida",distribution:"banklararo qarz olishda eng yirik 3 bank ulushi (rasmiy sharh)",effectiveness:"tijorat banklarining boshqa sektorlarga talablari (kreditlar va boshqa moliyaviy talablar) depozitlar birligiga nisbatan",outlook:"UZONIA bo‘yicha 30 kunlik tekshiruvdan o‘tgan model proyeksiyasi; rasmiy ko‘rsatkich emas"},
+cycleMethod:{monetary_liquidity:"rasmiy choraklik o‘rtacha tarkibiy likvidlik; kunlik tasdiqlangan qator to‘liq emas, farqlanmaydi",policy:"amalga oshgan inflyatsiya asosidagi real asosiy stavka (asosiy stavkadan yillik inflyatsiya ayirilgan); kutilayotgan real stavka emas",inflation:"iste’mol narxlari inflyatsiyasi, yillik hisobda (SIAT); bazaviy inflyatsiya mavjud emas",deposits_claims:"tijorat banklarining boshqa sektorlarga talablari depozitlarga nisbatan; talablar faqat kreditlardan iborat emas",dollarization:"xorijiy valyutadagi depozitlar (M2 − M0) ga nisbatan; kreditlar dollarlashuvi mavjud emas (valyuta kesimida ma’lumot yo‘q)",fiscal:"Markaziy bank ko‘rsatgan byudjet operatsiyalarining ishorali hissasi, choraklik jami oqim; tarkibiy qismlar jami summaga qo‘shilmaydi",external:"pul o‘tkazmalari va tashqi moliyalashtirish"},
+cycleMissing:{external:"e’lon qilingan ma’lumotlar to‘plamida tekshiruvdan o‘tgan pul o‘tkazmalari qatori yo‘q; valyuta intervensiyalarining ishorali oqimi mavjud emas"},
+unavailNames:{core_inflation:"Bazaviy inflyatsiya",credit_to_gdp:"Kreditlarning YaIMga nisbati",banking_vulnerability:"Banklar zaifligi",real_estate:"Ko‘chmas mulk",economic_activity:"Iqtisodiy faollik"},
+unavailMissing:{core_inflation:"tekshiruvdan o‘tgan bazaviy inflyatsiya qatori yo‘q",credit_to_gdp:"kreditlar qoldig‘i va nominal YaIM bo‘yicha yagona asosdagi tekshiruvdan o‘tgan ma’lumot yo‘q",banking_vulnerability:"muammoli kreditlar, kapital va likvidlik ko‘rsatkichlari bo‘yicha tekshiruvdan o‘tgan ma’lumot yo‘q",real_estate:"uy-joy narxlari va ipoteka bo‘yicha tekshiruvdan o‘tgan qatorlar yo‘q",economic_activity:"ma’lumotlar to‘plamida oylik iqtisodiy faollik bo‘yicha tekshiruvdan o‘tgan qator yo‘q"},
+evLabels:{liquidity_vs_claims:["tarkibiy likvidlikning choraklik o‘rtacha o‘zgarishi, trln so‘m","talablar yillik o‘sish sur’atining 3 oy oldingiga nisbatan o‘zgarishi, f.b."],deposits_vs_dollarization:["depozitlarning yillik o‘sishi, foiz","depozitlar dollarlashuvining 12 oydagi o‘zgarishi, f.b."],real_rate_vs_inflation:["amalga oshgan inflyatsiya asosidagi real asosiy stavka, f.b.","iste’mol narxlari inflyatsiyasining 3 oydagi o‘zgarishi, f.b."],excess_vs_funding_pressure:["ortiqcha zaxiralar (zaxira talabi bajarilishidan og‘ish), trln so‘m","UZONIA va asosiy stavka farqi, f.b."],deposits_claims_growth_gap:["depozitlar va talablar yillik o‘sish sur’atlari farqi, f.b.","talablarning depozitlarga nisbati"],corridor_edge:["UZONIAning foiz koridoridagi o‘rni, 0–1","UZONIA, foiz"]},
+thresholdLabels:{liquidity_change_min_trillion_uzs:"likvidlik o‘zgarishi kamida, trln so‘m",claims_deceleration_min_pp:"talablar o‘sishi sekinlashuvi kamida, f.b.",dollarization_rise_min_pp:"dollarlashuv o‘sishi kamida, f.b.",real_rate_min_pp:"real stavka kamida, f.b.",excess_min_trillion_uzs:"ortiqcha zaxiralar kamida, trln so‘m",growth_gap_min_pp:"o‘sish sur’atlari farqi kamida, f.b.",edge_zone:"chegara zonasi"}},
 en:{dimensions:"Liquidity dimensions",divergences:"Divergences",cycles:"Economic cycles",brief:"Weekly Monetary Brief",archive:"Archive",print:"Print / PDF (A4)",telegram:"Telegram text",flagged:"flagged",notFlagged:"not flagged",indeterminate:"indeterminate",noComposite:"No composite score: cycles are published individually.",unavailable:"Unavailable",momentum:"Momentum",level:"Level",price:"Price",distribution:"Distribution",effectiveness:"Effectiveness",outlook:"Outlook",status:{rising:"rising",rising_decelerating:"rising, decelerating",falling:"falling",falling_decelerating:"falling, decelerating",stable:"stable",indeterminate:"indeterminate"}},
 ru:{dimensions:"Измерения ликвидности",divergences:"Расхождения",cycles:"Экономические циклы",brief:"Еженедельный денежно-кредитный обзор",archive:"Архив",print:"Печать / PDF (A4)",telegram:"Текст для Telegram",flagged:"отмечено",notFlagged:"не отмечено",indeterminate:"не определено",noComposite:"Сводного балла нет: циклы публикуются по отдельности.",unavailable:"Недоступно",momentum:"моментум",level:"Уровень",price:"Цена",distribution:"Распределение",effectiveness:"Эффективность",outlook:"Перспектива",status:{rising:"растёт",rising_decelerating:"растёт, замедляясь",falling:"снижается",falling_decelerating:"снижается, замедляясь",stable:"стабильно",indeterminate:"не определено"}}};
 let briefId="";
 function p6Local(obj){if(!obj)return"";const base=lang.startsWith("uz")?"uz":lang;const v=obj[base]||obj.en||"";return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
 function briefPanel(){
  const p6=DATA?.programme6;if(!p6?.weekly_brief)return null;
- const w=p6Text[lang.startsWith("uz")?"uz":lang]||p6Text.en;
+ const w=lang.startsWith("uz")?uzScript(p6Text.uz,lang):(p6Text[lang]||p6Text.en);
  const archive=p6.brief_archive?.length?p6.brief_archive:[p6.weekly_brief];
  const brief=archive.find(b=>b.id===briefId)||p6.weekly_brief;briefId=brief.id;
  const panel=el("section",undefined,"panel");panel.id="briefPanel";
@@ -2199,30 +2207,32 @@ function renderHome(land,lt){
  const interp=p5?.interpretation?.claims||[];
  if(interp.length){const sec=section(w.interpretation,null,w.interpNote,[6,w.toReports]);
   const ul=el("ul",undefined,"home-interp");
-  for(const c of interp)ul.append(el("li",c.text?.[lang.startsWith("uz")?"uz":lang]||c.text?.en||""));
+  for(const c of interp)ul.append(el("li",p6Local(c.text)));
   sec.insertBefore(ul,sec.querySelector(".home-note"));nodes.push(sec)}
 
  const p6=DATA?.programme6;
- if(p6){const w6=p6Text[lang.startsWith("uz")?"uz":lang]||p6Text.en;
+ if(p6){const w6=lang.startsWith("uz")?uzScript(p6Text.uz,lang):(p6Text[lang]||p6Text.en);
   const dimLabel={level:w6.level,momentum:w6.momentum,price:w6.price,distribution:w6.distribution,effectiveness:w6.effectiveness,outlook:w6.outlook};
   nodes.push(section(w6.dimensions,(p6.dimensions||[]).map(d=>
-   card(dimLabel[d.id]||d.id,d.value==null?"—":fmt(d.value),d.unit||"",[d.period,d.basis].filter(Boolean).join(" · "),null))));
+   card(dimLabel[d.id]||d.id,d.value==null?"—":fmt(d.value),(w6.units&&w6.units[d.unit])||d.unit||"",[d.period,(w6.dimBasis&&w6.dimBasis[d.id])||d.basis].filter(Boolean).join(" · "),null))));
   const divSec=section(w6.divergences,null,null,[6,w.toReports]);
   for(const d of p6.divergences||[]){const box=el("div",undefined,"p6-flag");box.dataset.divergence=d.id;box.dataset.status=d.status;
    box.append(el("strong",(d.status==="flagged"?w6.flagged:d.status==="indeterminate"?w6.indeterminate:w6.notFlagged)+" · "));
    box.append(el("span",p6Local(d.text)));
    const ev=d.evidence||{};
-   box.append(el("small",[ev.series_a+": "+(ev.value_a??"—")+" ("+(ev.period_a||"—")+")",
-    ev.series_b+": "+(ev.value_b??"—")+" ("+(ev.period_b||"—")+")",
-    Object.entries(d.thresholds||{}).map(([k,v])=>k.replaceAll("_"," ")+": "+v).join(", "),
-    "½×: "+(d.sensitivity?.half_thresholds||"—")+" · 2×: "+(d.sensitivity?.double_thresholds||"—")].join(" · ")));
+   const evL=(w6.evLabels&&w6.evLabels[d.id])||[ev.series_a,ev.series_b];
+   const sens=v=>v==="flagged"?w6.flagged:v==="indeterminate"?w6.indeterminate:v==="not_flagged"?w6.notFlagged:(v||"—");
+   box.append(el("small",[evL[0]+": "+(ev.value_a??"—")+" ("+(ev.period_a||"—")+")",
+    evL[1]+": "+(ev.value_b??"—")+" ("+(ev.period_b||"—")+")",
+    Object.entries(d.thresholds||{}).map(([k,v])=>((w6.thresholdLabels&&w6.thresholdLabels[k])||k.replaceAll("_"," "))+": "+v).join(", "),
+    "½×: "+sens(d.sensitivity?.half_thresholds)+" · 2×: "+sens(d.sensitivity?.double_thresholds)].join(" · ")));
    divSec.insertBefore(box,divSec.querySelector(".home-link"))}
   nodes.push(divSec);
   const cycSec=section(w6.cycles,null,w6.noComposite,[6,w.toReports]);
   const grid=el("div",undefined,"p6-cycles");
   for(const c of p6.cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=c.id;
    box.append(el("h3",p6Local(c.names)));
-   box.append(el("strong",c.latest==null?"—":fmt(c.latest)+" "+(c.unit||"")));
+   box.append(el("strong",c.latest==null?"—":fmt(c.latest)+" "+((w6.units&&w6.units[c.unit])||c.unit||"")));
    box.append(el("small",[(w6.status[c.status]||c.status),c.period,
     c.momentum==null?null:w6.momentum+": "+signed(c.momentum)].filter(Boolean).join(" · ")));
    const pts=(c.points||[]).filter(p=>p[1]!=null);
@@ -2234,11 +2244,11 @@ function renderHome(land,lt){
     line.setAttribute("fill","none");line.setAttribute("stroke","#116c68");line.setAttribute("stroke-width","1.6");
     line.setAttribute("points",pts.map((p,i)=>(i/(pts.length-1)*100).toFixed(1)+","+(28-(p[1]-lo)/rg*26).toFixed(1)).join(" "));
     svg.append(line);box.append(svg)}
-   box.append(el("small",c.missing_input?w6.unavailable+": "+c.missing_input:c.method));
+   box.append(el("small",c.missing_input?w6.unavailable+": "+((w6.cycleMissing&&w6.cycleMissing[c.id])||c.missing_input):((w6.cycleMethod&&w6.cycleMethod[c.id])||c.method)));
    grid.append(box)}
   for(const u of p6.unavailable_cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=u.id;
-   box.append(el("h3",u.id.replaceAll("_"," ")),el("strong","—"),
-    el("small",w6.unavailable+": "+u.missing_input));grid.append(box)}
+   box.append(el("h3",(w6.unavailNames&&w6.unavailNames[u.id])||u.id.replaceAll("_"," ")),el("strong","—"),
+    el("small",w6.unavailable+": "+((w6.unavailMissing&&w6.unavailMissing[u.id])||u.missing_input)));grid.append(box)}
   cycSec.insertBefore(grid,cycSec.querySelector(".home-note"));nodes.push(cycSec)}
  const hist=section(w.history,null,null,[3,lt.entries[1]]);
  if(recon.length){const tw=el("div",undefined,"home-table"),tb=el("table");

@@ -153,8 +153,8 @@ def divergences(data, p5):
                f"latest quarter against claims-growth change "
                f"{_signed(decel,1)} pp over three months.",
          "uz": f"Likvidlik so‘nggi chorakda {_signed(l_change,1)} trln "
-               f"so‘m, talablar o‘sishi o‘zgarishi uch oyda "
-               f"{_signed(decel,1)} f.b.",
+               f"so‘mga o‘zgardi; talablar o‘sish sur’ati uch oyda "
+               f"{_signed(decel,1)} f.b.ga o‘zgardi.",
          "ru": f"Ликвидность {_signed(l_change,1)} трлн сум за квартал "
                f"при изменении роста требований {_signed(decel,1)} п.п. "
                f"за три месяца."}))
@@ -181,9 +181,10 @@ def divergences(data, p5):
         {"en": f"Deposits {_signed(dep_yoy,1)}% year on year; deposit "
                f"dollarization {_signed(doll_change,2)} pp over 12 months "
                f"to {_fmt(doll[-1][1],1) if doll else '—'}%.",
-         "uz": f"Depozitlar yillik {_signed(dep_yoy,1)}%; depozitlar "
-               f"dollarlashuvi 12 oyda {_signed(doll_change,2)} f.b., "
-               f"{_fmt(doll[-1][1],1) if doll else '—'}%.",
+         "uz": f"Depozitlar yillik o‘sishi {_fmt(dep_yoy,1)} foizni "
+               f"tashkil etdi; depozitlar dollarlashuvi 12 oyda "
+               f"{_signed(doll_change,2)} f.b.ga o‘zgarib, "
+               f"{_fmt(doll[-1][1],1) if doll else '—'} foiz bo‘ldi.",
          "ru": f"Депозиты {_signed(dep_yoy,1)}% год к году; "
                f"долларизация депозитов {_signed(doll_change,2)} п.п. за "
                f"12 месяцев, до {_fmt(doll[-1][1],1) if doll else '—'}%."}))
@@ -209,8 +210,10 @@ def divergences(data, p5):
         {"half_thresholds": rule3(1.5), "double_thresholds": rule3(6.0)},
         {"en": f"Ex-post real policy rate {_fmt(real_rate,1)} pp with "
                f"inflation {_signed(infl_change,1)} pp over three months.",
-         "uz": f"Ex-post real asosiy stavka {_fmt(real_rate,1)} f.b., "
-               f"inflyatsiya uch oyda {_signed(infl_change,1)} f.b.",
+         "uz": f"Amalga oshgan inflyatsiya asosidagi (ex-post) real "
+               f"asosiy stavka {_fmt(real_rate,1)} f.b.ni tashkil etdi, "
+               f"inflyatsiya esa uch oyda {_signed(infl_change,1)} f.b.ga "
+               f"o‘zgardi.",
          "ru": f"Реальная ставка ex-post {_fmt(real_rate,1)} п.п. при "
                f"изменении инфляции {_signed(infl_change,1)} п.п. за три "
                f"месяца."}))
@@ -236,8 +239,9 @@ def divergences(data, p5):
         {"half_thresholds": rule4(2.5), "double_thresholds": rule4(10.0)},
         {"en": f"Excess reserves {_fmt(excess_tn,1)} trillion UZS with "
                f"funding spread {_signed(spread)} pp.",
-         "uz": f"Ortiqcha zaxiralar {_fmt(excess_tn,1)} trln so‘m, "
-               f"moliyalashtirish spredi {_signed(spread)} f.b.",
+         "uz": f"Ortiqcha zaxiralar {_fmt(excess_tn,1)} trln so‘mni "
+               f"tashkil etdi, UZONIA stavkasining asosiy stavkadan farqi "
+               f"{_signed(spread)} f.b. bo‘ldi.",
          "ru": f"Избыточные резервы {_fmt(excess_tn,1)} трлн сум при "
                f"спреде финансирования {_signed(spread)} п.п."}))
 
@@ -260,8 +264,8 @@ def divergences(data, p5):
         {"half_thresholds": rule5(5.0), "double_thresholds": rule5(20.0)},
         {"en": f"Deposit growth exceeds claims growth by "
                f"{_fmt(gap,1)} pp year on year.",
-         "uz": f"Depozitlar o‘sishi talablar o‘sishidan yillik "
-               f"{_fmt(gap,1)} f.b. yuqori.",
+         "uz": f"Depozitlar o‘sish sur’ati talablarnikidan yillik "
+               f"hisobda {_fmt(gap,1)} f.b.ga yuqori bo‘ldi.",
          "ru": f"Рост депозитов превышает рост требований на "
                f"{_fmt(gap,1)} п.п. год к году."}))
 
@@ -282,8 +286,8 @@ def divergences(data, p5):
         {"half_thresholds": rule6(0.125), "double_thresholds": rule6(0.5)},
         {"en": f"UZONIA corridor position {_fmt(pos)} "
                f"(0 = floor, 1 = ceiling).",
-         "uz": f"UZONIA koridordagi o‘rni {_fmt(pos)} "
-               f"(0 = pastki, 1 = yuqori chegara).",
+         "uz": f"UZONIA foiz koridoridagi o‘rni — {_fmt(pos)} "
+               f"(0 — pastki, 1 — yuqori chegara).",
          "ru": f"Позиция UZONIA в коридоре {_fmt(pos)} "
                f"(0 — нижняя, 1 — верхняя граница)."}))
     return out
@@ -326,7 +330,7 @@ def cycles(data, p5):
               if o.get("factor") == "budget_operations_contribution"]
     out = [
         _cycle("monetary_liquidity",
-               {"uz": "Pul-kredit likvidligi", "en": "Monetary liquidity",
+               {"uz": "Bank tizimi likvidligi", "en": "Monetary liquidity",
                 "ru": "Денежная ликвидность"}, "trillion UZS",
                [(x["quarter"], x["official_benchmark_trillion_uzs"])
                 for x in q],
@@ -359,7 +363,7 @@ def cycles(data, p5):
                "FX deposits / (M2 - M0); credit dollarization unavailable "
                "(no currency split)", 0.1),
         _cycle("fiscal",
-               {"uz": "Fiskal operatsiyalar", "en": "Fiscal operations",
+               {"uz": "Byudjet operatsiyalari", "en": "Fiscal operations",
                 "ru": "Фискальные операции"}, "trillion UZS",
                fiscal,
                "CBU-stated signed budget-operations contribution, "
@@ -411,6 +415,14 @@ def _brief(data, p5, dims, divs):
     indet = [d for d in divs if d["status"] == "indeterminate"]
     pub = [f for f in (data.get("forecast_publication") or {})
            .get("forecasts", []) if f.get("status") == "published"]
+    uz_names = {"aggregate_liquidity/daily:correspondent":
+                "Vakillik hisobvaraqlari qoldig‘i",
+                "uzonia/daily:rate": "UZONIA",
+                "derived:uzonia_policy_spread":
+                "UZONIA va asosiy stavka farqi"}
+    uz_units = {"billion UZS": "mlrd so‘m", "percent": "foiz",
+                "percentage points": "f.b.", "trillion UZS": "trln so‘m"}
+    uz_horizon = {"7d": "7 kun", "30d": "30 kun", "90d": "90 kun"}
     outlook_claims = []
     for f in pub:
         band = (f.get("bands") or {}).get("80") or {}
@@ -419,10 +431,13 @@ def _brief(data, p5, dims, divs):
                   f"{_fmt(f['central'])} {f.get('unit','')}, 80% band "
                   f"{_fmt(band.get('low'))}–{_fmt(band.get('high'))} "
                   f"(model projection, not official).",
-            "uz": f"{f['id']} {f['horizon']}: markaziy "
-                  f"{_fmt(f['central'])} {f.get('unit','')}, 80% oraliq "
-                  f"{_fmt(band.get('low'))}–{_fmt(band.get('high'))} "
-                  f"(model proyeksiyasi, rasmiy emas).",
+            "uz": f"{uz_names.get(f['id'], f['id'])}, "
+                  f"{uz_horizon.get(f['horizon'], f['horizon'])}: "
+                  f"markaziy qiymat {_fmt(f['central'])} "
+                  f"{uz_units.get(f.get('unit',''), f.get('unit',''))}, "
+                  f"80 foizlik oraliq {_fmt(band.get('low'))}–"
+                  f"{_fmt(band.get('high'))} (model proyeksiyasi, rasmiy "
+                  f"ko‘rsatkich emas).",
             "ru": f"{f['id']} {f['horizon']}: центральный прогноз "
                   f"{_fmt(f['central'])} {f.get('unit','')}, 80% интервал "
                   f"{_fmt(band.get('low'))}–{_fmt(band.get('high'))} "
@@ -430,7 +445,7 @@ def _brief(data, p5, dims, divs):
     if not outlook_claims:
         outlook_claims = [{
             "en": "No validated forecast published this week.",
-            "uz": "Bu hafta tasdiqlangan prognoz e’lon qilinmadi.",
+            "uz": "Bu hafta tekshiruvdan o‘tgan prognoz e’lon qilinmadi.",
             "ru": "На этой неделе проверенный прогноз не опубликован."}]
     dim = {d["id"]: d for d in dims}
     sections = [
@@ -452,12 +467,13 @@ def _brief(data, p5, dims, divs):
                   f"trillion. Daily certified liquidity is sparse: blank "
                   f"provision is unavailable, never zero, so no daily "
                   f"momentum is computed.",
-            "uz": f"Choraklik o‘rtacha momentum "
-                  f"{_signed(dim['momentum']['value'],1)} trln so‘m, "
-                  f"tezlashuv "
-                  f"{_signed(dim['momentum'].get('acceleration'),1)} trln. "
-                  f"Kunlik sertifikatlangan likvidlik siyrak: bo‘sh katak "
-                  f"nol emas, shuning uchun kunlik momentum hisoblanmaydi.",
+            "uz": f"Choraklik o‘rtacha likvidlik o‘zgarishi "
+                  f"{_signed(dim['momentum']['value'],1)} trln so‘m "
+                  f"bo‘ldi, tezlashishi esa "
+                  f"{_signed(dim['momentum'].get('acceleration'),1)} trln "
+                  f"so‘mni tashkil etdi. Kunlik tasdiqlangan likvidlik "
+                  f"qatori to‘liq emas: bo‘sh katak nol degani emas, "
+                  f"shuning uchun kunlik o‘zgarish hisoblanmaydi.",
             "ru": f"Моментум квартальной средней "
                   f"{_signed(dim['momentum']['value'],1)} трлн сум, "
                   f"ускорение "
@@ -488,7 +504,7 @@ def _brief(data, p5, dims, divs):
                    "ru": "Расхождения и риски"},
          "claims": [d["text"] for d in flagged] or [{
             "en": "No divergence rule is flagged this week.",
-            "uz": "Bu hafta tafovut qoidalaridan biri ham belgilanmadi.",
+            "uz": "Bu hafta tafovut qoidalarining birortasi ham ishga tushmadi.",
             "ru": "На этой неделе ни одно правило расхождений не "
                   "сработало."}]},
         {"id": "outlook",
@@ -496,7 +512,7 @@ def _brief(data, p5, dims, divs):
                    "ru": "Перспектива"},
          "claims": outlook_claims},
         {"id": "limitations",
-         "title": {"uz": "Cheklovlar", "en": "Data limitations",
+         "title": {"uz": "Ma’lumot cheklovlari", "en": "Data limitations",
                    "ru": "Ограничения данных"},
          "claims": [{
             "en": f"Unavailable: credit dollarization, signed FX/gold "
@@ -505,11 +521,15 @@ def _brief(data, p5, dims, divs):
                   f"projections with published backtest bands, not "
                   f"official statistics. Claims are accounting "
                   f"description, not causal.",
-            "uz": f"Mavjud emas: kredit dollarlashuvi, ishorali FX/oltin "
-                  f"oqimlari, bazaviy CPI, NPL/kapital ko‘rsatkichlari. "
-                  f"Aniqlanmagan tafovut qoidalari: {len(indet)}. "
-                  f"Prognozlar model proyeksiyasi, rasmiy statistika "
-                  f"emas. Da’volar hisob tavsifi, sababiy emas.",
+            "uz": f"Quyidagilar bo‘yicha ma’lumot mavjud emas: "
+                  f"kreditlarning dollarlashuvi, valyuta va oltin "
+                  f"bo‘yicha ishorali oqimlar, bazaviy inflyatsiya, "
+                  f"muammoli kreditlar va kapital ko‘rsatkichlari. "
+                  f"Aniqlab bo‘lmagan tafovut qoidalari soni: "
+                  f"{len(indet)}. Prognozlar — model proyeksiyasi bo‘lib, "
+                  f"rasmiy statistika hisoblanmaydi. Xulosalar "
+                  f"hisob-kitob tavsifidan iborat, sabab-oqibat da’vosi "
+                  f"emas.",
             "ru": f"Недоступно: долларизация кредитов, знаковые потоки "
                   f"FX/золота, базовая инфляция, NPL/капитал. "
                   f"Неопределённых правил расхождений: {len(indet)}. "
