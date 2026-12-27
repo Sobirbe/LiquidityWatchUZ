@@ -1,4 +1,5 @@
 import copy
+import json
 import unittest
 
 from liquiditywatch.programme6 import (
@@ -92,6 +93,43 @@ class Programme6Tests(unittest.TestCase):
         bad["divergences"][0]["status"] = "flagged"
         with self.assertRaises(ValueError):
             validate_programme6(bad, data, older)
+
+    def test_candidate_package_json_round_trip_with_baseline_archive(self):
+        # Regression: release run 29 failed in public_monitor
+        # check_bundle because cycle points were tuples at build time
+        # and lists after the candidate snapshot.json round-trip, so
+        # exact recompute raised "Programme6 section mismatch".
+        data = p6_fixture()
+        baseline = build_programme6(data)
+        older = copy.deepcopy(baseline)
+        older["weekly_brief"] = dict(older["weekly_brief"],
+                                     id="2026-W51")
+        older["brief_archive"] = [older["weekly_brief"]]
+        # Baseline as read back from the previous published snapshot.
+        previous = json.loads(json.dumps(older))
+        section = build_programme6(data, previous)
+        candidate = copy.deepcopy(data)
+        candidate["programme6"] = section
+        candidate = json.loads(json.dumps(candidate))
+        published = candidate["programme6"]
+        self.assertEqual([b["id"] for b in published["brief_archive"]],
+                         ["2026-W51", "2026-W52"])
+        for cycle in published["cycles"]:
+            for point in cycle["points"]:
+                self.assertIsInstance(point, list)
+        # Release validation path: previous is the baseline section.
+        self.assertTrue(validate_programme6(published, candidate,
+                                            previous))
+        # Public-monitor path: previous archive is archive[:-1].
+        archive = published["brief_archive"]
+        self.assertTrue(validate_programme6(
+            published, candidate, {"brief_archive": archive[:-1]}))
+        # Validation is not weakened: tampering still rejected.
+        bad = copy.deepcopy(published)
+        bad["cycles"][0]["points"][0][1] += 1
+        with self.assertRaises(ValueError):
+            validate_programme6(bad, candidate,
+                                {"brief_archive": archive[:-1]})
 
     def test_indeterminate_when_data_missing(self):
         section = build_programme6({"series": {}, "policy": {}})

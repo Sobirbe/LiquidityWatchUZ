@@ -291,7 +291,10 @@ def divergences(data, p5):
 
 # ---------------------------------------------------------------- cycles
 def _cycle(cid, names, unit, points, method, threshold):
-    pts = [(d, round(v, 4)) for d, v in points if v is not None]
+    # Lists, not tuples: the section is published as JSON and the
+    # public monitor recomputes it from the parsed candidate package,
+    # where tuples would have become lists and exact comparison fails.
+    pts = [[d, round(v, 4)] for d, v in points if v is not None]
     if len(pts) < 3:
         return {"id": cid, "names": names, "unit": unit,
                 "status": "indeterminate", "momentum": None,
