@@ -1275,7 +1275,7 @@ work only.
   desktop/mobile x 4 languages: zero overflow, no page errors, no
   duplicate headings. Programme 5.0 deployed and live-verified.
 
-## Programme 6.0 weekly brief, divergences, cycle panels (2026-12-27, local checkpoint, NOT deployed)
+## Programme 6.0 weekly brief, divergences, cycle panels (2026-12-27, deployed)
 - From Judge PT's Markets-in-Vitro review, critically filtered: adopt
   liquidity dimensions, individual cycles, weekly publication; reject
   proprietary formulas, composite weights, risk-on labels, causal claims.
@@ -1302,6 +1302,12 @@ work only.
   public monitor re-validates. Tests 231 passed (15 skipped), browser
   smoke passes, desktop/mobile x 4 languages zero overflow, no
   duplicate headings. Detail docs/PROGRAMME_6.md.
-- Ship step when approval queue clears: push feat/programme6, one PR,
-  merge on green, verify release run + live hashes + brief/divergence/
-  cycle rendering in 4 languages, then progress-record PR.
+- Shipped PR #44; release runs 29/30 failed candidate verification
+  (cycle points were tuples at build, lists after snapshot.json
+  round-trip). Fixed PR #45 (builder emits JSON lists, validation
+  unchanged, candidate round-trip regression test; tests 232 passed)
+  + PR #46 release trigger. Live release lw-2285b6caf3a76e4ff218
+  (2026-12-27T04:58:53Z): snapshot/index SHA-256 match release.json,
+  brief 2026-W52, 2 flagged divergences, 7 cycles, composite null;
+  brief/divergences/cycles rendered desktop/mobile x 4 languages.
+  Programme 6.0 deployed and live-verified.
