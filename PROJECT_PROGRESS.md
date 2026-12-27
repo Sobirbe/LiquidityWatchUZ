@@ -1274,3 +1274,34 @@ work only.
   1.8627, interpretation claims 5. Hash-identical live index rendered
   desktop/mobile x 4 languages: zero overflow, no page errors, no
   duplicate headings. Programme 5.0 deployed and live-verified.
+
+## Programme 6.0 weekly brief, divergences, cycle panels (2026-12-27, local checkpoint, NOT deployed)
+- From Judge PT's Markets-in-Vitro review, critically filtered: adopt
+  liquidity dimensions, individual cycles, weekly publication; reject
+  proprietary formulas, composite weights, risk-on labels, causal claims.
+- Weekly Monetary Brief generated deterministically from the verified
+  snapshot (ISO-week id from latest UZONIA date, 8 sections, uz/en/ru),
+  archived in snapshot (cap 26, same-week replace, SHA-256 per brief);
+  Reports tab archive selector, TXT + Telegram TXT downloads, A4 print.
+  First brief 2026-W52 (2026-12-24), 18 claims.
+- Homepage dimensions: level 87.3 tn (2026-Q3 official average),
+  momentum +12.9 tn, acceleration -6.1 tn (quarterly only; daily
+  certified sparse, blank provision never zero, not differenced),
+  price spread -0.26pp/corridor 0.44, distribution top-3 66%,
+  effectiveness claims/deposits 1.86x, outlook UZONIA 30d 13.74%.
+- Six transparent divergence rules with evidence/periods/thresholds and
+  half/double-threshold sensitivity; flagged at 2026-12-24: ex-post
+  real rate 7.0pp with inflation +0.8pp/3m; deposit growth exceeds
+  claims growth by 23.9pp YoY. Indeterminate when inputs insufficient.
+- Seven individual cycle panels (liquidity, policy, inflation,
+  deposits/claims, dollarization, fiscal, external indeterminate) with
+  status/momentum/method/sparkline; NO composite score (null, monitor
+  enforced); core CPI, credit/GDP, NPL/capital, housing, activity
+  explicitly unavailable with missing inputs.
+- Release validate() recomputes Programme 6 + archive regression guard;
+  public monitor re-validates. Tests 231 passed (15 skipped), browser
+  smoke passes, desktop/mobile x 4 languages zero overflow, no
+  duplicate headings. Detail docs/PROGRAMME_6.md.
+- Ship step when approval queue clears: push feat/programme6, one PR,
+  merge on green, verify release run + live hashes + brief/divergence/
+  cycle rendering in 4 languages, then progress-record PR.

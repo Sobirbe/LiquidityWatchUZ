@@ -142,6 +142,17 @@ main a,footer a{display:inline-block;min-height:36px;padding:7px 2px}
 a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid #116c68;outline-offset:2px}
 .panel,.home-section{content-visibility:auto;contain-intrinsic-size:auto 320px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.p6-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.p6-cycle{background:#fff;border:1px solid var(--line);padding:14px;min-width:0}
+.p6-cycle h3{margin:0 0 6px;font-size:16px}.p6-cycle strong{font-size:22px}
+.p6-cycle svg{width:100%;height:56px;display:block;margin:8px 0}
+.p6-cycle small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.p6-flag{border-left:4px solid var(--red);padding:8px 12px;margin:8px 0;background:#fff}
+.p6-flag small{display:block;color:var(--muted)}
+#briefPanel{margin:12px 0;content-visibility:visible}#briefPanel h3{margin:16px 0 6px}
+#briefPanel .briefTools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#briefPanel .briefTools>*{padding:9px;background:white;border:1px solid #acbabc;color:inherit;cursor:pointer;max-width:100%}
+@media print{#briefPanel .briefTools{display:none}#briefPanel{font-size:12pt}}
 </style></head><body><a class="skip-link" id="skipLink" href="#main">Skip to content</a>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><nav id="nav" role="tablist" aria-label="Sections"></nav><label><span class="sr">Language</span><select id="lang"><option value="uz-Cyrl" lang="uz-Cyrl">Ўзбекча</option><option value="uz-Latn" lang="uz-Latn">Özbekça</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
 <main id="main" tabindex="-1"><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
@@ -745,6 +756,38 @@ function marketView(){
   ...sources.flatMap((group,gi)=>group.map((x,i)=>({label:t(gi?"repo":"deposit")+" · "+labels[i],unit:t("unit"),key:(gi?"repo":"dep")+":"+names[i],source:x?.source,points:x?.points||[],defaultOff:true})))]});
 }
 let reportKind=0,reportDate="";
+
+const p6Text={
+uz:{dimensions:"Likvidlik o‘lchamlari",divergences:"Tafovutlar",cycles:"Iqtisodiy sikllar",brief:"Haftalik pul-kredit sharhi",archive:"Arxiv",print:"Chop etish / PDF (A4)",telegram:"Telegram matni",flagged:"belgilangan",notFlagged:"belgilanmagan",indeterminate:"aniqlanmagan",noComposite:"Yig‘ma ball yo‘q: sikllar alohida e’lon qilinadi.",unavailable:"Mavjud emas",momentum:"Momentum",level:"Daraja",price:"Narx",distribution:"Taqsimot",effectiveness:"Samaradorlik",outlook:"Istiqbol",status:{rising:"o‘smoqda",rising_decelerating:"o‘sish sekinlashmoqda",falling:"pasaymoqda",falling_decelerating:"pasayish sekinlashmoqda",stable:"barqaror",indeterminate:"aniqlanmagan"}},
+en:{dimensions:"Liquidity dimensions",divergences:"Divergences",cycles:"Economic cycles",brief:"Weekly Monetary Brief",archive:"Archive",print:"Print / PDF (A4)",telegram:"Telegram text",flagged:"flagged",notFlagged:"not flagged",indeterminate:"indeterminate",noComposite:"No composite score: cycles are published individually.",unavailable:"Unavailable",momentum:"Momentum",level:"Level",price:"Price",distribution:"Distribution",effectiveness:"Effectiveness",outlook:"Outlook",status:{rising:"rising",rising_decelerating:"rising, decelerating",falling:"falling",falling_decelerating:"falling, decelerating",stable:"stable",indeterminate:"indeterminate"}},
+ru:{dimensions:"Измерения ликвидности",divergences:"Расхождения",cycles:"Экономические циклы",brief:"Еженедельный денежно-кредитный обзор",archive:"Архив",print:"Печать / PDF (A4)",telegram:"Текст для Telegram",flagged:"отмечено",notFlagged:"не отмечено",indeterminate:"не определено",noComposite:"Сводного балла нет: циклы публикуются по отдельности.",unavailable:"Недоступно",momentum:"моментум",level:"Уровень",price:"Цена",distribution:"Распределение",effectiveness:"Эффективность",outlook:"Перспектива",status:{rising:"растёт",rising_decelerating:"растёт, замедляясь",falling:"снижается",falling_decelerating:"снижается, замедляясь",stable:"стабильно",indeterminate:"не определено"}}};
+let briefId="";
+function p6Local(obj){if(!obj)return"";const base=lang.startsWith("uz")?"uz":lang;const v=obj[base]||obj.en||"";return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
+function briefPanel(){
+ const p6=DATA?.programme6;if(!p6?.weekly_brief)return null;
+ const w=p6Text[lang.startsWith("uz")?"uz":lang]||p6Text.en;
+ const archive=p6.brief_archive?.length?p6.brief_archive:[p6.weekly_brief];
+ const brief=archive.find(b=>b.id===briefId)||p6.weekly_brief;briefId=brief.id;
+ const panel=el("section",undefined,"panel");panel.id="briefPanel";
+ panel.append(el("small","LiquidityWatch UZ · "+brief.id+" · "+(brief.date||"")),el("h2",p6Local(brief.title)));
+ const tools=el("div",undefined,"briefTools");
+ const sel=el("select");sel.id="briefArchive";sel.setAttribute("aria-label",w.archive);
+ archive.slice().reverse().forEach(b=>sel.append(new Option(b.id+" · "+(b.date||""),b.id,false,b.id===brief.id)));
+ sel.onchange=()=>{briefId=sel.value;renderReports()};tools.append(sel);
+ const download=(name,content)=>{const a=el("a");a.href=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+ const plain=short=>{const lines=[p6Local(brief.title)+" · "+brief.id+" · "+(brief.date||"")];
+  for(const sec of brief.sections){if(short&&!["executive_summary","divergences_risks"].includes(sec.id))continue;
+   lines.push("",p6Local(sec.title));for(const c of sec.claims)lines.push("• "+p6Local(c))}
+  return lines.join("\n")};
+ const txt=el("button","TXT");txt.onclick=()=>download("weekly-brief-"+brief.id+"-"+lang+".txt",plain(false));
+ const tg=el("button",w.telegram);tg.onclick=()=>download("weekly-brief-telegram-"+brief.id+"-"+lang+".txt",plain(true));
+ const pr=el("button",w.print);pr.onclick=()=>window.print();
+ tools.append(txt,tg,pr);panel.append(tools);
+ for(const sec of brief.sections){panel.append(el("h3",p6Local(sec.title)));
+  const ul=el("ul");for(const c of sec.claims)ul.append(el("li",p6Local(c)));panel.append(ul)}
+ return panel;
+}
+
 const reportText={
 uz:["Hisobotlar","Kunlik pul bozori sharhi","Haftalik likvidlik sharhi","Oylik tahliliy sharh","Chop etish / PDF","Avvalgi davr","Farq","Kuzatuvlar","Davr bo‘yicha o‘rtacha qiymatlar","E’lon qilingan bitimlarning jami hajmi","Avtomatik tayyorlangan dastlabki hisobot. Pul-kredit siyosatiga doir xulosalar tadqiqotchilar tomonidan ko‘rib chiqilishi lozim.","Mavjud bo‘lmagan qiymatlar hisobga olinmagan. Kunlik bitimlar hajmining yig‘indisi rasmiy ko‘rsatkichdan farq qilishi mumkin.","Oxirgi 7 kalendar kun","Faqat yakunlangan oylar","UZONIA va asosiy stavka farqi","Hisobot sanasi","Ma’lumotlar versiyasi","Oraliq","Tanlangan davr","Har ikki stavka mavjud kunlardagi o‘rtacha farq","Ma’lumot mavjud kunlar","Kunlik kuzatuvlar","Avtomatik sharh","Har bir da’vo turi belgilangan: kuzatilgan fakt, hisob dekompozitsiyasi, bog‘liqlik, ehtiyotkor talqin yoki mavjud emas. Prognoz yo‘q.","Kuzatilgan","Hisob","Bog‘liqlik","Talqin","Mavjud emas"],
 en:["Reports","Daily money market snapshot","Weekly liquidity monitor","Monthly monetary brief","Print / Save PDF","Previous period","Change","Observations","Period averages","Sum of reported transactions","Automated research draft. Policy conclusions require researcher review.","Missing values excluded. Daily sums can differ from official turnover.","Trailing 7 calendar days","Completed calendar months only","UZONIA minus policy rate","Report date","Data vintage","Range","Selected period","Mean spread on matched dates","Days reported","Daily observations","Automated commentary","Every claim is labelled: observed fact, accounting decomposition, association, cautious interpretation or unavailable. No forecast.","Observed","Accounting","Association","Interpretation","Unavailable"],
@@ -782,7 +825,7 @@ function renderReports(){
  const root=E("reports"),w=reportText[lang],m=DATA?.series?.["uzonia/daily:rate"];root.replaceChildren();releaseFooter();
  if(!m?.points?.length){root.append(el("p",t("nodata")));return}
  const rates=alignedRates(m.points,DATA.policy.intervals),days=rates.filter(r=>Number.isFinite(r[1])).map(r=>r[0]),periods=reportPeriods(days,reportKind);
- const tools=el("div",undefined,"reportTools");root.append(tools);const cp=commentaryPanel();if(cp)root.append(cp);
+ const tools=el("div",undefined,"reportTools");root.append(tools);const bp=briefPanel();if(bp)root.append(bp);const cp=commentaryPanel();if(cp)root.append(cp);
  for(let i=0;i<3;i++){const btn=el("button",w[i+1]);btn.setAttribute("aria-pressed",reportKind===i);btn.onclick=()=>{reportKind=i;reportDate="";renderReports()};tools.append(btn)}
  if(!periods.length){root.append(el("p",t("nodata")));return}
  const [a,b,c,d]=periods.find(r=>r[1]===reportDate)||periods[0];reportDate=b;
@@ -2158,6 +2201,45 @@ function renderHome(land,lt){
   const ul=el("ul",undefined,"home-interp");
   for(const c of interp)ul.append(el("li",c.text?.[lang.startsWith("uz")?"uz":lang]||c.text?.en||""));
   sec.insertBefore(ul,sec.querySelector(".home-note"));nodes.push(sec)}
+
+ const p6=DATA?.programme6;
+ if(p6){const w6=p6Text[lang.startsWith("uz")?"uz":lang]||p6Text.en;
+  const dimLabel={level:w6.level,momentum:w6.momentum,price:w6.price,distribution:w6.distribution,effectiveness:w6.effectiveness,outlook:w6.outlook};
+  nodes.push(section(w6.dimensions,(p6.dimensions||[]).map(d=>
+   card(dimLabel[d.id]||d.id,d.value==null?"—":fmt(d.value),d.unit||"",[d.period,d.basis].filter(Boolean).join(" · "),null))));
+  const divSec=section(w6.divergences,null,null,[6,w.toReports]);
+  for(const d of p6.divergences||[]){const box=el("div",undefined,"p6-flag");box.dataset.divergence=d.id;box.dataset.status=d.status;
+   box.append(el("strong",(d.status==="flagged"?w6.flagged:d.status==="indeterminate"?w6.indeterminate:w6.notFlagged)+" · "));
+   box.append(el("span",p6Local(d.text)));
+   const ev=d.evidence||{};
+   box.append(el("small",[ev.series_a+": "+(ev.value_a??"—")+" ("+(ev.period_a||"—")+")",
+    ev.series_b+": "+(ev.value_b??"—")+" ("+(ev.period_b||"—")+")",
+    Object.entries(d.thresholds||{}).map(([k,v])=>k.replaceAll("_"," ")+": "+v).join(", "),
+    "½×: "+(d.sensitivity?.half_thresholds||"—")+" · 2×: "+(d.sensitivity?.double_thresholds||"—")].join(" · ")));
+   divSec.insertBefore(box,divSec.querySelector(".home-link"))}
+  nodes.push(divSec);
+  const cycSec=section(w6.cycles,null,w6.noComposite,[6,w.toReports]);
+  const grid=el("div",undefined,"p6-cycles");
+  for(const c of p6.cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=c.id;
+   box.append(el("h3",p6Local(c.names)));
+   box.append(el("strong",c.latest==null?"—":fmt(c.latest)+" "+(c.unit||"")));
+   box.append(el("small",[(w6.status[c.status]||c.status),c.period,
+    c.momentum==null?null:w6.momentum+": "+signed(c.momentum)].filter(Boolean).join(" · ")));
+   const pts=(c.points||[]).filter(p=>p[1]!=null);
+   if(pts.length>1){const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),rg=(hi-lo)||1;
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 100 30");svg.setAttribute("role","img");
+    svg.setAttribute("aria-label",p6Local(c.names));
+    const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+    line.setAttribute("fill","none");line.setAttribute("stroke","#116c68");line.setAttribute("stroke-width","1.6");
+    line.setAttribute("points",pts.map((p,i)=>(i/(pts.length-1)*100).toFixed(1)+","+(28-(p[1]-lo)/rg*26).toFixed(1)).join(" "));
+    svg.append(line);box.append(svg)}
+   box.append(el("small",c.missing_input?w6.unavailable+": "+c.missing_input:c.method));
+   grid.append(box)}
+  for(const u of p6.unavailable_cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=u.id;
+   box.append(el("h3",u.id.replaceAll("_"," ")),el("strong","—"),
+    el("small",w6.unavailable+": "+u.missing_input));grid.append(box)}
+  cycSec.insertBefore(grid,cycSec.querySelector(".home-note"));nodes.push(cycSec)}
  const hist=section(w.history,null,null,[3,lt.entries[1]]);
  if(recon.length){const tw=el("div",undefined,"home-table"),tb=el("table");
   const th=el("tr");[w.quarter,w.benchmark,w.recon].forEach(x=>th.append(el("th",x)));tb.append(th);

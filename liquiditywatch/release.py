@@ -84,6 +84,9 @@ from liquiditywatch.cpi import fetch_cpi
 from liquiditywatch.programme5 import (
     build_programme5,summary as programme5_summary,validate_programme5,
 )
+from liquiditywatch.programme6 import (
+    build_programme6,summary as programme6_summary,validate_programme6,
+)
 from liquiditywatch.programme4 import (
     build_programme4,summary as programme4_summary,validate_programme4,
 )
@@ -375,6 +378,17 @@ def validate(data,previous=None,today=None):
             new=data.get(key) or {}
             if old.get("last") and (not new.get("last") or new["last"]<old["last"]):
                 raise ValueError(f"{key} coverage regressed")
+    programme6=data.get("programme6")
+    if previous and previous.get("programme6") and programme6 is None:
+        raise ValueError("Programme6 coverage regressed")
+    if programme6 is not None:
+        validate_programme6(
+            programme6,data,(previous or {}).get("programme6"))
+        if data.get("release",{}).get("programme6") not in (None,programme6_summary(programme6)):
+            raise ValueError("Programme6 manifest summary mismatch")
+        old_archive=((previous or {}).get("programme6") or {}).get("brief_archive") or []
+        if len(programme6.get("brief_archive") or [])<min(len(old_archive),26):
+            raise ValueError("Weekly brief archive regressed")
     cbuss=data.get("release",{}).get("cbuss_compatibility")
     if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
                               cbuss.get("integration")!="not_integrated"):
@@ -628,6 +642,10 @@ def build(root,output,previous=None,full=False):
     data["programme5"]=programme5
     meta["programme5"]=programme5_summary(programme5)
     print(json.dumps({"programme5":meta["programme5"]}),flush=True)
+    programme6=build_programme6(data,(baseline or {}).get("programme6"))
+    data["programme6"]=programme6
+    meta["programme6"]=programme6_summary(programme6)
+    print(json.dumps({"programme6":meta["programme6"]}),flush=True)
     data["release"]=meta
     validate(data,baseline)
     def write_package(staging):
