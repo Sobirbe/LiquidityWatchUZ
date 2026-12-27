@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-2285b6caf3a76e4ff218",
-  "generated_at": "2026-12-27T04:58:53.921478+00:00",
+  "release_id": "lw-a4bc33f450761e1c66a1",
+  "generated_at": "2026-12-27T07:39:53.019447+00:00",
   "previous_release": {
-    "release_id": "lw-67e472787f564b2d0fb7",
-    "generated_at": "2026-12-27T02:26:49.359000+00:00",
+    "release_id": "lw-2285b6caf3a76e4ff218",
+    "generated_at": "2026-12-27T04:58:53.921478+00:00",
     "schema": 1,
-    "snapshot_sha256": "8fc011752cf969a37f988514b2bd946d7a31a3d5cca914a870da55b74b27899d",
+    "snapshot_sha256": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,12 +27,12 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
-    "index.html": "3d7a38addb3881c981e730f70f5574d8b31033dc35bb95b1ed23b9b9dac2ca57"
+    "snapshot.json": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
+    "index.html": "fae9c95c2ac101d9785d22949bd803a8c7eff7e21e8fe91809647062333c2ee4"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-27T04:58:53.921478+00:00",
+    "generated_at": "2026-12-27T07:39:53.019447+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -952,7 +952,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-27T04:57:08.893260+00:00",
+        "discovered_at": "2026-12-27T07:38:20.580751+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -1274,7 +1274,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-27T04:57:41.533075+00:00",
+      "retrieved_at": "2026-12-27T07:38:48.623983+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1932,7 +1932,7 @@
         "retry_on": "transient network/5xx only",
         "never_bypass": "authentication or robots restrictions"
       },
-      "checked_at": "2026-12-27T04:58:33.155347+00:00",
+      "checked_at": "2026-12-27T07:39:36.372068+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -2061,10 +2061,10 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-67e472787f564b2d0fb7",
-      "generated_at": "2026-12-27T02:26:49.359000+00:00",
+      "release_id": "lw-2285b6caf3a76e4ff218",
+      "generated_at": "2026-12-27T04:58:53.921478+00:00",
       "schema": 1,
-      "snapshot_sha256": "8fc011752cf969a37f988514b2bd946d7a31a3d5cca914a870da55b74b27899d",
+      "snapshot_sha256": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -2085,7 +2085,7 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-2285b6caf3a76e4ff218",
+    "release_id": "lw-a4bc33f450761e1c66a1",
     "programme4": {
       "schema": 1,
       "indicators_audited": 96,
@@ -2118,7 +2118,7 @@
       "schema": 1,
       "brief_id": "2026-W52",
       "brief_date": "2026-12-24",
-      "brief_sha256": "b9b44b4c036036be613a29a548d34254c6b890ec11d004127a8919a20892639f",
+      "brief_sha256": "b95bd1118e3c48252d9f9611dd1fd49c80370bd8d6a64d9d8ccca6c9e1e54af4",
       "archive_briefs": 1,
       "flagged_divergences": 2,
       "indeterminate_divergences": 0,
