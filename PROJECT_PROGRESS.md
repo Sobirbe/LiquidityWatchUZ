@@ -1248,7 +1248,7 @@ work only.
 - db7e142 and ebb9645 check both concentration rings for explicit quarters and wait for visible translated regime headings. Browser run 51985252733 and foundation run 51985252736 passed.
 - 5888a67 scheduled daily dynamic discovery at 08:17 UTC. Run 51985163548 validated the unchanged June 2026 workbook. Weekday ingestion remains separate. Upcoming work includes gating data releases on browser checks and resolving sparse provision coverage. No new economic observations published by these fixes.
 
-## Programme 5.0 analytical depth & interpretation (2026-12-27, local checkpoint)
+## Programme 5.0 analytical depth & interpretation (2026-12-27, deployed)
 - Baseline main 2db395b: owner already landed daily discovery (5888a67,
   08:17 UTC) and browser fixes (db7e142/ebb9645); runs passed. Remaining
   safeguard: browser gate on data-release build (owner workflow lines in
@@ -1267,4 +1267,10 @@ work only.
 - Dashboard: stance cards, interpretation section, corridor chart series;
   desktop/mobile x 4 languages zero overflow, browser smoke passes.
 - Tests 228 passed (15 fixture-skipped locally). Detail docs/PROGRAMME_5.md.
-  Status: Tested locally, NOT pushed — awaiting approval-queue release.
+- Deployed: PR #42 merged b9c698b (test x2 + browser green); release
+  lw-67e472787f564b2d0fb7 generated 2026-12-27T02:26:49Z; live
+  snapshot/index SHA-256 match manifest (8fc01175…/b72d14f5…); live
+  programme5 corridor position 0.4355, real rate 7.0pp, claims/deposits
+  1.8627, interpretation claims 5. Hash-identical live index rendered
+  desktop/mobile x 4 languages: zero overflow, no page errors, no
+  duplicate headings. Programme 5.0 deployed and live-verified.
