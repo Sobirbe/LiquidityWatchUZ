@@ -353,22 +353,13 @@ def monetary_intelligence(data):
                 "deposit_dollarization_share":round(last["fx_deposits_bn_uzs"]/total_deposits,4),
                 "formula":"FX deposits / (M2 - M0)",
                 "source":(data.get("monthly_tables") or {}).get("source_url")}
+    # Programme 5.0 superseded four of these from official sources
+    # (corridor, claims-to-deposits, real policy rate, claims growth);
+    # only credit dollarization remains unavailable (no currency split).
     unavailable = [
-        {"id": "interest_rate_corridor_position", "status": "unavailable",
-         "missing_input": "verified standing-facility/corridor bounds series",
-         "formula": "(UZONIA - corridor floor) / (corridor ceiling - corridor floor)"},
-        {"id": "credit_to_deposit_ratio", "status": "unavailable",
-         "missing_input": "total bank loans and total bank deposits stocks",
-         "formula": "loans / deposits"},
         {"id": "credit_dollarization", "status": "unavailable",
          "missing_input": "foreign-currency and total loan stocks",
          "formula": "FX loans / total loans"},
-        {"id": "real_policy_rate", "status": "unavailable",
-         "missing_input": "validated CPI inflation series (5% target is not a substitute)",
-         "formula": "policy rate - CPI inflation (ex-post, labelled)"},
-        {"id": "credit_growth_momentum", "status": "unavailable",
-         "missing_input": "total bank loans stock history",
-         "formula": "year-on-year change in loan stock"},
     ]
     return {
         "structural_liquidity_position": latest,
@@ -432,7 +423,7 @@ def build_programme4(data, baseline, meta):
         "monetary_intelligence": monetary_intelligence(data),
         "self_maintenance": {
             "daily_monetary": "weekday release 13:45 UTC",
-            "publication_discovery": "bulletin + quarterly review discovery every weekday release (daily schedule needs owner workflow change)",
+            "publication_discovery": "daily bulletin discovery 08:17 UTC (5888a67) plus weekday release discovery",
             "historical_revision_checks": "every release vs baseline revision log; weekly audit workflows exist",
             "monthly_quarterly_availability": "checked every weekday release",
             "derived_recalculation": "on every verified input change (release build)",
@@ -440,8 +431,7 @@ def build_programme4(data, baseline, meta):
             "forecast_evaluation": "when archived cells mature",
             "production_health": "public monitor after main deployments and weekday schedule",
             "workflow_owner_changes_needed": [
-                "daily (incl. weekend) discovery cron in bulletin-discovery.yml",
-                "equivalent browser-regression gate on dashboard-only publication if not already enforced"],
+                "browser-regression gate on the data-release build (docs/PROGRAMME_5.md)"],
         },
     }
 

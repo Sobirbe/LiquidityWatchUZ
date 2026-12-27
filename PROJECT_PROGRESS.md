@@ -1247,3 +1247,24 @@ work only.
 ### Programme 4 audit follow-up
 - db7e142 and ebb9645 check both concentration rings for explicit quarters and wait for visible translated regime headings. Browser run 51985252733 and foundation run 51985252736 passed.
 - 5888a67 scheduled daily dynamic discovery at 08:17 UTC. Run 51985163548 validated the unchanged June 2026 workbook. Weekday ingestion remains separate. Upcoming work includes gating data releases on browser checks and resolving sparse provision coverage. No new economic observations published by these fixes.
+
+## Programme 5.0 analytical depth & interpretation (2026-12-27, local checkpoint)
+- Baseline main 2db395b: owner already landed daily discovery (5888a67,
+  08:17 UTC) and browser fixes (db7e142/ebb9645); runs passed. Remaining
+  safeguard: browser gate on data-release build (owner workflow lines in
+  docs/PROGRAMME_5.md).
+- Corridor ±2pp from 2021-08-01 verified (CBU operations page); earlier
+  bounds unavailable. UZONIA 13.74% 2026-12-24, position 0.44 of 12–16%.
+- SIAT CPI table 4689 ingested (Jan 2024–Nov 2026, YoY); Nov 2026 7.0%,
+  ex-post real policy rate 7.0pp, labelled backward-looking.
+- CBU commercial-bank survey ingested (Feb 2013–1 Dec 2026, identity
+  checked): claims/deposits 1.86x (2.25x year ago), deposits +40.1% YoY,
+  claims +16.2% YoY. Claims = loans + other financial claims, never pure
+  loans; credit dollarization unavailable (no currency split).
+- Interpretation layer: 5 structured claims (uz/en/ru), accounting
+  description not causal, residual published. No composite score; blank
+  provision never zero; derived-zero layer unchanged.
+- Dashboard: stance cards, interpretation section, corridor chart series;
+  desktop/mobile x 4 languages zero overflow, browser smoke passes.
+- Tests 228 passed (15 fixture-skipped locally). Detail docs/PROGRAMME_5.md.
+  Status: Tested locally, NOT pushed — awaiting approval-queue release.

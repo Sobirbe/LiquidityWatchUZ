@@ -152,14 +152,16 @@ UNAVAILABLE = [('unavailable:corridor_bounds',
    'Interest-rate corridor bounds',
    'Границы процентного коридора'),
   'daily',
-  'Corridor bounds are not in the verified snapshot; only the policy rate and the '
-  'UZONIA spread are shown.'),
+  'Corridor bounds are policy ±2 pp from 2021-08-01 (Programme 5, homepage and '
+  'rate charts); not yet a standalone comparison series, and pre-2021 bounds '
+  'remain unavailable.'),
  ('unavailable:inflation_cpi',
   ('Inflyatsiya (iste’mol narxlari)',
    'Inflation (consumer prices)',
    'Инфляция (потребительские цены)'),
   'monthly',
-  'No validated monthly inflation series has been ingested.'),
+  'SIAT CPI is ingested in Programme 5 (real policy rate); not yet a '
+  'comparison series.'),
  ('unavailable:exchange_rate',
   ('Valyuta kursi (so‘m/dollar)',
    'Exchange rate (UZS per USD)',
@@ -172,20 +174,22 @@ UNAVAILABLE = [('unavailable:corridor_bounds',
    'Bank deposits, total stock',
    'Депозиты банков, общий остаток'),
   'monthly',
-  'Total bank deposits are not ingested; monthly interbank deposit outstanding is a '
-  'different, narrower stock.'),
+  'Commercial-bank deposits are ingested in Programme 5 (claims/deposits); not '
+  'yet a comparison series.'),
  ('unavailable:bank_loans_total',
   ('Bank kreditlari, jami qoldiq',
    'Bank loans, total stock',
    'Кредиты банков, общий остаток'),
   'monthly',
-  'No validated bank-loan stock series has been ingested.'),
+  'Claims on other sectors (loans and other financial claims) are ingested in '
+  'Programme 5; a pure loan stock is not published in the bank survey.'),
  ('unavailable:monetary_aggregates_broad',
   ('Pul agregatlari (M1/M2)',
    'Broad monetary aggregates (M1/M2)',
    'Денежные агрегаты (M1/M2)'),
   'monthly',
-  'Only the monetary base stock is ingested; M1/M2 are not.'),
+  'M1/M2 are ingested as monthly monetary aggregates (Programme 4); not yet '
+  'comparison series.'),
  ('unavailable:fx_interventions_signed',
   ('Valyuta intervensiyalari (ishorali)',
    'FX interventions, signed flow',
@@ -201,21 +205,9 @@ UNAVAILABLE = [('unavailable:corridor_bounds',
   'Gross spending is not assumed to create bank liquidity; the stated '
   'budget-operations contribution is available instead.')]
 
-REASONS_I18N = {'unavailable:bank_deposits_total': ('Bank depozitlarining jami qoldig‘i kiritilmagan; '
-                                     'oylik banklararo depozit qoldig‘i torroq, boshqa '
-                                     'qoldiq.',
-                                     'Общий остаток депозитов банков не загружен; '
-                                     'ежемесячный остаток межбанковских депозитов — '
-                                     'другой, более узкий остаток.'),
- 'unavailable:bank_loans_total': ('Tekshirilgan bank kreditlari qoldig‘i qatori '
-                                  'kiritilmagan.',
-                                  'Проверенный ряд остатка банковских кредитов не '
-                                  'загружен.'),
- 'unavailable:corridor_bounds': ('Foiz koridori chegaralari tekshirilgan nusxada yo‘q; '
-                                 'faqat asosiy stavka va UZONIA spredi ko‘rsatilgan.',
-                                 'Границы процентного коридора отсутствуют в '
-                                 'проверенном снимке; показаны только основная ставка '
-                                 'и спред UZONIA.'),
+REASONS_I18N = {'unavailable:bank_deposits_total': ('Tijorat banklari depozitlari 5-dasturda kiritilgan (talablar/depozitlar); taqqoslash qatori emas.', 'Депозиты коммерческих банков загружены в Программе 5 (требования/депозиты); не ряд сравнения.'),
+ 'unavailable:bank_loans_total': ('Boshqa sektorlarga talablar (kredit va boshqa moliyaviy talablar) 5-dasturda kiritilgan; sof kredit qoldig‘i e’lon qilinmaydi.', 'Требования к другим секторам (кредиты и прочие финансовые требования) загружены в Программе 5; чистый остаток кредитов не публикуется.'),
+ 'unavailable:corridor_bounds': ('Koridor chegaralari 2021-08-01 dan asosiy stavka ±2 f.b. (5-dastur); 2021 gacha chegaralar mavjud emas.', 'Границы коридора — основная ставка ±2 п.п. с 2021-08-01 (Программа 5); границы до 2021 года недоступны.'),
  'unavailable:exchange_rate': ('Tekshirilgan valyuta kursi qatori kiritilmagan; '
                                'choraklik intervensiya hajmi yo‘nalishsiz mavjud.',
                                'Проверенный ряд валютного курса не загружен; '
@@ -231,12 +223,8 @@ REASONS_I18N = {'unavailable:bank_deposits_total': ('Bank depozitlarining jami q
                                            'Валовые расходы не считаются создающими '
                                            'банковскую ликвидность; доступен '
                                            'заявленный вклад бюджетных операций.'),
- 'unavailable:inflation_cpi': ('Tekshirilgan oylik inflyatsiya qatori kiritilmagan.',
-                               'Проверенный ежемесячный ряд инфляции не загружен.'),
- 'unavailable:monetary_aggregates_broad': ('Faqat pul bazasi qoldig‘i kiritilgan; '
-                                           'M1/M2 mavjud emas.',
-                                           'Загружен только остаток денежной базы; '
-                                           'M1/M2 отсутствуют.')}
+ 'unavailable:inflation_cpi': ('SIAT CPI 5-dasturda kiritilgan (real asosiy stavka); taqqoslash qatori emas.', 'ИПЦ SIAT загружен в Программе 5 (реальная основная ставка); не ряд сравнения.'),
+ 'unavailable:monetary_aggregates_broad': ('M1/M2 oylik pul agregatlari sifatida kiritilgan (4-dastur); taqqoslash qatori emas.', 'M1/M2 загружены как месячные денежные агрегаты (Программа 4); не ряды сравнения.')}
 
 # Measure-type labels (uz, en, ru).  Appended to review-indicator names so
 # quarterly averages, cumulative flows and end-period stocks are never

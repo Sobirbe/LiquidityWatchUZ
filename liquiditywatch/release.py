@@ -79,7 +79,11 @@ from liquiditywatch.forecast_operations import (
     build_operations,summary as operations_summary,
     validate_operations,
 )
-from liquiditywatch.monthly_tables import fetch_aggregates
+from liquiditywatch.monthly_tables import fetch_aggregates, fetch_bank_survey
+from liquiditywatch.cpi import fetch_cpi
+from liquiditywatch.programme5 import (
+    build_programme5,summary as programme5_summary,validate_programme5,
+)
 from liquiditywatch.programme4 import (
     build_programme4,summary as programme4_summary,validate_programme4,
 )
@@ -359,6 +363,18 @@ def validate(data,previous=None,today=None):
         validate_programme4(programme4,data,previous,data.get("release",{}))
         if data.get("release",{}).get("programme4") not in (None,programme4_summary(programme4)):
             raise ValueError("Programme4 manifest summary mismatch")
+    programme5=data.get("programme5")
+    if previous and previous.get("programme5") and programme5 is None:
+        raise ValueError("Programme5 coverage regressed")
+    if programme5 is not None:
+        validate_programme5(programme5,data)
+        if data.get("release",{}).get("programme5") not in (None,programme5_summary(programme5)):
+            raise ValueError("Programme5 manifest summary mismatch")
+        for key in ("bank_survey","cpi"):
+            old=(previous or {}).get(key) or {}
+            new=data.get(key) or {}
+            if old.get("last") and (not new.get("last") or new["last"]<old["last"]):
+                raise ValueError(f"{key} coverage regressed")
     cbuss=data.get("release",{}).get("cbuss_compatibility")
     if cbuss is not None and (cbuss.get("production_source")!="cbu_bulletin_fallback" or
                               cbuss.get("integration")!="not_integrated"):
@@ -596,10 +612,22 @@ def build(root,output,previous=None,full=False):
         data["monthly_tables"]=copy.deepcopy((baseline or {}).get("monthly_tables")) or {
             "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
     print(json.dumps({"monthly_tables":{k:data["monthly_tables"].get(k) for k in ("status","last","observations","reason")}}),flush=True)
+    for key,fetch in (("bank_survey",lambda: fetch_bank_survey(fetcher)),
+                      ("cpi",fetch_cpi)):
+        try:
+            data[key]=fetch()
+        except Exception as exc:
+            data[key]=copy.deepcopy((baseline or {}).get(key)) or {
+                "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
+        print(json.dumps({key:{k:data[key].get(k) for k in ("status","last","observations","reason")}}),flush=True)
     programme4=build_programme4(data,baseline,meta)
     data["programme4"]=programme4
     meta["programme4"]=programme4_summary(programme4)
     print(json.dumps({"programme4":meta["programme4"]}),flush=True)
+    programme5=build_programme5(data)
+    data["programme5"]=programme5
+    meta["programme5"]=programme5_summary(programme5)
+    print(json.dumps({"programme5":meta["programme5"]}),flush=True)
     data["release"]=meta
     validate(data,baseline)
     def write_package(staging):
