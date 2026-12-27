@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-67e472787f564b2d0fb7",
-  "generated_at": "2026-12-27T02:26:49.359000+00:00",
+  "release_id": "lw-2285b6caf3a76e4ff218",
+  "generated_at": "2026-12-27T04:58:53.921478+00:00",
   "previous_release": {
-    "release_id": "lw-ad4af2559a1898e3a823",
-    "generated_at": "2026-12-26T17:26:04.702566+00:00",
+    "release_id": "lw-67e472787f564b2d0fb7",
+    "generated_at": "2026-12-27T02:26:49.359000+00:00",
     "schema": 1,
-    "snapshot_sha256": "00f13baf25834aba0fee8ffd7972c500fbef00c57dd80da2e55ccb2737417930",
+    "snapshot_sha256": "8fc011752cf969a37f988514b2bd946d7a31a3d5cca914a870da55b74b27899d",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -21,18 +21,18 @@
     "quarterly_review_observations_removed": 0,
     "quarterly_review_values_revised": 0,
     "concentration_quarters_added": [],
-    "policy_intervals_added": 1,
-    "policy_intervals_removed": 1,
+    "policy_intervals_added": 0,
+    "policy_intervals_removed": 0,
     "examples": [],
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "8fc011752cf969a37f988514b2bd946d7a31a3d5cca914a870da55b74b27899d",
-    "index.html": "b72d14f528c01bd185bb2c4ccfa4738780d3d1d50cdecf6a9a98dd4584c1a4ee"
+    "snapshot.json": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
+    "index.html": "3d7a38addb3881c981e730f70f5574d8b31033dc35bb95b1ed23b9b9dac2ca57"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-27T02:26:49.359000+00:00",
+    "generated_at": "2026-12-27T04:58:53.921478+00:00",
     "daily": [
       {
         "source": "uzonia",
@@ -952,7 +952,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-27T02:25:04.568833+00:00",
+        "discovered_at": "2026-12-27T04:57:08.893260+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -1274,7 +1274,7 @@
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-27T02:25:36.747045+00:00",
+      "retrieved_at": "2026-12-27T04:57:41.533075+00:00",
       "editions_discovered": 7,
       "listing_quarantined": [],
       "publications": [
@@ -1932,7 +1932,7 @@
         "retry_on": "transient network/5xx only",
         "never_bypass": "authentication or robots restrictions"
       },
-      "checked_at": "2026-12-27T02:26:23.627429+00:00",
+      "checked_at": "2026-12-27T04:58:33.155347+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -2061,10 +2061,10 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-ad4af2559a1898e3a823",
-      "generated_at": "2026-12-26T17:26:04.702566+00:00",
+      "release_id": "lw-67e472787f564b2d0fb7",
+      "generated_at": "2026-12-27T02:26:49.359000+00:00",
       "schema": 1,
-      "snapshot_sha256": "00f13baf25834aba0fee8ffd7972c500fbef00c57dd80da2e55ccb2737417930",
+      "snapshot_sha256": "8fc011752cf969a37f988514b2bd946d7a31a3d5cca914a870da55b74b27899d",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -2080,12 +2080,12 @@
       "quarterly_review_observations_removed": 0,
       "quarterly_review_values_revised": 0,
       "concentration_quarters_added": [],
-      "policy_intervals_added": 1,
-      "policy_intervals_removed": 1,
+      "policy_intervals_added": 0,
+      "policy_intervals_removed": 0,
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-67e472787f564b2d0fb7",
+    "release_id": "lw-2285b6caf3a76e4ff218",
     "programme4": {
       "schema": 1,
       "indicators_audited": 96,
@@ -2113,6 +2113,17 @@
       "bank_survey_last": "2026-12-01",
       "interpretation_claims": 5,
       "unavailable": 2
+    },
+    "programme6": {
+      "schema": 1,
+      "brief_id": "2026-W52",
+      "brief_date": "2026-12-24",
+      "brief_sha256": "b9b44b4c036036be613a29a548d34254c6b890ec11d004127a8919a20892639f",
+      "archive_briefs": 1,
+      "flagged_divergences": 2,
+      "indeterminate_divergences": 0,
+      "cycles": 7,
+      "unavailable_cycles": 5
     }
   }
 }
