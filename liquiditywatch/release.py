@@ -16,6 +16,7 @@ from liquiditywatch.dashboard import load_data,render_data
 from liquiditywatch.history import Fetcher,ARCHIVES,read_workbook
 from liquiditywatch.bulletin_discovery import (
     STATISTICS_PAGE,discover_editions,latest_editions,select_validated_workbook,
+    is_source_unavailable,SourceUnavailableError,
 )
 from liquiditywatch.policy import import_policy
 from liquiditywatch.policy_workbook import locate,PAGE,import_workbook
@@ -115,6 +116,15 @@ def validate(data,previous=None,today=None):
     if waterfall is not None and waterfall!=WATERFALL:
         raise ValueError("Waterfall manifest summary mismatch")
     today=today or date.today()
+    # A source_unavailable rebuild republishes the last verified snapshot
+    # with derived sections recomputed; its observations are as old as the
+    # baseline, so age checks measure from the baseline generation date.
+    # Freshness/staleness presentation still uses the real calendar.
+    as_of=today
+    if (data.get("release",{}).get("source_availability",{}).get("status")
+            =="source_unavailable" and previous):
+        generated=(previous.get("release",{}).get("generated_at") or "")[:10]
+        if generated: as_of=min(today,date.fromisoformat(generated))
     if data.get("release",{}).get("schema",1)!=1:
         raise ValueError("Unexpected candidate release schema")
     if previous and previous.get("release",{}).get("schema",1)>1:
@@ -143,7 +153,7 @@ def validate(data,previous=None,today=None):
             if history and workbook.get("status")!="unavailable" and (
                     not expected_last or dates[-1]<date.fromisoformat(expected_last)):
                 raise ValueError(f"Undeclared workbook coverage gap: {key}")
-        elif (today-dates[-1]).days>10 or len(dates)<500:
+        elif (as_of-dates[-1]).days>10 or len(dates)<500:
             raise ValueError(f"Stale or incomplete daily series: {key}")
         if previous and key in previous["series"]:
             old=previous["series"][key]["points"]
@@ -152,7 +162,7 @@ def validate(data,previous=None,today=None):
                     or len(dates)<len(old)):
                 raise ValueError(f"Coverage regressed: {key}")
     intervals=data["policy"]["intervals"]
-    if not intervals or date.fromisoformat(intervals[-1][1])<today:
+    if not intervals or date.fromisoformat(intervals[-1][1])<as_of:
         raise ValueError("Policy coverage not current")
     for a,b,v in intervals:
         if a>b or not 0<v<=1000: raise ValueError("Invalid policy interval")
@@ -440,8 +450,28 @@ def history_refresh_decision(baseline,fetcher,today=None):
     return False,audit,selected
 
 def build(root,output,previous=None,full=False):
-    root=Path(root)
     baseline,baseline_sha256=read_previous(previous)
+    try:
+        return _build_live(root,output,baseline,baseline_sha256,full)
+    except Exception as exc:
+        # RemitWatch-style resilience: a cbu.uz transport failure must not
+        # fail the release (or email Sobir) when a verified snapshot exists.
+        # Derived sections are rebuilt from the last verified persisted
+        # inputs so code fixes still serve; the data itself is unchanged
+        # and generated_at stays at the baseline so freshness clocks and
+        # staleness warnings keep telling the truth. Genuine validation or
+        # code breaks are not transport failures and still fail loudly.
+        if baseline is None or not is_source_unavailable(exc):
+            raise
+        print(json.dumps({"status":"source_unavailable",
+                          "error_type":type(exc).__name__,
+                          "change":"rebuilt_derived_from_last_verified_snapshot",
+                          "baseline_release_id":baseline.get("release",{}).get("release_id")}),
+              flush=True)
+        return _build_from_baseline(output,baseline,baseline_sha256,exc)
+
+def _build_live(root,output,baseline,baseline_sha256,full=False):
+    root=Path(root)
     # B08: refuse to publish if any daily series lacks a verified
     # definition (stock/flow, currency, unit, blank semantics, evidence).
     validate_daily_definitions()
@@ -479,7 +509,11 @@ def build(root,output,previous=None,full=False):
     if need_history:
         args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"]
         if not full: args.append("--allow-workbook-unavailable")
-        subprocess.run(args,check=True)
+        proc=subprocess.run(args)
+        if proc.returncode==75:
+            raise SourceUnavailableError("history acquisition: cbu.uz transport failure")
+        if proc.returncode:
+            raise subprocess.CalledProcessError(proc.returncode,args)
         history=json.loads((root/"history-audit.json").read_text())
         with sqlite3.connect(root/"observations.sqlite") as db:
             history["source_hashes"]=[{"source":s,"url":u,"sha256":h} for s,u,h in db.execute("SELECT s.id,s.url,r.sha256 FROM source s JOIN raw_file r ON s.id=r.source_id WHERE s.id LIKE 'bulletin_interbank_%' ORDER BY s.id")]
@@ -521,6 +555,69 @@ def build(root,output,previous=None,full=False):
     quarantined_dates=sorted({issue[1][:10] for issue in aggregate_issues
                               if issue[0]=="quarantine"
                               and len(issue[1])>10 and issue[1][4]=="-" and issue[1][7]=="-"})
+    try:
+        reserve_page_payload=fetcher.fetch(RESERVE_PAGE,2_000_000)
+    except Exception:
+        reserve_page_payload=None
+    meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),
+          "daily":daily,"history":history,"policy":policy,
+          "policy_reference":policy_ref,"diagnostics":diagnose(payloads),
+          "source":"Central Bank of Uzbekistan",
+          "concentration_latest":data["concentration"][-1]["quarter"],
+          "liquidity_reviews":review_audit,"cbuss_compatibility":cbuss_audit}
+    return _finish_release(
+        data,meta,aggregate_rows,quarantined_dates,
+        {"workbook_payload":(selected_workbook.payload if selected_workbook else None),
+         "workbook_url":(selected_workbook.url if selected_workbook else None),
+         "reserve_page_payload":reserve_page_payload},
+        baseline,baseline_sha256,output,fetcher=fetcher)
+
+def _build_from_baseline(output,baseline,baseline_sha256,exc):
+    """Rebuild derived sections from the last verified snapshot only.
+
+    Raw inputs (series, reviews, policy, concentration, monthly tables)
+    are copied unchanged from the persisted snapshot; every derived
+    section is recomputed with current code and revalidated against the
+    baseline, so a transport outage cannot publish unverified data and
+    cannot silently drop coverage. generated_at is preserved from the
+    baseline: the data is exactly as old as it was.
+    """
+    data={key:copy.deepcopy(baseline.get(key)) for key in
+          ("series","quarterly_reviews","policy","concentration")}
+    columns={}
+    for name in ("correspondent","reserve_deviation","absorption","provision"):
+        columns[name]=dict(data["series"][f"aggregate_liquidity/daily:{name}"]["points"])
+    aggregate_rows={day:(columns["correspondent"].get(day),
+                         columns["reserve_deviation"].get(day),
+                         columns["absorption"].get(day),
+                         columns["provision"].get(day))
+                    for day in columns["correspondent"]}
+    quarantined_dates=sorted(
+        point[0] for point in
+        (baseline.get("structural_liquidity") or {}).get("points",[])
+        if "source_row_quarantined" in (point[3] or []))
+    old=baseline.get("release",{})
+    meta={key:copy.deepcopy(old.get(key)) for key in
+          ("schema","generated_at","daily","history","policy",
+           "policy_reference","diagnostics","source","concentration_latest",
+           "liquidity_reviews","cbuss_compatibility")}
+    meta["source_availability"]={
+        "status":"source_unavailable","error_type":type(exc).__name__,
+        "reason":"cbu.uz transport failure; derived sections rebuilt "
+                 "from last verified snapshot, observations unchanged",
+        "rebuilt_from_release_id":old.get("release_id")}
+    extras={key:baseline.get(key) for key in
+            ("monthly_tables","bank_survey","cpi")}
+    return _finish_release(
+        data,meta,aggregate_rows,quarantined_dates,
+        {"workbook_payload":None,"workbook_url":None,
+         "reserve_page_payload":None},
+        baseline,baseline_sha256,output,extras=extras)
+
+def _finish_release(data,meta,aggregate_rows,quarantined_dates,
+                    autonomous_kwargs,baseline,baseline_sha256,output,
+                    fetcher=None,extras=None):
+    """Derive every section from verified inputs, validate, package."""
     structural=build_daily_series(
         aggregate_rows,
         source=data["series"]["aggregate_liquidity/daily:correspondent"]["source"],
@@ -534,17 +631,10 @@ def build(root,output,previous=None,full=False):
         "coverage":{k:structural["coverage"][k] for k in ("first","last","observations","numeric","missing")},
         "latest_available":structural["latest_available"],
         "missing_reasons":structural["coverage"]["missing_reasons"]}}),flush=True)
-    try:
-        reserve_page_payload=fetcher.fetch(RESERVE_PAGE,2_000_000)
-    except Exception:
-        reserve_page_payload=None
     autonomous=build_autonomous_factors(
         data.get("quarterly_reviews",[]),
-        workbook_payload=(selected_workbook.payload
-                          if selected_workbook else None),
-        workbook_url=(selected_workbook.url if selected_workbook else None),
-        reserve_page_payload=reserve_page_payload,
-        baseline=(baseline.get("autonomous_factors") if baseline else None))
+        baseline=(baseline.get("autonomous_factors") if baseline else None),
+        **autonomous_kwargs)
     data["autonomous_factors"]=autonomous
     print(json.dumps({"autonomous_factors":autonomous["summary"],
                       "audit":autonomous["audit"]}),flush=True)
@@ -586,7 +676,7 @@ def build(root,output,previous=None,full=False):
         baseline.get("forecast_operations") if baseline else None)
     data["forecast_operations"]=operations
     print(json.dumps({"forecast_operations":operations["summary"]}),flush=True)
-    meta={"schema":1,"generated_at":datetime.now(timezone.utc).isoformat(),"daily":daily,
+    meta.update({
           "structural_liquidity":structural_summary(structural),
           "structural_reconciliation":reconciliation_summary(reconciliation),
           "autonomous_factors":autonomous_summary(autonomous),
@@ -601,11 +691,7 @@ def build(root,output,previous=None,full=False):
           "forecast_backtest":backtest_summary(backtest),
           "forecast_publication":publication_summary(publication),
           "scenario_simulator":simulator_summary(simulator),
-          "forecast_operations":operations_summary(operations),
-          "history":history,"policy":policy,"policy_reference":policy_ref,
-          "diagnostics":diagnose(payloads),"source":"Central Bank of Uzbekistan",
-          "concentration_latest":data["concentration"][-1]["quarter"],"liquidity_reviews":review_audit,
-          "cbuss_compatibility":cbuss_audit}
+          "forecast_operations":operations_summary(operations)})
     registry=build_registry(data,meta,load_research_input())
     meta["indicator_registry"]=registry["summary"]
     data["indicator_registry"]=registry
@@ -620,20 +706,25 @@ def build(root,output,previous=None,full=False):
     meta["previous_release"]=previous_release_metadata(baseline,baseline_sha256)
     meta["revision_log"]=revision_log(baseline,data)
     meta["release_id"]=make_release_id(meta)
-    try:
-        data["monthly_tables"]=fetch_aggregates(fetcher)
-    except Exception as exc:
-        data["monthly_tables"]=copy.deepcopy((baseline or {}).get("monthly_tables")) or {
-            "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
-    print(json.dumps({"monthly_tables":{k:data["monthly_tables"].get(k) for k in ("status","last","observations","reason")}}),flush=True)
-    for key,fetch in (("bank_survey",lambda: fetch_bank_survey(fetcher)),
-                      ("cpi",fetch_cpi)):
+    if extras is not None:
+        for key in ("monthly_tables","bank_survey","cpi"):
+            data[key]=copy.deepcopy(extras.get(key)) or {
+                "status":"unavailable","reason":"not in last verified snapshot","rows":[]}
+    else:
         try:
-            data[key]=fetch()
+            data["monthly_tables"]=fetch_aggregates(fetcher)
         except Exception as exc:
-            data[key]=copy.deepcopy((baseline or {}).get(key)) or {
+            data["monthly_tables"]=copy.deepcopy((baseline or {}).get("monthly_tables")) or {
                 "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
-        print(json.dumps({key:{k:data[key].get(k) for k in ("status","last","observations","reason")}}),flush=True)
+        print(json.dumps({"monthly_tables":{k:data["monthly_tables"].get(k) for k in ("status","last","observations","reason")}}),flush=True)
+        for key,fetch in (("bank_survey",lambda: fetch_bank_survey(fetcher)),
+                          ("cpi",fetch_cpi)):
+            try:
+                data[key]=fetch()
+            except Exception as exc:
+                data[key]=copy.deepcopy((baseline or {}).get(key)) or {
+                    "status":"unavailable","reason":f"{type(exc).__name__}: {exc}","rows":[]}
+            print(json.dumps({key:{k:data[key].get(k) for k in ("status","last","observations","reason")}}),flush=True)
     programme4=build_programme4(data,baseline,meta)
     data["programme4"]=programme4
     meta["programme4"]=programme4_summary(programme4)
@@ -677,9 +768,10 @@ def build(root,output,previous=None,full=False):
                       "revision_log":{k:v for k,v in meta["revision_log"].items() if k!="examples"},
                       "package":package,"series":len(data["series"]),
                       "indicator_registry":registry["summary"],
-                      "historic_months":history["distinct_months"],
-                      "policy_conflicts":len(policy["conflict_periods"]),
-                      "sample_matches":50}),flush=True)
+                      "historic_months":meta["history"]["distinct_months"],
+                      "policy_conflicts":len(meta["policy"]["conflict_periods"]),
+                      "sample_matches":sum(r.get("sample_matches",0) for r in meta.get("daily",[]))}),flush=True)
+
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

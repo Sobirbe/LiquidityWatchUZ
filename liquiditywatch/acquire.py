@@ -13,6 +13,7 @@ from pathlib import Path
 import random
 import time
 from urllib.error import HTTPError, URLError
+import http.client
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.robotparser import RobotFileParser
@@ -97,7 +98,9 @@ def fetch(opener, request, timeout, limit=50_000_000, attempts=4,
             if error.code not in RETRYABLE_HTTP:
                 raise
             last = error
-        except (URLError, TimeoutError, ConnectionError) as error:
+        except (URLError, TimeoutError, ConnectionError,
+                http.client.RemoteDisconnected,
+                http.client.IncompleteRead) as error:
             last = error
         if attempt + 1 < attempts:
             sleep(retry_delay(attempt, last, rng=rng))

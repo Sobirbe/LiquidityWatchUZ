@@ -80,3 +80,37 @@ class WorkbookHistoryTest(unittest.TestCase):
     def test_workbook_missing_value_rejected(self):
         from liquiditywatch.history import read_workbook
         with self.assertRaises(ValueError): read_workbook(self.fixture(missing=True))
+
+class ReleaseResilienceTest(unittest.TestCase):
+    """cbu.uz transport failure rebuilds from baseline; breaks stay loud."""
+    def run_build(self,error,baseline):
+        import http.client
+        from unittest import mock
+        import liquiditywatch.release as release
+        calls={}
+        def fake_baseline(output,base,sha,exc):
+            calls["exc"]=exc; return "rebuilt"
+        with mock.patch.object(release,"read_previous",return_value=(baseline,"0"*64)), \
+             mock.patch.object(release,"_build_live",side_effect=error), \
+             mock.patch.object(release,"_build_from_baseline",fake_baseline):
+            return release.build("root","out","prev.json"),calls
+    def test_transport_failure_rebuilds_from_baseline(self):
+        import http.client
+        result,calls=self.run_build(
+            http.client.RemoteDisconnected("cbu.uz dropped"),
+            {"release":{"release_id":"lw-base"}})
+        self.assertEqual(result,"rebuilt")
+        self.assertIsInstance(calls["exc"],http.client.RemoteDisconnected)
+    def test_validation_break_still_fails(self):
+        with self.assertRaises(ValueError):
+            self.run_build(ValueError("sample mismatch"),
+                           {"release":{"release_id":"lw-base"}})
+    def test_transport_without_baseline_still_fails(self):
+        import http.client
+        with self.assertRaises(http.client.RemoteDisconnected):
+            self.run_build(http.client.RemoteDisconnected("down"),None)
+    def test_source_unavailable_error_is_transport(self):
+        from liquiditywatch.bulletin_discovery import (
+            SourceUnavailableError,is_source_unavailable)
+        self.assertTrue(is_source_unavailable(SourceUnavailableError("x")))
+        self.assertFalse(is_source_unavailable(ValueError("x")))
