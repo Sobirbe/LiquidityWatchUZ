@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-a4bc33f450761e1c66a1",
+  "release_id": "lw-4edc73fbdae5a32a9a94",
   "generated_at": "2026-12-27T07:39:53.019447+00:00",
   "previous_release": {
-    "release_id": "lw-2285b6caf3a76e4ff218",
-    "generated_at": "2026-12-27T04:58:53.921478+00:00",
+    "release_id": "lw-a4bc33f450761e1c66a1",
+    "generated_at": "2026-12-27T07:39:53.019447+00:00",
     "schema": 1,
-    "snapshot_sha256": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
+    "snapshot_sha256": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,8 +27,8 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
-    "index.html": "fae9c95c2ac101d9785d22949bd803a8c7eff7e21e8fe91809647062333c2ee4"
+    "snapshot.json": "ccbdb1e74b6358e95517501be84fd87306726dcaafcf926fc6f1f78b588a66f4",
+    "index.html": "d8d30eb6d0d999dd762589cc11420c34f1256bea9e763974eb44d5083e00c721"
   },
   "audit": {
     "schema": 1,
@@ -75,823 +75,6 @@
         "sample_matches": 13
       }
     ],
-    "structural_liquidity": {
-      "schema": 1,
-      "indicator_id": "derived:structural_liquidity",
-      "formula": "L(t) = C(t) - R(t) + A(t) - P(t)",
-      "unit": "billion UZS",
-      "currency": "UZS",
-      "measure_type": "derived_daily_outstanding_stock",
-      "method_source": "https://cbu.uz/upload/iblock/811/5ossg50gq05vq1ib1m2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4",
-      "inputs": {
-        "C": {
-          "indicator": "aggregate_liquidity/daily:correspondent",
-          "sign": 1,
-          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910"
-        },
-        "R": {
-          "indicator": "derived:reserve_averaging_requirement",
-          "sign": -1,
-          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910",
-          "derivation": "R = C - (C - R); deviation-equals-balance days quarantined"
-        },
-        "A": {
-          "indicator": "aggregate_liquidity/daily:absorption",
-          "sign": 1,
-          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910"
-        },
-        "P": {
-          "indicator": "aggregate_liquidity/daily:provision",
-          "sign": -1,
-          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910",
-          "status": "under_review_blank_semantics_when_blank"
-        }
-      },
-      "coverage": {
-        "first": "2024-01-03",
-        "last": "2026-12-24",
-        "observations": 740,
-        "numeric": 352,
-        "missing": 388,
-        "numeric_share": 0.4756756756756757,
-        "missing_reasons": {
-          "p_missing": 379,
-          "source_row_quarantined": 9
-        },
-        "by_year": {
-          "2024": {
-            "observations": 248,
-            "numeric": 231,
-            "missing": 17,
-            "numeric_share": 0.9314516129032258
-          },
-          "2025": {
-            "observations": 249,
-            "numeric": 111,
-            "missing": 138,
-            "numeric_share": 0.4457831325301205
-          },
-          "2026": {
-            "observations": 243,
-            "numeric": 10,
-            "missing": 233,
-            "numeric_share": 0.0411522633744856
-          }
-        },
-        "by_quarter": {
-          "2024-Q1": {
-            "observations": 61,
-            "numeric": 44,
-            "missing": 17,
-            "numeric_share": 0.7213114754098361
-          },
-          "2024-Q2": {
-            "observations": 60,
-            "numeric": 60,
-            "missing": 0,
-            "numeric_share": 1.0
-          },
-          "2024-Q3": {
-            "observations": 64,
-            "numeric": 64,
-            "missing": 0,
-            "numeric_share": 1.0
-          },
-          "2024-Q4": {
-            "observations": 63,
-            "numeric": 63,
-            "missing": 0,
-            "numeric_share": 1.0
-          },
-          "2025-Q1": {
-            "observations": 60,
-            "numeric": 54,
-            "missing": 6,
-            "numeric_share": 0.9
-          },
-          "2025-Q2": {
-            "observations": 61,
-            "numeric": 22,
-            "missing": 39,
-            "numeric_share": 0.36065573770491804
-          },
-          "2025-Q3": {
-            "observations": 65,
-            "numeric": 29,
-            "missing": 36,
-            "numeric_share": 0.4461538461538462
-          },
-          "2025-Q4": {
-            "observations": 63,
-            "numeric": 6,
-            "missing": 57,
-            "numeric_share": 0.09523809523809523
-          },
-          "2026-Q1": {
-            "observations": 59,
-            "numeric": 1,
-            "missing": 58,
-            "numeric_share": 0.01694915254237288
-          },
-          "2026-Q2": {
-            "observations": 60,
-            "numeric": 2,
-            "missing": 58,
-            "numeric_share": 0.03333333333333333
-          },
-          "2026-Q3": {
-            "observations": 64,
-            "numeric": 1,
-            "missing": 63,
-            "numeric_share": 0.015625
-          },
-          "2026-Q4": {
-            "observations": 60,
-            "numeric": 6,
-            "missing": 54,
-            "numeric_share": 0.1
-          }
-        }
-      },
-      "latest_available": {
-        "date": "2026-12-21",
-        "value_billion_uzs": 109719.0,
-        "value_trillion_uzs": 109.719
-      },
-      "conditional_proxy": {
-        "status": "experimental_uncertified",
-        "location": "release.diagnostics.surplus_diagnostics",
-        "note": "Quarterly conditional proxy treats blank provision as zero for diagnostics only; it is not the structural identity and is not certified."
-      }
-    },
-    "structural_reconciliation": {
-      "schema": 1,
-      "unit": "trillion UZS",
-      "criteria": {
-        "rounding_tolerance_trillion_uzs": 0.05,
-        "close_absolute_trillion_uzs": 0.15,
-        "close_relative": 0.005,
-        "certified_min_published_coverage": 0.9,
-        "note": "Reconciled: |difference| <= rounding tolerance. Close: |difference| <= max(close absolute, close relative x benchmark). Otherwise unresolved. Certified means below the coverage floor are unavailable for reconciliation. Conditional and carry-forward methods are provisional diagnostics, never official statistics."
-      },
-      "summary": {
-        "quarters": 7,
-        "first_quarter": "2025-Q1",
-        "latest_quarter": "2026-Q3",
-        "by_status": {
-          "close": 1,
-          "reconciled_provisional": 5,
-          "unresolved": 1
-        },
-        "latest": {
-          "quarter": "2026-Q3",
-          "official_benchmark_trillion_uzs": 87.3,
-          "status": "reconciled_provisional"
-        }
-      },
-      "quarters": [
-        {
-          "quarter": "2025-Q1",
-          "official_benchmark_trillion_uzs": 20.6,
-          "status": "close",
-          "published_days": 60,
-          "quarantined_days": 0,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 20.535844444444447,
-            "count": 90,
-            "denominator": 90,
-            "difference_trillion_uzs": -0.06415555555555486,
-            "difference_percent": -0.3114347357065769,
-            "status": "close"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 20.5505,
-            "count": 60,
-            "denominator": 60,
-            "difference_trillion_uzs": -0.049500000000001876,
-            "difference_percent": -0.2402912621359314,
-            "status": "reconciled"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 20.21912962962963,
-            "count": 54,
-            "denominator": 60,
-            "difference_trillion_uzs": -0.38087037037037064,
-            "difference_percent": -1.8488852930600514,
-            "status": "unresolved"
-          }
-        },
-        {
-          "quarter": "2025-Q2",
-          "official_benchmark_trillion_uzs": 26.3,
-          "status": "reconciled_provisional",
-          "published_days": 61,
-          "quarantined_days": 0,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 26.334450549450548,
-            "count": 91,
-            "denominator": 91,
-            "difference_trillion_uzs": 0.03445054945054693,
-            "difference_percent": 0.1309906823214712,
-            "status": "reconciled"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 26.383131147540986,
-            "count": 61,
-            "denominator": 61,
-            "difference_trillion_uzs": 0.0831311475409855,
-            "difference_percent": 0.31608801346382315,
-            "status": "close"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 24.034318181818183,
-            "count": 22,
-            "denominator": 61,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        },
-        {
-          "quarter": "2025-Q3",
-          "official_benchmark_trillion_uzs": 21.4,
-          "status": "reconciled_provisional",
-          "published_days": 64,
-          "quarantined_days": 1,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 21.357489130434775,
-            "count": 92,
-            "denominator": 92,
-            "difference_trillion_uzs": -0.04251086956522343,
-            "difference_percent": -0.19864892320197866,
-            "status": "reconciled"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 21.54734375,
-            "count": 64,
-            "denominator": 64,
-            "difference_trillion_uzs": 0.147343750000001,
-            "difference_percent": 0.688522196261687,
-            "status": "close"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 20.910724137931037,
-            "count": 29,
-            "denominator": 64,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        },
-        {
-          "quarter": "2025-Q4",
-          "official_benchmark_trillion_uzs": 32.0,
-          "status": "reconciled_provisional",
-          "published_days": 63,
-          "quarantined_days": 0,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 31.95081521739131,
-            "count": 92,
-            "denominator": 92,
-            "difference_trillion_uzs": -0.04918478260869108,
-            "difference_percent": -0.15370244565215962,
-            "status": "reconciled"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 31.875126984126986,
-            "count": 63,
-            "denominator": 63,
-            "difference_trillion_uzs": -0.12487301587301403,
-            "difference_percent": -0.39022817460316883,
-            "status": "close"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 33.31283333333334,
-            "count": 6,
-            "denominator": 63,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        },
-        {
-          "quarter": "2026-Q1",
-          "official_benchmark_trillion_uzs": 55.4,
-          "status": "reconciled_provisional",
-          "published_days": 59,
-          "quarantined_days": 0,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 55.42730000000002,
-            "count": 90,
-            "denominator": 90,
-            "difference_trillion_uzs": 0.027300000000018088,
-            "difference_percent": 0.04927797833938283,
-            "status": "reconciled"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 55.706932203389826,
-            "count": 59,
-            "denominator": 59,
-            "difference_trillion_uzs": 0.3069322033898274,
-            "difference_percent": 0.5540292479960783,
-            "status": "unresolved"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 50.595,
-            "count": 1,
-            "denominator": 59,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        },
-        {
-          "quarter": "2026-Q2",
-          "official_benchmark_trillion_uzs": 74.4,
-          "status": "unresolved",
-          "published_days": 52,
-          "quarantined_days": 8,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 74.99487912087912,
-            "count": 91,
-            "denominator": 91,
-            "difference_trillion_uzs": 0.5948791208791135,
-            "difference_percent": 0.7995687108590235,
-            "status": "unresolved"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 74.56711538461538,
-            "count": 52,
-            "denominator": 52,
-            "difference_trillion_uzs": 0.16711538461537145,
-            "difference_percent": 0.22461745244001538,
-            "status": "close"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 77.4325,
-            "count": 2,
-            "denominator": 52,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        },
-        {
-          "quarter": "2026-Q3",
-          "official_benchmark_trillion_uzs": 87.3,
-          "status": "reconciled_provisional",
-          "published_days": 64,
-          "quarantined_days": 0,
-          "calendar_carry_forward_conditional": {
-            "value_trillion_uzs": 87.26499999999999,
-            "count": 92,
-            "denominator": 92,
-            "difference_trillion_uzs": -0.0350000000000108,
-            "difference_percent": -0.040091638029794735,
-            "status": "reconciled"
-          },
-          "conditional_published_day_mean": {
-            "value_trillion_uzs": 87.42218749999999,
-            "count": 64,
-            "denominator": 64,
-            "difference_trillion_uzs": 0.12218749999999545,
-            "difference_percent": 0.1399627720503957,
-            "status": "close"
-          },
-          "certified_available_day_mean": {
-            "value_trillion_uzs": 91.809,
-            "count": 1,
-            "denominator": 64,
-            "difference_trillion_uzs": null,
-            "difference_percent": null,
-            "status": "unavailable"
-          }
-        }
-      ]
-    },
-    "autonomous_factors": {
-      "factors": 29,
-      "observations": 623,
-      "by_class": {
-        "observed_contribution": 6,
-        "observed_flow": 3,
-        "observed_stock": 5,
-        "observed_volume": 1,
-        "parameter": 3,
-        "proxy_stock": 1,
-        "unavailable": 8,
-        "valuation_stock_not_flow": 2
-      },
-      "by_status": {
-        "unavailable": 8,
-        "validated": 21
-      },
-      "by_category": {
-        "cash": 2,
-        "context": 2,
-        "external": 5,
-        "fiscal": 11,
-        "reserve_requirements": 5,
-        "securities": 4
-      },
-      "signed_contribution_observations": 35
-    },
-    "autonomous_factor_audit": {
-      "workbook": {
-        "status": "validated",
-        "url": "https://cbu.uz/upload/medialibrary/706/dia8ycj764abspjc0ukflj2jk9bljsih/Statistical-bulletin-_-01.07.2026.xlsx",
-        "sha256": "e12226c73e0968d0c47246028bb6ecc656465526fb5f773c185b3ebfc83761e6",
-        "tables": [
-          "2.1",
-          "3.3"
-        ],
-        "first": "2020-01-01",
-        "last": "2026-07-01",
-        "observations": 553
-      },
-      "reserve_requirements": {
-        "status": "validated",
-        "current": {
-          "effective_from": "2026-07-01",
-          "national_currency_percent": 4.0,
-          "foreign_currency_percent": 7.0,
-          "averaging_ratio": 1.0,
-          "source": "https://cbu.uz/en/monetary-policy/standards-required-reserves/"
-        }
-      },
-      "quarterly_review_observations": 55
-    },
-    "liquidity_decomposition": {
-      "schema": 2,
-      "unit": "trillion UZS",
-      "formula_change": "dL = dC - dR + dA - dP",
-      "summary": {
-        "quarters": 7,
-        "first_quarter": "2025-Q1",
-        "latest_quarter": "2026-Q3",
-        "latest": {
-          "quarter": "2026-Q3",
-          "dL_trillion_uzs": 12.899999999999991,
-          "identity_residual_trillion_uzs": 0.2999999999999865,
-          "identity_status": "official_inconsistency_unresolved",
-          "identified_autonomous_trillion_uzs": 10.600000000000001,
-          "residual_vs_average_change_trillion_uzs": 2.29999999999999,
-          "completeness": {
-            "named_signed_factors_present": 2,
-            "named_signed_factors_expected": 3,
-            "share_of_named_signed": 0.6666666666666666,
-            "status": "partial_signed_coverage",
-            "note": "Signed FX and gold-net channels are unavailable in every quarter, so the account is never complete."
-          }
-        },
-        "waterfall_layers": [
-          "quarterly_identity",
-          "autonomous_account",
-          "certified_daily_endpoints"
-        ],
-        "certified_daily_stocks": 352,
-        "daily_endpoint_pairs": 9,
-        "latest_daily_pair": {
-          "label": "latest_vs_previous_certified",
-          "start_date": "2026-12-16",
-          "end_date": "2026-12-21",
-          "calendar_days": 5,
-          "start_trillion_uzs": {
-            "C": 22.206,
-            "R": 22.324,
-            "A": 110.748,
-            "P": 0.494,
-            "L": 110.136
-          },
-          "end_trillion_uzs": {
-            "C": 22.618,
-            "R": 22.324,
-            "A": 109.536,
-            "P": 0.111,
-            "L": 109.719
-          },
-          "contributions_trillion_uzs": {
-            "C": 0.41199999999999903,
-            "R": -0.0,
-            "A": -1.2120000000000033,
-            "P": 0.383
-          },
-          "change_trillion_uzs": -0.4170000000000016,
-          "residual_trillion_uzs": 2.6645352591003757e-15,
-          "status": "certified_exact",
-          "waterfall": {
-            "layer": "certified_daily_endpoints",
-            "start": {
-              "label": "2026-12-16",
-              "value_trillion_uzs": 110.136
-            },
-            "steps": [
-              {
-                "id": "daily_C",
-                "kind": "contribution",
-                "value_trillion_uzs": 0.41199999999999903,
-                "cumulative_before_trillion_uzs": 110.136,
-                "cumulative_after_trillion_uzs": 110.548,
-                "status": "certified_exact",
-                "source": null,
-                "page": null,
-                "reason": null
-              },
-              {
-                "id": "daily_R",
-                "kind": "contribution",
-                "value_trillion_uzs": -0.0,
-                "cumulative_before_trillion_uzs": 110.548,
-                "cumulative_after_trillion_uzs": 110.548,
-                "status": "certified_exact",
-                "source": null,
-                "page": null,
-                "reason": null
-              },
-              {
-                "id": "daily_A",
-                "kind": "contribution",
-                "value_trillion_uzs": -1.2120000000000033,
-                "cumulative_before_trillion_uzs": 110.548,
-                "cumulative_after_trillion_uzs": 109.336,
-                "status": "certified_exact",
-                "source": null,
-                "page": null,
-                "reason": null
-              },
-              {
-                "id": "daily_P",
-                "kind": "contribution",
-                "value_trillion_uzs": 0.383,
-                "cumulative_before_trillion_uzs": 109.336,
-                "cumulative_after_trillion_uzs": 109.719,
-                "status": "certified_exact",
-                "source": null,
-                "page": null,
-                "reason": null
-              }
-            ],
-            "end": {
-              "label": "2026-12-21",
-              "value_trillion_uzs": 109.719
-            },
-            "change_trillion_uzs": -0.4170000000000016,
-            "explained_end_trillion_uzs": 109.719,
-            "bridge_complete": true,
-            "end_difference_trillion_uzs": 0.0,
-            "status": "certified_exact",
-            "source": null,
-            "method": "dL = dC - dR + dA - dP",
-            "completeness": null,
-            "unit": "trillion UZS"
-          }
-        }
-      },
-      "quarters": [
-        {
-          "quarter": "2025-Q1",
-          "dL_trillion_uzs": null,
-          "identity_residual_trillion_uzs": null,
-          "identity_status": null,
-          "identified_autonomous_trillion_uzs": 20.6,
-          "residual_vs_average_change_trillion_uzs": null
-        },
-        {
-          "quarter": "2025-Q2",
-          "dL_trillion_uzs": 5.699999999999999,
-          "identity_residual_trillion_uzs": 1.7763568394002505e-15,
-          "identity_status": "exact_within_official_rounding",
-          "identified_autonomous_trillion_uzs": 13.399999999999999,
-          "residual_vs_average_change_trillion_uzs": -7.699999999999999
-        },
-        {
-          "quarter": "2025-Q3",
-          "dL_trillion_uzs": -4.900000000000002,
-          "identity_residual_trillion_uzs": -0.10000000000000409,
-          "identity_status": "exact_within_official_rounding",
-          "identified_autonomous_trillion_uzs": 9.0,
-          "residual_vs_average_change_trillion_uzs": -13.900000000000002
-        },
-        {
-          "quarter": "2025-Q4",
-          "dL_trillion_uzs": 10.600000000000001,
-          "identity_residual_trillion_uzs": 0.10000000000000142,
-          "identity_status": "exact_within_official_rounding",
-          "identified_autonomous_trillion_uzs": 26.0,
-          "residual_vs_average_change_trillion_uzs": -15.399999999999999
-        },
-        {
-          "quarter": "2026-Q1",
-          "dL_trillion_uzs": 23.4,
-          "identity_residual_trillion_uzs": null,
-          "identity_status": "unavailable_component",
-          "identified_autonomous_trillion_uzs": 18.687,
-          "residual_vs_average_change_trillion_uzs": 4.712999999999997
-        },
-        {
-          "quarter": "2026-Q2",
-          "dL_trillion_uzs": 19.000000000000007,
-          "identity_residual_trillion_uzs": null,
-          "identity_status": "unavailable_component",
-          "identified_autonomous_trillion_uzs": 39.0,
-          "residual_vs_average_change_trillion_uzs": -19.999999999999993
-        },
-        {
-          "quarter": "2026-Q3",
-          "dL_trillion_uzs": 12.899999999999991,
-          "identity_residual_trillion_uzs": 0.2999999999999865,
-          "identity_status": "official_inconsistency_unresolved",
-          "identified_autonomous_trillion_uzs": 10.600000000000001,
-          "residual_vs_average_change_trillion_uzs": 2.29999999999999
-        }
-      ]
-    },
-    "structural_breaks": {
-      "schema": "liquiditywatch.structural_breaks.v1",
-      "breaks": 19,
-      "by_status": {
-        "realised": 17,
-        "scheduled": 1,
-        "unresolved": 1
-      },
-      "by_category": {
-        "banking_reform": 1,
-        "benchmark_rate": 2,
-        "fx_regime": 1,
-        "interest_rate_corridor": 2,
-        "monetary_framework": 2,
-        "monetary_instruments": 3,
-        "policy_rate": 1,
-        "reserve_requirements": 6,
-        "statistical_publication": 1
-      },
-      "annotation": 18,
-      "dummy_candidates": 13,
-      "sample_split_candidates": 7,
-      "annotation_only": 3,
-      "scheduled": [
-        "reserve_base_expansion_completion_2030"
-      ],
-      "unresolved": [
-        "corridor_introduction_unresolved"
-      ],
-      "first_effective": "2017-09-05",
-      "last_effective": "2030"
-    },
-    "liquidity_regimes": {
-      "certified_days": 352,
-      "daily_counts": {
-        "near_balanced": 32,
-        "surplus_absorption_led": 259,
-        "surplus_excess_led": 30,
-        "surplus_offsetting": 31
-      },
-      "monthly_periods": 36,
-      "monthly_eligible": 17,
-      "monthly_counts": {
-        "surplus_absorption_led": 15,
-        "surplus_excess_led": 2
-      },
-      "regime_periods": 5,
-      "quarters": 7,
-      "quarterly_counts": {
-        "composition_unavailable": 1,
-        "surplus_absorption_led": 6
-      },
-      "latest_eligible_month": "2025-07",
-      "latest_eligible_regime": "surplus_absorption_led",
-      "latest_quarter": "2026-Q3",
-      "latest_quarter_regime": "surplus_absorption_led"
-    },
-    "comparisons": {
-      "series_available": 66,
-      "by_frequency": {
-        "daily": 25,
-        "monthly": 12,
-        "quarterly": 29
-      },
-      "unavailable": 8,
-      "transforms": [
-        "level",
-        "index100",
-        "zscore",
-        "standardised"
-      ],
-      "min_correlation_n": 8,
-      "default_matched_n": {
-        "daily": 352,
-        "monthly": 79,
-        "quarterly": 7
-      }
-    },
-    "forecast_feasibility": {
-      "targets": 32,
-      "unavailable_targets": 0,
-      "decisions_by_horizon": {
-        "conditional_research": 42,
-        "go_research": 6,
-        "no_go": 33,
-        "no_go_primary_target": 9,
-        "not_a_forecast_target": 6
-      },
-      "go_research": 6,
-      "conditional_research": 42,
-      "no_go": 42,
-      "not_a_forecast_target": 6,
-      "published_forecast": "unavailable_no_go_until_b25_b26",
-      "asof": "2026-12-27"
-    },
-    "forecast_benchmarks": {
-      "targets_evaluated": 16,
-      "targets_excluded": 16,
-      "methods": [
-        "last",
-        "mean",
-        "moving_average",
-        "seasonal_naive",
-        "drift",
-        "damped_drift",
-        "ses",
-        "ar1"
-      ],
-      "diagnostic_rows": 384,
-      "current_origin_forecast_values": "not_published",
-      "published_forecast": "unavailable_no_go_until_b25_b26"
-    },
-    "forecast_models": {
-      "targets_modelled": 16,
-      "targets_excluded": 16,
-      "models": [
-        "arima",
-        "sarima",
-        "ardl",
-        "var",
-        "state_space",
-        "ets_damped"
-      ],
-      "estimated_specifications": 87,
-      "current_origin_forecast_values": "not_published",
-      "published_forecast": "unavailable_no_go_until_b26"
-    },
-    "forecast_backtest": {
-      "targets_evaluated": 16,
-      "targets_excluded": 16,
-      "methods": [
-        "last",
-        "mean",
-        "moving_average",
-        "seasonal_naive",
-        "drift",
-        "damped_drift",
-        "ses",
-        "ar1",
-        "arima",
-        "sarima",
-        "ardl",
-        "var",
-        "state_space",
-        "ets_damped"
-      ],
-      "backtest_rows": 672,
-      "complex_models_selected": 4,
-      "benchmarks_retained": 44,
-      "eligible_for_b26": 6,
-      "current_origin_forecast_values": "not_published",
-      "published_forecast": "unavailable_no_go_until_b26"
-    },
-    "forecast_publication": {
-      "published": 6,
-      "suppressed": 4,
-      "research_only_suppressed": 4,
-      "unavailable_no_go": 9,
-      "targets": [
-        "aggregate_liquidity/daily:correspondent",
-        "derived:uzonia_policy_spread",
-        "uzonia/daily:rate"
-      ],
-      "horizons": [
-        "30d",
-        "7d"
-      ],
-      "origin": "2026-12-24",
-      "classification": "model_projection_not_official"
-    },
-    "scenario_simulator": {
-      "status": "available",
-      "baseline_date": "2026-12-21",
-      "baseline_L_tn": 109.719,
-      "presets": 8,
-      "classification": "accounting_simulation_not_prediction"
-    },
-    "forecast_operations": {
-      "state": "published",
-      "vintages": 3,
-      "current_vintage_id": "fc-b29669f881d841f1",
-      "matured_cells": 0,
-      "degraded_cells": 0,
-      "published_cells": 6,
-      "classification": "forecast_operations_monitoring"
-    },
     "history": {
       "first": "2017-01-01",
       "last": "2026-06-01",
@@ -1963,6 +1146,824 @@
       "integration": "not_integrated",
       "reason": "robots.txt retrieval failed: URLError: <urlopen error timed out>"
     },
+    "source_availability": {
+      "status": "source_unavailable",
+      "error_type": "URLError",
+      "reason": "cbu.uz transport failure; derived sections rebuilt from last verified snapshot, observations unchanged",
+      "rebuilt_from_release_id": "lw-a4bc33f450761e1c66a1"
+    },
+    "structural_liquidity": {
+      "schema": 1,
+      "indicator_id": "derived:structural_liquidity",
+      "formula": "L(t) = C(t) - R(t) + A(t) - P(t)",
+      "unit": "billion UZS",
+      "currency": "UZS",
+      "measure_type": "derived_daily_outstanding_stock",
+      "method_source": "https://cbu.uz/upload/iblock/811/5ossg50gq05vq1ib1m2bqtijgz839ewp/MMLS_Q-II_ENG-_2_.pdf#page=4",
+      "inputs": {
+        "C": {
+          "indicator": "aggregate_liquidity/daily:correspondent",
+          "sign": 1,
+          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910"
+        },
+        "R": {
+          "indicator": "derived:reserve_averaging_requirement",
+          "sign": -1,
+          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910",
+          "derivation": "R = C - (C - R); deviation-equals-balance days quarantined"
+        },
+        "A": {
+          "indicator": "aggregate_liquidity/daily:absorption",
+          "sign": 1,
+          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910"
+        },
+        "P": {
+          "indicator": "aggregate_liquidity/daily:provision",
+          "sign": -1,
+          "source": "https://cbu.uz/uz/monetary-policy/money-market-operations/aggregate-liquidity/?mode=excel&list_id=910",
+          "status": "under_review_blank_semantics_when_blank"
+        }
+      },
+      "coverage": {
+        "first": "2024-01-03",
+        "last": "2026-12-24",
+        "observations": 740,
+        "numeric": 352,
+        "missing": 388,
+        "numeric_share": 0.4756756756756757,
+        "missing_reasons": {
+          "p_missing": 379,
+          "source_row_quarantined": 9
+        },
+        "by_year": {
+          "2024": {
+            "observations": 248,
+            "numeric": 231,
+            "missing": 17,
+            "numeric_share": 0.9314516129032258
+          },
+          "2025": {
+            "observations": 249,
+            "numeric": 111,
+            "missing": 138,
+            "numeric_share": 0.4457831325301205
+          },
+          "2026": {
+            "observations": 243,
+            "numeric": 10,
+            "missing": 233,
+            "numeric_share": 0.0411522633744856
+          }
+        },
+        "by_quarter": {
+          "2024-Q1": {
+            "observations": 61,
+            "numeric": 44,
+            "missing": 17,
+            "numeric_share": 0.7213114754098361
+          },
+          "2024-Q2": {
+            "observations": 60,
+            "numeric": 60,
+            "missing": 0,
+            "numeric_share": 1.0
+          },
+          "2024-Q3": {
+            "observations": 64,
+            "numeric": 64,
+            "missing": 0,
+            "numeric_share": 1.0
+          },
+          "2024-Q4": {
+            "observations": 63,
+            "numeric": 63,
+            "missing": 0,
+            "numeric_share": 1.0
+          },
+          "2025-Q1": {
+            "observations": 60,
+            "numeric": 54,
+            "missing": 6,
+            "numeric_share": 0.9
+          },
+          "2025-Q2": {
+            "observations": 61,
+            "numeric": 22,
+            "missing": 39,
+            "numeric_share": 0.36065573770491804
+          },
+          "2025-Q3": {
+            "observations": 65,
+            "numeric": 29,
+            "missing": 36,
+            "numeric_share": 0.4461538461538462
+          },
+          "2025-Q4": {
+            "observations": 63,
+            "numeric": 6,
+            "missing": 57,
+            "numeric_share": 0.09523809523809523
+          },
+          "2026-Q1": {
+            "observations": 59,
+            "numeric": 1,
+            "missing": 58,
+            "numeric_share": 0.01694915254237288
+          },
+          "2026-Q2": {
+            "observations": 60,
+            "numeric": 2,
+            "missing": 58,
+            "numeric_share": 0.03333333333333333
+          },
+          "2026-Q3": {
+            "observations": 64,
+            "numeric": 1,
+            "missing": 63,
+            "numeric_share": 0.015625
+          },
+          "2026-Q4": {
+            "observations": 60,
+            "numeric": 6,
+            "missing": 54,
+            "numeric_share": 0.1
+          }
+        }
+      },
+      "latest_available": {
+        "date": "2026-12-21",
+        "value_billion_uzs": 109719.0,
+        "value_trillion_uzs": 109.719
+      },
+      "conditional_proxy": {
+        "status": "experimental_uncertified",
+        "location": "release.diagnostics.surplus_diagnostics",
+        "note": "Quarterly conditional proxy treats blank provision as zero for diagnostics only; it is not the structural identity and is not certified."
+      }
+    },
+    "structural_reconciliation": {
+      "schema": 1,
+      "unit": "trillion UZS",
+      "criteria": {
+        "rounding_tolerance_trillion_uzs": 0.05,
+        "close_absolute_trillion_uzs": 0.15,
+        "close_relative": 0.005,
+        "certified_min_published_coverage": 0.9,
+        "note": "Reconciled: |difference| <= rounding tolerance. Close: |difference| <= max(close absolute, close relative x benchmark). Otherwise unresolved. Certified means below the coverage floor are unavailable for reconciliation. Conditional and carry-forward methods are provisional diagnostics, never official statistics."
+      },
+      "summary": {
+        "quarters": 7,
+        "first_quarter": "2025-Q1",
+        "latest_quarter": "2026-Q3",
+        "by_status": {
+          "close": 1,
+          "reconciled_provisional": 5,
+          "unresolved": 1
+        },
+        "latest": {
+          "quarter": "2026-Q3",
+          "official_benchmark_trillion_uzs": 87.3,
+          "status": "reconciled_provisional"
+        }
+      },
+      "quarters": [
+        {
+          "quarter": "2025-Q1",
+          "official_benchmark_trillion_uzs": 20.6,
+          "status": "close",
+          "published_days": 60,
+          "quarantined_days": 0,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 20.535844444444447,
+            "count": 90,
+            "denominator": 90,
+            "difference_trillion_uzs": -0.06415555555555486,
+            "difference_percent": -0.3114347357065769,
+            "status": "close"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 20.5505,
+            "count": 60,
+            "denominator": 60,
+            "difference_trillion_uzs": -0.049500000000001876,
+            "difference_percent": -0.2402912621359314,
+            "status": "reconciled"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 20.21912962962963,
+            "count": 54,
+            "denominator": 60,
+            "difference_trillion_uzs": -0.38087037037037064,
+            "difference_percent": -1.8488852930600514,
+            "status": "unresolved"
+          }
+        },
+        {
+          "quarter": "2025-Q2",
+          "official_benchmark_trillion_uzs": 26.3,
+          "status": "reconciled_provisional",
+          "published_days": 61,
+          "quarantined_days": 0,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 26.334450549450548,
+            "count": 91,
+            "denominator": 91,
+            "difference_trillion_uzs": 0.03445054945054693,
+            "difference_percent": 0.1309906823214712,
+            "status": "reconciled"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 26.383131147540986,
+            "count": 61,
+            "denominator": 61,
+            "difference_trillion_uzs": 0.0831311475409855,
+            "difference_percent": 0.31608801346382315,
+            "status": "close"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 24.034318181818183,
+            "count": 22,
+            "denominator": 61,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        },
+        {
+          "quarter": "2025-Q3",
+          "official_benchmark_trillion_uzs": 21.4,
+          "status": "reconciled_provisional",
+          "published_days": 64,
+          "quarantined_days": 1,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 21.357489130434775,
+            "count": 92,
+            "denominator": 92,
+            "difference_trillion_uzs": -0.04251086956522343,
+            "difference_percent": -0.19864892320197866,
+            "status": "reconciled"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 21.54734375,
+            "count": 64,
+            "denominator": 64,
+            "difference_trillion_uzs": 0.147343750000001,
+            "difference_percent": 0.688522196261687,
+            "status": "close"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 20.910724137931037,
+            "count": 29,
+            "denominator": 64,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        },
+        {
+          "quarter": "2025-Q4",
+          "official_benchmark_trillion_uzs": 32.0,
+          "status": "reconciled_provisional",
+          "published_days": 63,
+          "quarantined_days": 0,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 31.95081521739131,
+            "count": 92,
+            "denominator": 92,
+            "difference_trillion_uzs": -0.04918478260869108,
+            "difference_percent": -0.15370244565215962,
+            "status": "reconciled"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 31.875126984126986,
+            "count": 63,
+            "denominator": 63,
+            "difference_trillion_uzs": -0.12487301587301403,
+            "difference_percent": -0.39022817460316883,
+            "status": "close"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 33.31283333333334,
+            "count": 6,
+            "denominator": 63,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        },
+        {
+          "quarter": "2026-Q1",
+          "official_benchmark_trillion_uzs": 55.4,
+          "status": "reconciled_provisional",
+          "published_days": 59,
+          "quarantined_days": 0,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 55.42730000000002,
+            "count": 90,
+            "denominator": 90,
+            "difference_trillion_uzs": 0.027300000000018088,
+            "difference_percent": 0.04927797833938283,
+            "status": "reconciled"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 55.706932203389826,
+            "count": 59,
+            "denominator": 59,
+            "difference_trillion_uzs": 0.3069322033898274,
+            "difference_percent": 0.5540292479960783,
+            "status": "unresolved"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 50.595,
+            "count": 1,
+            "denominator": 59,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        },
+        {
+          "quarter": "2026-Q2",
+          "official_benchmark_trillion_uzs": 74.4,
+          "status": "unresolved",
+          "published_days": 52,
+          "quarantined_days": 8,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 74.99487912087912,
+            "count": 91,
+            "denominator": 91,
+            "difference_trillion_uzs": 0.5948791208791135,
+            "difference_percent": 0.7995687108590235,
+            "status": "unresolved"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 74.56711538461538,
+            "count": 52,
+            "denominator": 52,
+            "difference_trillion_uzs": 0.16711538461537145,
+            "difference_percent": 0.22461745244001538,
+            "status": "close"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 77.4325,
+            "count": 2,
+            "denominator": 52,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        },
+        {
+          "quarter": "2026-Q3",
+          "official_benchmark_trillion_uzs": 87.3,
+          "status": "reconciled_provisional",
+          "published_days": 64,
+          "quarantined_days": 0,
+          "calendar_carry_forward_conditional": {
+            "value_trillion_uzs": 87.26499999999999,
+            "count": 92,
+            "denominator": 92,
+            "difference_trillion_uzs": -0.0350000000000108,
+            "difference_percent": -0.040091638029794735,
+            "status": "reconciled"
+          },
+          "conditional_published_day_mean": {
+            "value_trillion_uzs": 87.42218749999999,
+            "count": 64,
+            "denominator": 64,
+            "difference_trillion_uzs": 0.12218749999999545,
+            "difference_percent": 0.1399627720503957,
+            "status": "close"
+          },
+          "certified_available_day_mean": {
+            "value_trillion_uzs": 91.809,
+            "count": 1,
+            "denominator": 64,
+            "difference_trillion_uzs": null,
+            "difference_percent": null,
+            "status": "unavailable"
+          }
+        }
+      ]
+    },
+    "autonomous_factors": {
+      "factors": 29,
+      "observations": 623,
+      "by_class": {
+        "observed_contribution": 6,
+        "observed_flow": 3,
+        "observed_stock": 5,
+        "observed_volume": 1,
+        "parameter": 3,
+        "proxy_stock": 1,
+        "unavailable": 8,
+        "valuation_stock_not_flow": 2
+      },
+      "by_status": {
+        "unavailable": 8,
+        "validated": 21
+      },
+      "by_category": {
+        "cash": 2,
+        "context": 2,
+        "external": 5,
+        "fiscal": 11,
+        "reserve_requirements": 5,
+        "securities": 4
+      },
+      "signed_contribution_observations": 35
+    },
+    "autonomous_factor_audit": {
+      "workbook": {
+        "status": "preserved_baseline",
+        "reason": "bulletin workbook not retrieved",
+        "preserved_observations": 553
+      },
+      "reserve_requirements": {
+        "status": "unavailable",
+        "reason": "reserve page not retrieved",
+        "source": "https://cbu.uz/en/monetary-policy/standards-required-reserves/"
+      },
+      "quarterly_review_observations": 55
+    },
+    "liquidity_decomposition": {
+      "schema": 2,
+      "unit": "trillion UZS",
+      "formula_change": "dL = dC - dR + dA - dP",
+      "summary": {
+        "quarters": 7,
+        "first_quarter": "2025-Q1",
+        "latest_quarter": "2026-Q3",
+        "latest": {
+          "quarter": "2026-Q3",
+          "dL_trillion_uzs": 12.899999999999991,
+          "identity_residual_trillion_uzs": 0.2999999999999865,
+          "identity_status": "official_inconsistency_unresolved",
+          "identified_autonomous_trillion_uzs": 10.600000000000001,
+          "residual_vs_average_change_trillion_uzs": 2.29999999999999,
+          "completeness": {
+            "named_signed_factors_present": 2,
+            "named_signed_factors_expected": 3,
+            "share_of_named_signed": 0.6666666666666666,
+            "status": "partial_signed_coverage",
+            "note": "Signed FX and gold-net channels are unavailable in every quarter, so the account is never complete."
+          }
+        },
+        "waterfall_layers": [
+          "quarterly_identity",
+          "autonomous_account",
+          "certified_daily_endpoints"
+        ],
+        "certified_daily_stocks": 352,
+        "daily_endpoint_pairs": 9,
+        "latest_daily_pair": {
+          "label": "latest_vs_previous_certified",
+          "start_date": "2026-12-16",
+          "end_date": "2026-12-21",
+          "calendar_days": 5,
+          "start_trillion_uzs": {
+            "C": 22.206,
+            "R": 22.324,
+            "A": 110.748,
+            "P": 0.494,
+            "L": 110.136
+          },
+          "end_trillion_uzs": {
+            "C": 22.618,
+            "R": 22.324,
+            "A": 109.536,
+            "P": 0.111,
+            "L": 109.719
+          },
+          "contributions_trillion_uzs": {
+            "C": 0.41199999999999903,
+            "R": -0.0,
+            "A": -1.2120000000000033,
+            "P": 0.383
+          },
+          "change_trillion_uzs": -0.4170000000000016,
+          "residual_trillion_uzs": 2.6645352591003757e-15,
+          "status": "certified_exact",
+          "waterfall": {
+            "layer": "certified_daily_endpoints",
+            "start": {
+              "label": "2026-12-16",
+              "value_trillion_uzs": 110.136
+            },
+            "steps": [
+              {
+                "id": "daily_C",
+                "kind": "contribution",
+                "value_trillion_uzs": 0.41199999999999903,
+                "cumulative_before_trillion_uzs": 110.136,
+                "cumulative_after_trillion_uzs": 110.548,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_R",
+                "kind": "contribution",
+                "value_trillion_uzs": -0.0,
+                "cumulative_before_trillion_uzs": 110.548,
+                "cumulative_after_trillion_uzs": 110.548,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_A",
+                "kind": "contribution",
+                "value_trillion_uzs": -1.2120000000000033,
+                "cumulative_before_trillion_uzs": 110.548,
+                "cumulative_after_trillion_uzs": 109.336,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              },
+              {
+                "id": "daily_P",
+                "kind": "contribution",
+                "value_trillion_uzs": 0.383,
+                "cumulative_before_trillion_uzs": 109.336,
+                "cumulative_after_trillion_uzs": 109.719,
+                "status": "certified_exact",
+                "source": null,
+                "page": null,
+                "reason": null
+              }
+            ],
+            "end": {
+              "label": "2026-12-21",
+              "value_trillion_uzs": 109.719
+            },
+            "change_trillion_uzs": -0.4170000000000016,
+            "explained_end_trillion_uzs": 109.719,
+            "bridge_complete": true,
+            "end_difference_trillion_uzs": 0.0,
+            "status": "certified_exact",
+            "source": null,
+            "method": "dL = dC - dR + dA - dP",
+            "completeness": null,
+            "unit": "trillion UZS"
+          }
+        }
+      },
+      "quarters": [
+        {
+          "quarter": "2025-Q1",
+          "dL_trillion_uzs": null,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": null,
+          "identified_autonomous_trillion_uzs": 20.6,
+          "residual_vs_average_change_trillion_uzs": null
+        },
+        {
+          "quarter": "2025-Q2",
+          "dL_trillion_uzs": 5.699999999999999,
+          "identity_residual_trillion_uzs": 1.7763568394002505e-15,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 13.399999999999999,
+          "residual_vs_average_change_trillion_uzs": -7.699999999999999
+        },
+        {
+          "quarter": "2025-Q3",
+          "dL_trillion_uzs": -4.900000000000002,
+          "identity_residual_trillion_uzs": -0.10000000000000409,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 9.0,
+          "residual_vs_average_change_trillion_uzs": -13.900000000000002
+        },
+        {
+          "quarter": "2025-Q4",
+          "dL_trillion_uzs": 10.600000000000001,
+          "identity_residual_trillion_uzs": 0.10000000000000142,
+          "identity_status": "exact_within_official_rounding",
+          "identified_autonomous_trillion_uzs": 26.0,
+          "residual_vs_average_change_trillion_uzs": -15.399999999999999
+        },
+        {
+          "quarter": "2026-Q1",
+          "dL_trillion_uzs": 23.4,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": "unavailable_component",
+          "identified_autonomous_trillion_uzs": 18.687,
+          "residual_vs_average_change_trillion_uzs": 4.712999999999997
+        },
+        {
+          "quarter": "2026-Q2",
+          "dL_trillion_uzs": 19.000000000000007,
+          "identity_residual_trillion_uzs": null,
+          "identity_status": "unavailable_component",
+          "identified_autonomous_trillion_uzs": 39.0,
+          "residual_vs_average_change_trillion_uzs": -19.999999999999993
+        },
+        {
+          "quarter": "2026-Q3",
+          "dL_trillion_uzs": 12.899999999999991,
+          "identity_residual_trillion_uzs": 0.2999999999999865,
+          "identity_status": "official_inconsistency_unresolved",
+          "identified_autonomous_trillion_uzs": 10.600000000000001,
+          "residual_vs_average_change_trillion_uzs": 2.29999999999999
+        }
+      ]
+    },
+    "structural_breaks": {
+      "schema": "liquiditywatch.structural_breaks.v1",
+      "breaks": 19,
+      "by_status": {
+        "realised": 17,
+        "scheduled": 1,
+        "unresolved": 1
+      },
+      "by_category": {
+        "banking_reform": 1,
+        "benchmark_rate": 2,
+        "fx_regime": 1,
+        "interest_rate_corridor": 2,
+        "monetary_framework": 2,
+        "monetary_instruments": 3,
+        "policy_rate": 1,
+        "reserve_requirements": 6,
+        "statistical_publication": 1
+      },
+      "annotation": 18,
+      "dummy_candidates": 13,
+      "sample_split_candidates": 7,
+      "annotation_only": 3,
+      "scheduled": [
+        "reserve_base_expansion_completion_2030"
+      ],
+      "unresolved": [
+        "corridor_introduction_unresolved"
+      ],
+      "first_effective": "2017-09-05",
+      "last_effective": "2030"
+    },
+    "liquidity_regimes": {
+      "certified_days": 352,
+      "daily_counts": {
+        "near_balanced": 32,
+        "surplus_absorption_led": 259,
+        "surplus_excess_led": 30,
+        "surplus_offsetting": 31
+      },
+      "monthly_periods": 36,
+      "monthly_eligible": 17,
+      "monthly_counts": {
+        "surplus_absorption_led": 15,
+        "surplus_excess_led": 2
+      },
+      "regime_periods": 5,
+      "quarters": 7,
+      "quarterly_counts": {
+        "composition_unavailable": 1,
+        "surplus_absorption_led": 6
+      },
+      "latest_eligible_month": "2025-07",
+      "latest_eligible_regime": "surplus_absorption_led",
+      "latest_quarter": "2026-Q3",
+      "latest_quarter_regime": "surplus_absorption_led"
+    },
+    "comparisons": {
+      "series_available": 66,
+      "by_frequency": {
+        "daily": 25,
+        "monthly": 12,
+        "quarterly": 29
+      },
+      "unavailable": 8,
+      "transforms": [
+        "level",
+        "index100",
+        "zscore",
+        "standardised"
+      ],
+      "min_correlation_n": 8,
+      "default_matched_n": {
+        "daily": 352,
+        "monthly": 79,
+        "quarterly": 7
+      },
+      "policy_change_months": {
+        "matched_n": 113,
+        "nonzero_n": 19,
+        "first": "2017-02",
+        "last": "2026-06"
+      }
+    },
+    "forecast_feasibility": {
+      "targets": 32,
+      "unavailable_targets": 0,
+      "decisions_by_horizon": {
+        "conditional_research": 42,
+        "go_research": 6,
+        "no_go": 33,
+        "no_go_primary_target": 9,
+        "not_a_forecast_target": 6
+      },
+      "go_research": 6,
+      "conditional_research": 42,
+      "no_go": 42,
+      "not_a_forecast_target": 6,
+      "published_forecast": "unavailable_no_go_until_b25_b26",
+      "asof": "2026-12-28"
+    },
+    "forecast_benchmarks": {
+      "targets_evaluated": 16,
+      "targets_excluded": 16,
+      "methods": [
+        "last",
+        "mean",
+        "moving_average",
+        "seasonal_naive",
+        "drift",
+        "damped_drift",
+        "ses",
+        "ar1"
+      ],
+      "diagnostic_rows": 384,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b25_b26"
+    },
+    "forecast_models": {
+      "targets_modelled": 16,
+      "targets_excluded": 16,
+      "models": [
+        "arima",
+        "sarima",
+        "ardl",
+        "var",
+        "state_space",
+        "ets_damped"
+      ],
+      "estimated_specifications": 87,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b26"
+    },
+    "forecast_backtest": {
+      "targets_evaluated": 16,
+      "targets_excluded": 16,
+      "methods": [
+        "last",
+        "mean",
+        "moving_average",
+        "seasonal_naive",
+        "drift",
+        "damped_drift",
+        "ses",
+        "ar1",
+        "arima",
+        "sarima",
+        "ardl",
+        "var",
+        "state_space",
+        "ets_damped"
+      ],
+      "backtest_rows": 672,
+      "complex_models_selected": 4,
+      "benchmarks_retained": 44,
+      "eligible_for_b26": 6,
+      "current_origin_forecast_values": "not_published",
+      "published_forecast": "unavailable_no_go_until_b26"
+    },
+    "forecast_publication": {
+      "published": 4,
+      "suppressed": 6,
+      "research_only_suppressed": 4,
+      "suppressed_level_shift": 2,
+      "unavailable_no_go": 9,
+      "targets": [
+        "aggregate_liquidity/daily:correspondent",
+        "derived:uzonia_policy_spread",
+        "uzonia/daily:rate"
+      ],
+      "horizons": [
+        "30d",
+        "7d"
+      ],
+      "origin": "2026-12-24",
+      "classification": "model_projection_not_official"
+    },
+    "scenario_simulator": {
+      "status": "available",
+      "baseline_date": "2026-12-21",
+      "baseline_L_tn": 109.719,
+      "presets": 8,
+      "classification": "accounting_simulation_not_prediction"
+    },
+    "forecast_operations": {
+      "state": "published",
+      "vintages": 4,
+      "current_vintage_id": "fc-077dacc1f7097c84",
+      "matured_cells": 0,
+      "degraded_cells": 0,
+      "published_cells": 4,
+      "classification": "forecast_operations_monitoring"
+    },
     "indicator_registry": {
       "indicators": 96,
       "by_kind": {
@@ -1988,12 +1989,12 @@
       "names_missing": 0
     },
     "commentary": {
-      "items": 13,
+      "items": 14,
       "by_claim_type": {
         "accounting": 4,
         "association": 1,
         "interpretation": 1,
-        "observed": 6,
+        "observed": 7,
         "unavailable": 1
       },
       "languages": [
@@ -2003,8 +2004,8 @@
       ],
       "as_of": "2026-12-24",
       "latest_quarter": "2026-Q3",
-      "input_snapshot_id": "lw-input-54084374d89e46ae4406",
-      "commentary_hash": "4f4cf81fe0496cfe59b0f4d9466639245bc1ae0227be1e346842c1a2aadc184b"
+      "input_snapshot_id": "lw-input-91456e64e1ab63ac3fcd",
+      "commentary_hash": "e6c3d534b38d5663a82639516b50e09ee097e7f1dc74855098a374f55f2ef1fa"
     },
     "downloads": {
       "schema": 1,
@@ -2061,10 +2062,10 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-2285b6caf3a76e4ff218",
-      "generated_at": "2026-12-27T04:58:53.921478+00:00",
+      "release_id": "lw-a4bc33f450761e1c66a1",
+      "generated_at": "2026-12-27T07:39:53.019447+00:00",
       "schema": 1,
-      "snapshot_sha256": "5e286191d4507be5912fc2989e694b12ef62619b74bd6531cec04ddaad62029b",
+      "snapshot_sha256": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -2085,7 +2086,7 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-a4bc33f450761e1c66a1",
+    "release_id": "lw-4edc73fbdae5a32a9a94",
     "programme4": {
       "schema": 1,
       "indicators_audited": 96,
@@ -2099,7 +2100,7 @@
       "cbuss_source_state": "source_temporarily_unavailable",
       "identical_deposit_repo_days": 8,
       "vintage_records": 0,
-      "forecast_cells_archived": 18,
+      "forecast_cells_archived": 24,
       "forecast_matured": 0,
       "unavailable_intelligence_indicators": 1
     },
@@ -2118,7 +2119,7 @@
       "schema": 1,
       "brief_id": "2026-W52",
       "brief_date": "2026-12-24",
-      "brief_sha256": "b95bd1118e3c48252d9f9611dd1fd49c80370bd8d6a64d9d8ccca6c9e1e54af4",
+      "brief_sha256": "798e8e446ba3240397cd8f212986b039a5390ed78c37564b0c57f0f2ffecedec",
       "archive_briefs": 1,
       "flagged_divergences": 2,
       "indeterminate_divergences": 0,
