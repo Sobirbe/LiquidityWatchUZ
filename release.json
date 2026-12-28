@@ -1,11 +1,11 @@
 {
-  "release_id": "lw-4edc73fbdae5a32a9a94",
+  "release_id": "lw-1360859cb124401c9fea",
   "generated_at": "2026-12-27T07:39:53.019447+00:00",
   "previous_release": {
-    "release_id": "lw-a4bc33f450761e1c66a1",
+    "release_id": "lw-4edc73fbdae5a32a9a94",
     "generated_at": "2026-12-27T07:39:53.019447+00:00",
     "schema": 1,
-    "snapshot_sha256": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
+    "snapshot_sha256": "ccbdb1e74b6358e95517501be84fd87306726dcaafcf926fc6f1f78b588a66f4",
     "daily_through": "2026-12-24",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
@@ -27,8 +27,8 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "ccbdb1e74b6358e95517501be84fd87306726dcaafcf926fc6f1f78b588a66f4",
-    "index.html": "d8d30eb6d0d999dd762589cc11420c34f1256bea9e763974eb44d5083e00c721"
+    "snapshot.json": "5493f5d85fe6655c6d060c4c71743ae860e38bbb1464cc0554d7c16ca7c6cf88",
+    "index.html": "fb57724316f5b933657dd92be248c73d8af9a5340d6f218a46a091ef47e671d2"
   },
   "audit": {
     "schema": 1,
@@ -1150,7 +1150,7 @@
       "status": "source_unavailable",
       "error_type": "URLError",
       "reason": "cbu.uz transport failure; derived sections rebuilt from last verified snapshot, observations unchanged",
-      "rebuilt_from_release_id": "lw-a4bc33f450761e1c66a1"
+      "rebuilt_from_release_id": "lw-4edc73fbdae5a32a9a94"
     },
     "structural_liquidity": {
       "schema": 1,
@@ -2062,10 +2062,10 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-a4bc33f450761e1c66a1",
+      "release_id": "lw-4edc73fbdae5a32a9a94",
       "generated_at": "2026-12-27T07:39:53.019447+00:00",
       "schema": 1,
-      "snapshot_sha256": "cbb4444363df047980148a4498e0ca75434ecd176d29eafdc42baa2649480843",
+      "snapshot_sha256": "ccbdb1e74b6358e95517501be84fd87306726dcaafcf926fc6f1f78b588a66f4",
       "daily_through": "2026-12-24",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
@@ -2086,7 +2086,7 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-4edc73fbdae5a32a9a94",
+    "release_id": "lw-1360859cb124401c9fea",
     "programme4": {
       "schema": 1,
       "indicators_audited": 96,
