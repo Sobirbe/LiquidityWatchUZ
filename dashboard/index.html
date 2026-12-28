@@ -124,7 +124,7 @@ nav button{white-space:nowrap;padding:10px 8px;font-size:clamp(12px,1.05vw,15px)
 .home-card strong{display:block;font:700 30px Georgia,serif;margin:5px 0;line-height:1.15;overflow-wrap:anywhere}
 .home-card strong span{font:13px var(--face);color:var(--muted);font-weight:400}
 .home-meta{font-size:13px;color:var(--muted);margin-bottom:4px;overflow-wrap:anywhere}
-.home-card a{font-size:13px}
+.home-card a{font-size:13px}.home-card.lead{grid-column:span 2}.home-alert{margin:14px 0;text-align:left}@media(max-width:800px){.home-card.lead{grid-column:auto}}
 .home-interp{max-width:900px;margin:0 auto;padding-left:20px;line-height:1.55}.home-interp li{margin:6px 0}.home-note{text-align:center;font-size:14px;color:#44565d;margin:12px auto 0;max-width:900px}
 .home-link{display:flex;justify-content:center;margin-top:14px}
 .home-link button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 18px;cursor:pointer;font-size:15px;font-weight:600;color:#184d75}
@@ -346,11 +346,11 @@ function comparePeriods(){
  if(!analytic)out.append(el("p",x[13]))
 }
 function policySeries(){let p=DATA?.policy;let points=[];const intervals=p?.intervals||[];intervals.forEach(([a,b,v],i)=>{let d=new Date(a+"T00:00:00Z"),end=Date.parse(b);while(+d<=end){points.push([d.toISOString().slice(0,10),v]);d.setUTCDate(d.getUTCDate()+1)}const next=d.toISOString().slice(0,10);if(intervals[i+1]&&intervals[i+1][0]>next)points.push([next,null])});
- const corr=DATA?.programme5?.corridor,labels={uz:["Koridor pastki chegarasi","Koridor yuqori chegarasi"],en:["Corridor floor","Corridor ceiling"],ru:["Нижняя граница коридора","Верхняя граница коридора"]}[lang]||["Corridor floor","Corridor ceiling"];
+ const corr=DATA?.programme5?.corridor,base=lang.startsWith("uz")?"uz":lang,rawLabels={uz:["Koridor pastki chegarasi","Koridor yuqori chegarasi"],en:["Corridor floor","Corridor ceiling"],ru:["Нижняя граница коридора","Верхняя граница коридора"]}[base]||["Corridor floor","Corridor ceiling"],labels=lang.startsWith("uz")&&lang!=="uz"?rawLabels.map(x=>uzScript(x,lang)):rawLabels;
  const bound=delta=>points.map(([d,v])=>[d,v==null||!corr||d<corr.effective_from?null:v+delta]);
  const out=[{label:t("policy"),unit:"%",points,source:p?.source}];
- if(corr)out.push({label:labels[0],unit:"%",points:bound(-corr.width_pp),source:corr.source,defaultOff:true},
-  {label:labels[1],unit:"%",points:bound(corr.width_pp),source:corr.source,defaultOff:true});
+ if(corr)out.push({label:labels[0],unit:"%",points:bound(-corr.width_pp),source:corr.source,dash:true},
+  {label:labels[1],unit:"%",points:bound(corr.width_pp),source:corr.source,dash:true});
  return out}
 function options(){return tab===0?["rates","index"]:tab===1?["deposit","repo","structure"]:tab===2?["balances","deviation","circulation"]:["historical","weighted","policy","compare"]}
 function selected(){const unit=t("unit");if(tab===0)return choice===1?[series("uzonia/daily:index","index","")]:[series("uzonia/daily:rate","rates","%"),...["7","30","90","180"].map((x,i)=>series("uzonia/daily:rate_"+x+"d",["weekly","monthly","quarter","semiannual"][i],"%"))];if(tab===1){let s=choice===0?"interbank_deposits":"interbank_repo";return ["overnight","days_2_7","days_8_30","over_30"].map((x,i)=>series(s+"/daily:"+x,["overnight","d27","d830","over30"][i],unit))}if(tab===2)return choice===1?[series("aggregate_liquidity/daily:reserve_deviation","deviation",unit)]:["correspondent","absorption","provision"].map((x,i)=>series("aggregate_liquidity/daily:"+x,["corr","abs","prov"][i],unit));if(choice===2){return policySeries()}return choice===1?[series("historical/monthly:weighted_rate_percent","weighted","%")]:[series("historical/monthly:turnover_bn_uzs","turnover",unit),series("historical/monthly:outstanding_bn_uzs","balance",unit)]}
@@ -507,7 +507,7 @@ function circulation(){
    const tr=el("tr"),name=lang.startsWith("uz")?uzScript(f.names.uz,lang):(f.names[lang]||f.names.en);
    const fcell=el("td");
    if(f.latest?.source)fcell.append(link(name,f.latest.source));else fcell.append(el("span",name));
-   tr.append(fcell,el("td",cw[f.class]||f.class),el("td",f.latest?f.latest.period+" · "+Number(f.latest.value).toFixed(3):"—"),el("td",f.coverage.observations?f.coverage.first+" — "+f.coverage.last+" ("+f.coverage.observations+")":"—"),el("td",f.status));
+   tr.append(fcell,el("td",cw[f.class]||f.class),el("td",f.latest?f.latest.period+" · "+Number(f.latest.value).toFixed(3):"—"),el("td",f.coverage.observations?f.coverage.first+" — "+f.coverage.last+" ("+f.coverage.observations+")":"—"),el("td",plainMethod(f.status)));
    at.append(tr);
   }
   const awrap=el("div",undefined,"tableWrap");awrap.append(at);panel.append(awrap);
@@ -627,7 +627,7 @@ function circulation(){
    const meta=el("p",undefined,"wf-meta");
    meta.append(el("span",w[60]+": "+stName(wf.status)+" · "+w[49]+" "+num(wf.change_trillion_uzs)
      +(comp?" · "+w[43]+" "+comp.named_signed_factors_present+"/"+comp.named_signed_factors_expected:"")
-     +(wf.method?" · "+wf.method:"")+" · "));
+     +(wf.method?" · "+(lang.startsWith("uz")&&lang!=="uz"?uzScript(plainBackendText(wf.method),lang):plainBackendText(wf.method)):"")+" · "));
    if(wf.source)meta.append(link(w[58],wf.source));
    if(wf.steps.some(s=>s.kind==="residual"))meta.append(el("span"," · "+w[61]));
    panel.append(meta);
@@ -757,8 +757,72 @@ function marketView(){
 }
 let reportKind=0,reportDate="";
 
+
+/* Plain public wording for backend ids/statuses: internal codes and raw
+   identifiers must never reach the rendered page. */
+const plainMethodNames={
+uz:{day:"kun",month:"oy",year:"yil",period:"davr",validated:"tekshirilgan",unavailable:"mavjud emas",moving_average:"Harakatlanuvchi o‘rtacha",damped_drift:"So‘nuvchi trend",drift:"Trend",ses:"Eksponensial silliqlash",last:"So‘nggi qiymat",mean:"O‘rtacha",seasonal_naive:"Mavsumiy sodda usul",naive:"Sodda usul",ar1:"AR(1)",arima:"ARIMA",sarima:"SARIMA",ardl:"ARDL (dinamik regressiya)",dynamic_regression_ardl:"ARDL (dinamik regressiya)",var_bvar:"VAR (qisqartirilgan baho)",var:"VAR",state_space:"Kalman holat-fazosi",ets_damped:"So‘nuvchi ETS",ets:"ETS",ml_nonlinear:"Nolinear mashinaviy o‘rganish",ridge:"Ridge regressiyasi"},
+en:{day:"day",month:"month",year:"year",period:"period",validated:"validated",unavailable:"unavailable",moving_average:"Moving average",damped_drift:"Damped drift",drift:"Drift",ses:"Exponential smoothing",last:"Last value",mean:"Mean",seasonal_naive:"Seasonal naive",naive:"Naive",ar1:"AR(1)",arima:"ARIMA",sarima:"SARIMA",ardl:"ARDL (dynamic regression)",dynamic_regression_ardl:"ARDL (dynamic regression)",var_bvar:"VAR (shrunk estimates)",var:"VAR",state_space:"Kalman state-space",ets_damped:"Damped ETS",ets:"ETS",ml_nonlinear:"Nonlinear machine learning",ridge:"Ridge regression"},
+ru:{day:"день",month:"месяц",year:"год",period:"период",validated:"проверено",unavailable:"недоступно",moving_average:"Скользящее среднее",damped_drift:"Затухающий тренд",drift:"Тренд",ses:"Экспоненциальное сглаживание",last:"Последнее значение",mean:"Среднее",seasonal_naive:"Сезонный наивный метод",naive:"Наивный метод",ar1:"AR(1)",arima:"ARIMA",sarima:"SARIMA",ardl:"ARDL (динамическая регрессия)",dynamic_regression_ardl:"ARDL (динамическая регрессия)",var_bvar:"VAR (сжатые оценки)",var:"VAR",state_space:"Модель Калмана",ets_damped:"Затухающая ETS",ets:"ETS",ml_nonlinear:"Нелинейное машинное обучение",ridge:"Ridge-регрессия"}};
+function plainMethod(id){
+ if(!id)return "—";
+ const base=lang.startsWith("uz")?"uz":lang;
+ const v=(plainMethodNames[base]||plainMethodNames.en)[id];
+ if(v)return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v;
+ return String(id).replaceAll("_"," ");
+}
+function plainHorizon(h){
+ const m=String(h||"").match(/^(\d+)([dmq])$/);if(!m)return String(h||"—");
+ const unit={d:{uz:"kun",en:"days",ru:"дней"},m:{uz:"oy",en:"months",ru:"месяцев"},
+  q:{uz:"chorak",en:"quarters",ru:"кварталов"}}[m[2]];
+ const base=lang.startsWith("uz")?"uz":lang;
+ const v=m[1]+" "+(unit[base]||unit.en);
+ return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v;
+}
+function plainTarget(id){
+ if(!id)return "—";
+ const entry=(DATA?.comparisons?.series||[]).find(e=>e.id===id)
+   ||(DATA?.forecast_publication?.forecasts||[]).find(f=>f.id===id);
+ if(entry?.names)return compName(entry);
+ const known={"aggregate_liquidity/daily:correspondent":{uz:"Vakillik hisobvaraqlari",en:"Correspondent accounts",ru:"Корреспондентские счета"},
+  "derived:uzonia_policy_spread":{uz:"UZONIA va asosiy stavka farqi",en:"UZONIA–policy spread",ru:"Спред UZONIA и основной ставки"},
+  "uzonia/daily:rate":{uz:"UZONIA",en:"UZONIA",ru:"UZONIA"}}[id];
+ if(known){const base=lang.startsWith("uz")?"uz":lang,v=known[base]||known.en;
+  return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
+ return String(id).replace(/^(derived|review|factor):/,"").replace(/[/:]/g," · ").replaceAll("_"," ");
+}
+function plainBackendText(text){
+ if(typeof text!=="string")return text;
+ let out=text;
+ const base=lang.startsWith("uz")?"uz":lang;
+ const statusWords={reconciled_provisional:{uz:"mos (shartli)",en:"reconciled (provisional)",ru:"сверено (предварительно)"},
+  not_flagged:{uz:"belgilangan chegarada belgi yo‘q",en:"no signal at the stated threshold",ru:"признака при заданном пороге нет"},
+  flagged:{uz:"belgisi bor",en:"signal present",ru:"признак есть"}};
+ for(const[code,words]of Object.entries(statusWords))
+  out=out.replaceAll(code,words[base]||words.en);
+ const ids=[...(DATA?.comparisons?.series||[]).map(e=>e.id),
+  "aggregate_liquidity/daily:correspondent","derived:uzonia_policy_spread","uzonia/daily:rate"]
+  .filter(Boolean).sort((a,b)=>b.length-a.length);
+ for(const id of [...new Set(ids)])if(out.includes(id))out=out.replaceAll(id,plainTarget(id));
+ if(base!=="en"){
+  const units=base==="ru"
+   ?[["billion UZS","млрд сум"],["trillion UZS","трлн сум"],["percentage points","п.п."],["percent","%"]]
+   :[["billion UZS","mlrd so‘m"],["trillion UZS","trln so‘m"],["percentage points","foiz bandi"]];
+  for(const[from,to]of units)out=out.replaceAll(from,to);
+ }
+ out=out.replaceAll("identity residual",{uz:"ayniyat qoldig‘i",en:"identity residual",ru:"остаток тождества"}[base]||"identity residual");
+ out=out.replace(/\bB\d{2}\b\s*/g,"");
+ return out;
+}
+function localBackendText(obj){
+ if(!obj)return "";
+ const base=lang.startsWith("uz")?"uz":lang;
+ let v=obj[base]||obj.en||"";
+ v=plainBackendText(v);
+ return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v;
+}
 const p6Text={
-uz:{dimensions:"Likvidlikning asosiy jihatlari",divergences:"Tafovutlar",cycles:"Iqtisodiy sikllar",brief:"Haftalik pul-kredit sharhi",archive:"Arxiv",print:"Chop etish / PDF (A4)",telegram:"Telegram uchun matn",flagged:"aniqlandi",notFlagged:"aniqlanmadi",indeterminate:"aniqlab bo‘lmadi",noComposite:"Yig‘ma baho hisoblanmaydi: har bir sikl alohida ko‘rsatiladi.",unavailable:"Ma’lumot mavjud emas",momentum:"O‘zgarish",level:"Daraja",price:"Stavka farqi",distribution:"Taqsimot",effectiveness:"Samaradorlik",outlook:"Istiqbol",threshold:"Chegara",status:{rising:"o‘smoqda",rising_decelerating:"o‘smoqda, sur’at sekinlashmoqda",falling:"pasaymoqda",falling_decelerating:"pasaymoqda, sur’at sekinlashmoqda",stable:"barqaror",indeterminate:"aniqlab bo‘lmadi"},
+uz:{dimensions:"Likvidlikning asosiy jihatlari",divergences:"Tafovutlar",cycles:"Iqtisodiy sikllar",brief:"Haftalik pul-kredit sharhi",archive:"Arxiv",print:"Chop etish / PDF (A4)",telegram:"Telegram uchun matn",flagged:"belgisi bor",notFlagged:"belgilangan chegarada belgi yo‘q",indeterminate:"aniqlab bo‘lmadi",halfThreshold:"chegara yarmiga tushirilsa",doubleThreshold:"chegara ikki barobar oshirilsa",noComposite:"Yig‘ma baho hisoblanmaydi: har bir sikl alohida ko‘rsatiladi.",unavailable:"Ma’lumot mavjud emas",momentum:"O‘zgarish",level:"Daraja",price:"Stavka farqi",distribution:"Taqsimot",effectiveness:"Samaradorlik",outlook:"Istiqbol",threshold:"Chegara",status:{rising:"o‘smoqda",rising_decelerating:"o‘smoqda, sur’at sekinlashmoqda",falling:"pasaymoqda",falling_decelerating:"pasaymoqda, sur’at sekinlashmoqda",stable:"barqaror",indeterminate:"aniqlab bo‘lmadi"},
 units:{"trillion UZS":"trln so‘m","billion UZS":"mlrd so‘m",percent:"foiz","percent YoY":"foiz, yillik",pp:"f.b.",ratio:"nisbat","USD million":"mln AQSh dollari"},
 dimBasis:{level:"rasmiy choraklik o‘rtacha tarkibiy likvidlik",momentum:"rasmiy choraklik o‘rtachaning oldingi chorakka nisbatan o‘zgarishi; kunlik tasdiqlangan qator to‘liq emas (bo‘sh katak mavjud emas deb olinadi) va farqlanmaydi",price:"UZONIA va asosiy stavka farqi; foiz koridoridagi o‘rni 0–1 oralig‘ida",distribution:"banklararo qarz olishda eng yirik 3 bank ulushi (rasmiy sharh)",effectiveness:"tijorat banklarining boshqa sektorlarga talablari (kreditlar va boshqa moliyaviy talablar) depozitlar birligiga nisbatan",outlook:"UZONIA bo‘yicha 30 kunlik tekshiruvdan o‘tgan model proyeksiyasi; rasmiy ko‘rsatkich emas"},
 cycleMethod:{monetary_liquidity:"rasmiy choraklik o‘rtacha tarkibiy likvidlik; kunlik tasdiqlangan qator to‘liq emas, farqlanmaydi",policy:"amalga oshgan inflyatsiya asosidagi real asosiy stavka (asosiy stavkadan yillik inflyatsiya ayirilgan); kutilayotgan real stavka emas",inflation:"iste’mol narxlari inflyatsiyasi, yillik hisobda (SIAT); bazaviy inflyatsiya mavjud emas",deposits_claims:"tijorat banklarining boshqa sektorlarga talablari depozitlarga nisbatan; talablar faqat kreditlardan iborat emas",dollarization:"xorijiy valyutadagi depozitlar (M2 − M0) ga nisbatan; kreditlar dollarlashuvi mavjud emas (valyuta kesimida ma’lumot yo‘q)",fiscal:"Markaziy bank ko‘rsatgan byudjet operatsiyalarining ishorali hissasi, choraklik jami oqim; tarkibiy qismlar jami summaga qo‘shilmaydi",external:"pul o‘tkazmalari va tashqi moliyalashtirish"},
@@ -767,10 +831,29 @@ unavailNames:{core_inflation:"Bazaviy inflyatsiya",credit_to_gdp:"Kreditlarning 
 unavailMissing:{core_inflation:"tekshiruvdan o‘tgan bazaviy inflyatsiya qatori yo‘q",credit_to_gdp:"kreditlar qoldig‘i va nominal YaIM bo‘yicha yagona asosdagi tekshiruvdan o‘tgan ma’lumot yo‘q",banking_vulnerability:"muammoli kreditlar, kapital va likvidlik ko‘rsatkichlari bo‘yicha tekshiruvdan o‘tgan ma’lumot yo‘q",real_estate:"uy-joy narxlari va ipoteka bo‘yicha tekshiruvdan o‘tgan qatorlar yo‘q",economic_activity:"ma’lumotlar to‘plamida oylik iqtisodiy faollik bo‘yicha tekshiruvdan o‘tgan qator yo‘q"},
 evLabels:{liquidity_vs_claims:["tarkibiy likvidlikning choraklik o‘rtacha o‘zgarishi, trln so‘m","talablar yillik o‘sish sur’atining 3 oy oldingiga nisbatan o‘zgarishi, f.b."],deposits_vs_dollarization:["depozitlarning yillik o‘sishi, foiz","depozitlar dollarlashuvining 12 oydagi o‘zgarishi, f.b."],real_rate_vs_inflation:["amalga oshgan inflyatsiya asosidagi real asosiy stavka, f.b.","iste’mol narxlari inflyatsiyasining 3 oydagi o‘zgarishi, f.b."],excess_vs_funding_pressure:["ortiqcha zaxiralar (zaxira talabi bajarilishidan og‘ish), trln so‘m","UZONIA va asosiy stavka farqi, f.b."],deposits_claims_growth_gap:["depozitlar va talablar yillik o‘sish sur’atlari farqi, f.b.","talablarning depozitlarga nisbati"],corridor_edge:["UZONIAning foiz koridoridagi o‘rni, 0–1","UZONIA, foiz"]},
 thresholdLabels:{liquidity_change_min_trillion_uzs:"likvidlik o‘zgarishi kamida, trln so‘m",claims_deceleration_min_pp:"talablar o‘sishi sekinlashuvi kamida, f.b.",dollarization_rise_min_pp:"dollarlashuv o‘sishi kamida, f.b.",real_rate_min_pp:"real stavka kamida, f.b.",excess_min_trillion_uzs:"ortiqcha zaxiralar kamida, trln so‘m",growth_gap_min_pp:"o‘sish sur’atlari farqi kamida, f.b.",edge_zone:"chegara zonasi"}},
-en:{dimensions:"Liquidity dimensions",divergences:"Divergences",cycles:"Economic cycles",brief:"Weekly Monetary Brief",archive:"Archive",print:"Print / PDF (A4)",telegram:"Telegram text",flagged:"flagged",notFlagged:"not flagged",indeterminate:"indeterminate",noComposite:"No composite score: cycles are published individually.",unavailable:"Unavailable",momentum:"Momentum",level:"Level",price:"Price",distribution:"Distribution",effectiveness:"Effectiveness",outlook:"Outlook",status:{rising:"rising",rising_decelerating:"rising, decelerating",falling:"falling",falling_decelerating:"falling, decelerating",stable:"stable",indeterminate:"indeterminate"}},
-ru:{dimensions:"Измерения ликвидности",divergences:"Расхождения",cycles:"Экономические циклы",brief:"Еженедельный денежно-кредитный обзор",archive:"Архив",print:"Печать / PDF (A4)",telegram:"Текст для Telegram",flagged:"отмечено",notFlagged:"не отмечено",indeterminate:"не определено",noComposite:"Сводного балла нет: циклы публикуются по отдельности.",unavailable:"Недоступно",momentum:"моментум",level:"Уровень",price:"Цена",distribution:"Распределение",effectiveness:"Эффективность",outlook:"Перспектива",status:{rising:"растёт",rising_decelerating:"растёт, замедляясь",falling:"снижается",falling_decelerating:"снижается, замедляясь",stable:"стабильно",indeterminate:"не определено"}}};
+en:{dimensions:"Liquidity dimensions",divergences:"Divergences",cycles:"Economic cycles",brief:"Weekly Monetary Brief",archive:"Archive",print:"Print / PDF (A4)",telegram:"Telegram text",flagged:"signal present",notFlagged:"no signal at the stated threshold",indeterminate:"cannot be determined",halfThreshold:"at half the threshold",doubleThreshold:"at double the threshold",noComposite:"No composite score: cycles are published individually.",unavailable:"Unavailable",momentum:"Momentum",level:"Level",price:"Price",distribution:"Distribution",effectiveness:"Effectiveness",outlook:"Outlook",status:{rising:"rising",rising_decelerating:"rising, decelerating",falling:"falling",falling_decelerating:"falling, decelerating",stable:"stable",indeterminate:"indeterminate"}},
+ru:{dimensions:"Измерения ликвидности",divergences:"Расхождения",cycles:"Экономические циклы",brief:"Еженедельный денежно-кредитный обзор",archive:"Архив",print:"Печать / PDF (A4)",telegram:"Текст для Telegram",flagged:"признак есть",notFlagged:"признака при заданном пороге нет",indeterminate:"не определено",halfThreshold:"при половине порога",doubleThreshold:"при двойном пороге",noComposite:"Сводного балла нет: циклы публикуются по отдельности.",unavailable:"Недоступно",momentum:"моментум",level:"Уровень",price:"Цена",distribution:"Распределение",effectiveness:"Эффективность",outlook:"Перспектива",status:{rising:"растёт",rising_decelerating:"растёт, замедляясь",falling:"снижается",falling_decelerating:"снижается, замедляясь",stable:"стабильно",indeterminate:"не определено"}}};
+
+Object.assign(p6Text.en,{
+units:{"trillion UZS":"trillion UZS","billion UZS":"bn UZS",percent:"%", "percent YoY":"% year on year",pp:"pp",ratio:"ratio","USD million":"USD million"},
+dimBasis:{level:"official quarterly-average structural liquidity",momentum:"change in the official quarterly average vs the previous quarter; the daily certified series is sparse (blank cells are unavailable) and is not differenced",price:"UZONIA minus the policy rate; corridor position between 0 and 1",distribution:"top-3 bank share of interbank borrowing (official review)",effectiveness:"commercial-bank claims on other sectors (loans and other financial claims) per unit of deposits",outlook:"30-day UZONIA model projection that passed accuracy testing; not an official figure"},
+cycleMethod:{monetary_liquidity:"official quarterly-average structural liquidity; the daily certified series is sparse and is not differenced",policy:"ex-post real policy rate (policy rate minus year-on-year inflation); not an expected real rate",inflation:"consumer-price inflation, year on year; core inflation unavailable",deposits_claims:"commercial-bank claims on other sectors relative to deposits; claims are not loans alone",dollarization:"foreign-currency deposits relative to (M2 − M0); loan dollarization unavailable (no currency breakdown)",fiscal:"signed contribution of budget operations stated by the Central Bank, quarterly flow total; components are not added to the total",external:"remittances and external financing"},
+cycleMissing:{external:"no validated remittances series in the published snapshot; signed FX-intervention flow unavailable"},
+unavailNames:{core_inflation:"Core inflation",credit_to_gdp:"Credit to GDP",banking_vulnerability:"Banking vulnerability",real_estate:"Real estate",economic_activity:"Economic activity"},
+unavailMissing:{core_inflation:"no validated core-inflation series",credit_to_gdp:"no validated loan stock and nominal GDP on a common basis",banking_vulnerability:"no validated non-performing loan, capital and liquidity indicators",real_estate:"no validated house-price and mortgage series",economic_activity:"no validated monthly economic-activity series in the snapshot"},
+evLabels:{liquidity_vs_claims:["change in quarterly-average structural liquidity, trillion UZS","change in claims year-on-year growth vs 3 months earlier, pp"],deposits_vs_dollarization:["deposits year-on-year growth, %","change in deposit dollarization over 12 months, pp"],real_rate_vs_inflation:["ex-post real policy rate, pp","change in consumer-price inflation over 3 months, pp"],excess_vs_funding_pressure:["excess reserves (deviation from reserve averaging), trillion UZS","UZONIA minus policy rate, pp"],deposits_claims_growth_gap:["gap between deposit and claims year-on-year growth, pp","claims-to-deposits ratio"],corridor_edge:["UZONIA position in the corridor, 0–1","UZONIA, %"]},
+thresholdLabels:{liquidity_change_min_trillion_uzs:"liquidity change at least, trillion UZS",claims_deceleration_min_pp:"claims-growth deceleration at least, pp",dollarization_rise_min_pp:"dollarization rise at least, pp",real_rate_min_pp:"real rate at least, pp",excess_min_trillion_uzs:"excess reserves at least, trillion UZS",growth_gap_min_pp:"growth gap at least, pp",edge_zone:"edge zone"}});
+Object.assign(p6Text.ru,{
+units:{"trillion UZS":"трлн сум","billion UZS":"млрд сум",percent:"%","percent YoY":"%, год к году",pp:"п.п.",ratio:"коэффициент","USD million":"млн долл. США"},
+dimBasis:{level:"официальная квартальная средняя структурная ликвидность",momentum:"изменение официальной квартальной средней к предыдущему кварталу; дневной подтверждённый ряд разреженный (пропуски недоступны) и не дифференцируется",price:"UZONIA минус основная ставка; позиция в коридоре от 0 до 1",distribution:"доля трёх крупнейших банков в межбанковском привлечении (официальный обзор)",effectiveness:"требования коммерческих банков к другим секторам (кредиты и прочие финансовые требования) на единицу депозитов",outlook:"30-дневная модельная проекция UZONIA, прошедшая проверку точности; не официальный показатель"},
+cycleMethod:{monetary_liquidity:"официальная квартальная средняя структурная ликвидность; дневной подтверждённый ряд разреженный и не дифференцируется",policy:"реальная основная ставка ex-post (основная ставка минус инфляция год к году); не ожидаемая реальная ставка",inflation:"инфляция потребительских цен, год к году; базовая инфляция недоступна",deposits_claims:"требования коммерческих банков к другим секторам относительно депозитов; требования — не только кредиты",dollarization:"депозиты в иностранной валюте относительно (M2 − M0); долларизация кредитов недоступна (нет валютной разбивки)",fiscal:"знаковый вклад бюджетных операций по данным Центрального банка, квартальный поток; компоненты не прибавляются к итогу",external:"денежные переводы и внешнее финансирование"},
+cycleMissing:{external:"в опубликованном снимке нет проверенного ряда переводов; знаковый поток валютных интервенций недоступен"},
+unavailNames:{core_inflation:"Базовая инфляция",credit_to_gdp:"Кредиты к ВВП",banking_vulnerability:"Уязвимость банков",real_estate:"Недвижимость",economic_activity:"Экономическая активность"},
+unavailMissing:{core_inflation:"нет проверенного ряда базовой инфляции",credit_to_gdp:"нет проверенных остатков кредитов и номинального ВВП на единой основе",banking_vulnerability:"нет проверенных показателей проблемных кредитов, капитала и ликвидности",real_estate:"нет проверенных рядов цен на жильё и ипотеки",economic_activity:"в снимке нет проверенного месячного ряда экономической активности"},
+evLabels:{liquidity_vs_claims:["изменение квартальной средней структурной ликвидности, трлн сум","изменение роста требований год к году к 3 месяцам ранее, п.п."],deposits_vs_dollarization:["рост депозитов год к году, %","изменение долларизации депозитов за 12 месяцев, п.п."],real_rate_vs_inflation:["реальная основная ставка ex-post, п.п.","изменение инфляции потребительских цен за 3 месяца, п.п."],excess_vs_funding_pressure:["избыточные резервы (отклонение от усреднения), трлн сум","UZONIA минус основная ставка, п.п."],deposits_claims_growth_gap:["разрыв роста депозитов и требований год к году, п.п.","отношение требований к депозитам"],corridor_edge:["позиция UZONIA в коридоре, 0–1","UZONIA, %"]},
+thresholdLabels:{liquidity_change_min_trillion_uzs:"изменение ликвидности не менее, трлн сум",claims_deceleration_min_pp:"замедление роста требований не менее, п.п.",dollarization_rise_min_pp:"рост долларизации не менее, п.п.",real_rate_min_pp:"реальная ставка не менее, п.п.",excess_min_trillion_uzs:"избыточные резервы не менее, трлн сум",growth_gap_min_pp:"разрыв роста не менее, п.п.",edge_zone:"краевая зона"}});
 let briefId="";
-function p6Local(obj){if(!obj)return"";const base=lang.startsWith("uz")?"uz":lang;const v=obj[base]||obj.en||"";return lang.startsWith("uz")&&lang!=="uz"?uzScript(v,lang):v}
+function p6Local(obj){return localBackendText(obj)}
 function briefPanel(){
  const p6=DATA?.programme6;if(!p6?.weekly_brief)return null;
  const w=lang.startsWith("uz")?uzScript(p6Text.uz,lang):(p6Text[lang]||p6Text.en);
@@ -796,6 +879,71 @@ function briefPanel(){
  return panel;
 }
 
+
+/* Dimensions, divergences and cycles live in Reports, not on the home page. */
+function appendProgramme6(root){
+ const p6=DATA?.programme6;if(!p6)return;
+ const w6=lang.startsWith("uz")?uzScript(p6Text.uz,lang):(p6Text[lang]||p6Text.en);
+ const signed=v=>v==null?"—":(v>0?"+":"")+fmt(v);
+ const card=(label,value,unit,meta)=>{const c=el("div",undefined,"home-card");
+  c.append(el("small",label));const st=el("strong",value+" ");
+  if(unit)st.append(el("span",unit));c.append(st);
+  if(meta)c.append(el("div",meta,"home-meta"));return c};
+ const section=title=>{const sec=el("section",undefined,"panel home-sec");
+  sec.append(el("h2",title));root.append(sec);return sec};
+ const dimLabel={level:w6.level,momentum:w6.momentum,price:w6.price,
+  distribution:w6.distribution,effectiveness:w6.effectiveness,outlook:w6.outlook};
+ const dimSec=section(w6.dimensions),dimGrid=el("div",undefined,"home-grid");
+ for(const d of p6.dimensions||[])dimGrid.append(card(dimLabel[d.id]||plainMethod(d.id),
+  d.value==null?"—":fmt(d.value),(w6.units&&w6.units[d.unit])||plainBackendText(d.unit||""),
+  [d.period,(w6.dimBasis&&w6.dimBasis[d.id])||plainBackendText(d.basis||"")].filter(Boolean).join(" · ")));
+ dimSec.append(dimGrid);
+ const divSec=section(w6.divergences);
+ const sens=v=>v==="flagged"?w6.flagged:v==="indeterminate"?w6.indeterminate
+  :v==="not_flagged"?w6.notFlagged:plainBackendText(String(v||"—").replaceAll("_"," "));
+ for(const d of p6.divergences||[]){
+  const box=el("div",undefined,"p6-flag");box.dataset.divergence=d.id;box.dataset.status=d.status;
+  box.append(el("strong",sens(d.status)+" · "),el("span",p6Local(d.text)));
+  const ev=d.evidence||{};
+  const evL=(w6.evLabels&&w6.evLabels[d.id])
+   ||[plainBackendText(ev.series_a||""),plainBackendText(ev.series_b||"")];
+  box.append(el("small",[evL[0]+": "+(ev.value_a??"—")+" ("+(ev.period_a||"—")+")",
+   evL[1]+": "+(ev.value_b??"—")+" ("+(ev.period_b||"—")+")",
+   Object.entries(d.thresholds||{}).map(([k,v])=>
+    ((w6.thresholdLabels&&w6.thresholdLabels[k])||k.replaceAll("_"," "))+": "+v).join(", "),
+   w6.halfThreshold+": "+sens(d.sensitivity?.half_thresholds),
+   w6.doubleThreshold+": "+sens(d.sensitivity?.double_thresholds)].join(" · ")));
+  divSec.append(box)}
+ const cycSec=section(w6.cycles);
+ cycSec.append(el("p",w6.noComposite,"home-note"));
+ const grid=el("div",undefined,"p6-cycles");
+ for(const c of p6.cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=c.id;
+  box.append(el("h3",p6Local(c.names)));
+  box.append(el("strong",c.latest==null?"—":fmt(c.latest)+" "+((w6.units&&w6.units[c.unit])||plainBackendText(c.unit||""))));
+  box.append(el("small",[(w6.status[c.status]||plainMethod(c.status)),c.period,
+   c.momentum==null?null:w6.momentum+": "+signed(c.momentum)].filter(Boolean).join(" · ")));
+  const pts=(c.points||[]).filter(x=>x[1]!=null);
+  if(pts.length>1){const vals=pts.map(x=>x[1]),lo=Math.min(...vals),hi=Math.max(...vals),rg=(hi-lo)||1;
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("viewBox","0 0 100 30");svg.setAttribute("role","img");
+   svg.setAttribute("aria-label",p6Local(c.names));
+   const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
+   line.setAttribute("fill","none");line.setAttribute("stroke","#116c68");line.setAttribute("stroke-width","1.6");
+   line.setAttribute("points",pts.map((x,i)=>(i/(pts.length-1)*100).toFixed(1)+","+(28-(x[1]-lo)/rg*26).toFixed(1)).join(" "));
+   svg.append(line);box.append(svg)}
+  box.append(el("small",c.missing_input
+   ?w6.unavailable+": "+((w6.cycleMissing&&w6.cycleMissing[c.id])||plainBackendText(c.missing_input))
+   :((w6.cycleMethod&&w6.cycleMethod[c.id])||plainBackendText(c.method||""))));
+  grid.append(box)}
+ for(const u of p6.unavailable_cycles||[]){const box=el("div",undefined,"p6-cycle");
+  box.dataset.cycle=u.id;
+  box.append(el("h3",(w6.unavailNames&&w6.unavailNames[u.id])||plainMethod(u.id)),
+   el("strong","—"),
+   el("small",w6.unavailable+": "+((w6.unavailMissing&&w6.unavailMissing[u.id])||plainBackendText(u.missing_input||""))));
+  grid.append(box)}
+ cycSec.append(grid);
+}
+
 const reportText={
 uz:["Hisobotlar","Kunlik pul bozori sharhi","Haftalik likvidlik sharhi","Oylik tahliliy sharh","Chop etish / PDF","Avvalgi davr","Farq","Kuzatuvlar","Davr bo‘yicha o‘rtacha qiymatlar","E’lon qilingan bitimlarning jami hajmi","Avtomatik tayyorlangan dastlabki hisobot. Pul-kredit siyosatiga doir xulosalar tadqiqotchilar tomonidan ko‘rib chiqilishi lozim.","Mavjud bo‘lmagan qiymatlar hisobga olinmagan. Kunlik bitimlar hajmining yig‘indisi rasmiy ko‘rsatkichdan farq qilishi mumkin.","Oxirgi 7 kalendar kun","Faqat yakunlangan oylar","UZONIA va asosiy stavka farqi","Hisobot sanasi","Ma’lumotlar versiyasi","Oraliq","Tanlangan davr","Har ikki stavka mavjud kunlardagi o‘rtacha farq","Ma’lumot mavjud kunlar","Kunlik kuzatuvlar","Avtomatik sharh","Har bir da’vo turi belgilangan: kuzatilgan fakt, hisob dekompozitsiyasi, bog‘liqlik, ehtiyotkor talqin yoki mavjud emas. Prognoz yo‘q.","Kuzatilgan","Hisob","Bog‘liqlik","Talqin","Mavjud emas"],
 en:["Reports","Daily money market snapshot","Weekly liquidity monitor","Monthly monetary brief","Print / Save PDF","Previous period","Change","Observations","Period averages","Sum of reported transactions","Automated research draft. Policy conclusions require researcher review.","Missing values excluded. Daily sums can differ from official turnover.","Trailing 7 calendar days","Completed calendar months only","UZONIA minus policy rate","Report date","Data vintage","Range","Selected period","Mean spread on matched dates","Days reported","Daily observations","Automated commentary","Every claim is labelled: observed fact, accounting decomposition, association, cautious interpretation or unavailable. No forecast.","Observed","Accounting","Association","Interpretation","Unavailable"],
@@ -818,7 +966,7 @@ function commentaryPanel(){
  const w=reportText[lang],panel=el("section",undefined,"panel");panel.id="commentaryPanel";
  panel.append(el("h2",w[22]),el("p",w[23]));
  const labels={observed:w[24],accounting:w[25],association:w[26],interpretation:w[27],unavailable:w[28]};
- const textOf=item=>lang.startsWith("uz")?uzScript(item.text.uz,lang):(item.text[lang]||item.text.en);
+ const textOf=item=>localBackendText(item.text);
  const caveatsOf=item=>lang.startsWith("uz")?(item.caveats?.uz||[]).map(x=>uzScript(x,lang)):(item.caveats?.[lang]||[]);
  const list=el("ul");
  for(const item of c.items){const li=el("li");li.dataset.claim=item.claim_type;li.append(el("span",labels[item.claim_type]||item.claim_type,"claim"),el("span",textOf(item)));for(const caveat of caveatsOf(item))li.append(el("small",caveat));list.append(li)}
@@ -833,7 +981,7 @@ function renderReports(){
  const root=E("reports"),w=reportText[lang],m=DATA?.series?.["uzonia/daily:rate"];root.replaceChildren();releaseFooter();
  if(!m?.points?.length){root.append(el("p",t("nodata")));return}
  const rates=alignedRates(m.points,DATA.policy.intervals),days=rates.filter(r=>Number.isFinite(r[1])).map(r=>r[0]),periods=reportPeriods(days,reportKind);
- const tools=el("div",undefined,"reportTools");root.append(tools);const bp=briefPanel();if(bp)root.append(bp);const cp=commentaryPanel();if(cp)root.append(cp);
+ const tools=el("div",undefined,"reportTools");root.append(tools);const bp=briefPanel();if(bp)root.append(bp);const cp=commentaryPanel();if(cp)root.append(cp);appendProgramme6(root);
  for(let i=0;i<3;i++){const btn=el("button",w[i+1]);btn.setAttribute("aria-pressed",reportKind===i);btn.onclick=()=>{reportKind=i;reportDate="";renderReports()};tools.append(btn)}
  if(!periods.length){root.append(el("p",t("nodata")));return}
  const [a,b,c,d]=periods.find(r=>r[1]===reportDate)||periods[0];reportDate=b;
@@ -1077,8 +1225,13 @@ function appendDownloadCentre(panel){
  const head=el("tr");[w.file,w.rows].forEach(v=>head.append(el("th",v)));tab.append(head);
  const summary=DATA.release?.downloads;
  const counts=summary?{...Object.fromEntries(DL_FREQUENCIES.map(f=>[`observations_${f}.csv`,summary.observations_by_frequency?.[f]])),"codebook.csv":summary.indicators,"quality.csv":summary.indicators}:{};
+ const inventoryLabels={"liquiditywatch-data.zip":w.bundle,"liquiditywatch-data.xlsx":w.excel,
+  ...Object.fromEntries(DL_FREQUENCIES.map(f=>[`observations_${f}.csv`,w[f]])),
+  "codebook.csv":w.codebook,"sources.csv":w.sources,"revisions.csv":w.revisions,
+  "quality.csv":w.quality,"manifest.json":w.manifest,"citation.txt":w.citation,
+  "methodology.txt":w.methodology};
  for(const name of ["liquiditywatch-data.zip","liquiditywatch-data.xlsx",...DL_FREQUENCIES.map(f=>`observations_${f}.csv`),"codebook.csv","sources.csv","revisions.csv","quality.csv","manifest.json","citation.txt","methodology.txt"]){
-  const tr=el("tr");tr.append(el("td",name),el("td",counts[name]==null?"—":fmt(counts[name])));tab.append(tr);
+  const tr=el("tr");tr.append(el("td",inventoryLabels[name]||name),el("td",counts[name]==null?"—":fmt(counts[name])));tab.append(tr);
  }
  wrap.append(tab);section.append(wrap);panel.append(section);
 }
@@ -1133,7 +1286,7 @@ function methods(){
  [bw.date,bw.announced,bw.break,bw.category,bw.status,bw.affected,bw.use,bw.source].forEach(v=>head.append(el("th",v)));tab.append(head);
  for(const b of records){const tr=el("tr");const use=[b.model_use.dummy?bw.dummy:null,b.model_use.sample_split?bw.split:null,b.model_use.annotation_only?bw.annotationOnly:null].filter(Boolean).join(" · ")||"—";
   const src=el("td"),a=el("a",bw.source+" ↗");a.href=b.source.url;a.target="_blank";a.rel="noopener";src.append(a);
-  tr.append(el("td",(b.effective_date||"—")+(b.end_date?" — "+b.end_date:"")+" ("+b.date_precision+")"),el("td",b.announced_date||"—"),el("td",breakLabel(b)),el("td",bw.categories[b.category]||b.category),el("td",bw[b.status]||b.status),el("td",String(b.affected_indicators.length)),el("td",use),src);tab.append(tr)}
+  tr.append(el("td",(b.effective_date||"—")+(b.end_date?" — "+b.end_date:"")+" ("+plainMethod(b.date_precision)+")"),el("td",b.announced_date||"—"),el("td",breakLabel(b)),el("td",bw.categories[b.category]||plainMethod(b.category)),el("td",bw[b.status]||plainMethod(b.status)),el("td",String(b.affected_indicators.length)),el("td",use),src);tab.append(tr)}
  wrap.append(tab);panel.append(wrap);
  const dl=el("button",bw.download);dl.onclick=()=>{const q=v=>v==null?"":'"'+String(v).replace(/"/g,'""')+'"';
   dynDownload("LiquidityWatch-structural-breaks.csv",["id,category,announced_date,effective_date,end_date,date_precision,status,title_uz,title_en,title_ru,description_en,affected_indicators,expected_direction,mechanism,source_url,source_page,source_sha256,retrieved_at,verification_status,uncertainty,annotation,dummy,sample_split,annotation_only,chart_views",
@@ -1151,9 +1304,9 @@ function methods(){
 
 const RESEARCH_INPUT=/*__RESEARCH_DATA__*/null;
 const researchText={
-uz:{title:"Tadqiqot va tahlil",pairs:["Asosiy stavka va banklararo depozit stavkasi","Pul o‘tkazmalari va banklararo depozitlar aylanmasi","Pul o‘tkazmalari va banklarning vakillik hisobvaraqlari qoldig‘i"],names:{policy:"Asosiy stavka",weighted:"Banklararo depozitlarning o‘rtacha vaznli foiz stavkasi",rem:"O‘zbekistonga kelib tushgan transchegaraviy pul o‘tkazmalari",turnover:"Banklararo depozitlar aylanmasi",corr:"Vakillik hisobvaraqlaridagi qoldiqlar"},lead:"Vaqt bo‘yicha siljish",months:"oy",interpret:"Musbat siljishda Y X dan keyingi oyga, manfiy siljishda avvalgi oyga moslashtiriladi. Ikkala oy ham tanlangan davr ichida bo‘lishi kerak.",from:"Boshlanish oyi",to:"Yakuniy oy",same:"Bir oyga mos kelgan qiymatlar",aligned:"Moslashtirilgan tarixiy qatorlar",chartDate:"Grafikdagi sana — X ko‘rsatkichining oyi.",delta:"Oldingi oyga nisbatan o‘zgarish (foiz bandi)",yoy:"O‘tgan yilning mos oyiga nisbatan o‘zgarish (%)",pearson:"Pearson korrelatsiya koeffitsiyenti",n:"Mos kuzatuvlar soni",lagTable:"Siljishlar bo‘yicha korrelatsiya",lag:"Siljish (oy)",xMonth:"X oyi",yMonth:"Y oyi",pairsCsv:"Moslashtirilgan qatorlar CSV",lagCsv:"Korrelatsiyalar CSV",recent:"So‘nggi mos kuzatuvlar",invalid:"Boshlanish va yakuniy oylarni tekshiring.",limited:"Korrelatsiyani hisoblash uchun kamida 12 ta mos kuzatuv va ikkala qatorda ham o‘zgaruvchanlik bo‘lishi kerak.",noData:"Tanlangan davrda mos kuzatuvlar mavjud emas.",caveat:"Koeffitsiyent −1 va +1 oralig‘ida bo‘ladi: musbat qiymat bir yo‘nalishdagi, manfiy qiymat qarama-qarshi chiziqli bog‘liqlikni bildiradi. Nolga yaqin qiymat chiziqli bog‘liqlik kuchsizligini ko‘rsatadi. Korrelatsiya sabab-oqibat bog‘liqligini isbotlamaydi. Siljish o‘zgarganda tanlanma tarkibi ham o‘zgarishi mumkin. Mavsumiylik, inersiya va boshqa iqtisodiy omillar natijalarga ta’sir qilishi mumkin; statistik ahamiyatlilik tekshirilmagan.",transformPolicy:"Asosiy stavkaning oylik o‘rtachasi faqat oy davomida barcha kalendar kunlari bo‘yicha amaldagi stavka ma’lum bo‘lsa hisoblanadi. Depozit stavkasi Markaziy bank e’lon qilgan oylik ko‘rsatkichdir.",transformRem:"Pul o‘tkazmalari AQSH dollarida, banklararo depozitlar aylanmasi so‘mda e’lon qilingan. Har bir qatorning yillik o‘sish sur’ati alohida hisoblanadi; valyutalar bir-biriga aylantirilmaydi.",transformCorr:"Pul o‘tkazmalari AQSH dollarida, hisobvaraqlar qoldig‘i so‘mda. Qoldiqning oylik o‘rtachasi kamida 15 ta mavjud kunlik qiymat asosida hisoblanadi; so‘nggi kuzatuv tushgan oy kiritilmaydi. Bu qoldiq, pul oqimi emas.",remSource:"RemitWatch UZ dan olingan tekshirilgan tarixiy qator",remLimits:"Manba maqomi va e’lon sanasi RemitWatch yozuvlarida qanday berilgan bo‘lsa, shunday saqlangan. Ushbu nusxa alohida saqlanadi; avtomatik sinxronlanmaydi.",periods:"Pul o‘tkazmalari qamrovi",sourceDetails:"Ma’lumotlar manbalari",next:"Inflyatsiya, kredit, pul massasi va fiskal qatorlar yetarli tekshirilgan tarixiy ma’lumotlar mavjud bo‘lganda qo‘shiladi.",snapshot:"Nusxa identifikatori"},
-en:{title:"Research & analysis",pairs:["Policy rate and interbank deposit rate","Remittances and interbank deposit turnover","Remittances and correspondent account balances"],names:{policy:"Policy rate",weighted:"Weighted average interbank deposit interest rate",rem:"Inward cross-border transfers to Uzbekistan",turnover:"Interbank deposit turnover",corr:"Correspondent account balances"},lead:"Calendar-month lag",months:"months",interpret:"Positive lag matches Y from a later month than X; negative lag matches an earlier month. Both months must be inside the chosen period.",from:"Start month",to:"End month",same:"Same-month observations",aligned:"Aligned historical series",chartDate:"Chart dates refer to X months.",delta:"Month-on-month change (percentage points)",yoy:"Year-on-year change (%)",pearson:"Pearson correlation",n:"Matched observations",lagTable:"Correlations by lag",lag:"Lag (months)",xMonth:"X month",yMonth:"Y month",pairsCsv:"Aligned series CSV",lagCsv:"Lag correlations CSV",recent:"Latest matched observations",invalid:"Check the start and end months.",limited:"Correlation requires at least 12 matched months and variation in both series.",noData:"No matched observations in this period.",caveat:"The coefficient ranges from −1 to +1: positive indicates same-direction linear association, negative indicates opposite-direction association, and near zero indicates weak linear association. Correlation does not establish causality. The matched sample can change across lags. Seasonality, persistence and other economic factors may influence results; statistical significance has not been tested.",transformPolicy:"The monthly policy rate averages effective rates only when every calendar day is covered. The deposit rate is the published Central Bank monthly weighted rate.",transformRem:"Transfers are reported in USD and interbank deposit turnover in UZS. Each series is transformed into its own annual growth rate; no currency conversion is applied.",transformCorr:"Transfers are in USD and balances are in UZS. The monthly mean requires at least 15 available daily balances; the month containing the latest daily observation is excluded. This is a stock, not a flow.",remSource:"Reviewed historical series from RemitWatch UZ",remLimits:"Source status and release date are retained as recorded by RemitWatch. This is an independent pinned copy, not a live synchronization.",periods:"Transfer coverage",sourceDetails:"Data sources",next:"Inflation, credit, monetary aggregates and fiscal indicators await sufficient verified historical data.",snapshot:"Snapshot identifier"},
-ru:{title:"Исследования и анализ",pairs:["Основная ставка и ставка межбанковских депозитов","Переводы и оборот межбанковских депозитов","Переводы и остатки корреспондентских счетов банков"],names:{policy:"Основная ставка",weighted:"Средневзвешенная ставка межбанковских депозитов",rem:"Входящие трансграничные переводы в Узбекистан",turnover:"Оборот межбанковских депозитов",corr:"Остатки корреспондентских счетов"},lead:"Временной сдвиг",months:"мес.",interpret:"При положительном сдвиге Y относится к более позднему месяцу, чем X, при отрицательном — к более раннему. Оба месяца должны входить в выбранный период.",from:"Начальный месяц",to:"Конечный месяц",same:"Наблюдения одного месяца",aligned:"Сопоставленные исторические ряды",chartDate:"На графике указаны месяцы X.",delta:"Изменение к предыдущему месяцу (п.п.)",yoy:"Изменение к соответствующему месяцу прошлого года (%)",pearson:"Коэффициент корреляции Пирсона",n:"Число пар наблюдений",lagTable:"Корреляции по сдвигам",lag:"Сдвиг (мес.)",xMonth:"Месяц X",yMonth:"Месяц Y",pairsCsv:"Сопоставленные ряды CSV",lagCsv:"Корреляции CSV",recent:"Последние пары наблюдений",invalid:"Проверьте начальный и конечный месяцы.",limited:"Для расчёта корреляции необходимо не менее 12 пар и вариация обоих рядов.",noData:"Нет пар наблюдений в выбранном периоде.",caveat:"Коэффициент лежит в диапазоне от −1 до +1: положительный означает прямую линейную связь, отрицательный — обратную, близкий к нулю — слабую линейную связь. Корреляция не доказывает причинность. При смене сдвига состав выборки может меняться. Сезонность, инерция и другие факторы могут влиять на результаты; статистическая значимость не проверялась.",transformPolicy:"Среднемесячная основная ставка рассчитана только при покрытии всех календарных дней. Ставка по депозитам — опубликованная среднемесячная взвешенная ставка ЦБ.",transformRem:"Переводы выражены в долларах США, оборот депозитов — в сумах. Для каждого ряда отдельно рассчитан годовой темп роста; конвертация валют не применяется.",transformCorr:"Переводы выражены в долларах США, остатки — в сумах. Среднее за месяц требует не менее 15 доступных дневных значений; месяц последнего дневного наблюдения исключён. Остаток не является потоком.",remSource:"Проверенный исторический ряд RemitWatch UZ",remLimits:"Статус и дата публикации сохранены в соответствии с записями RemitWatch. Это независимая фиксированная копия, не автоматическая синхронизация.",periods:"Охват переводов",sourceDetails:"Источники данных",next:"Инфляция, кредиты, денежная масса и бюджетные показатели будут добавлены при наличии достаточных проверенных данных.",snapshot:"Идентификатор набора"}
+uz:{title:"Tadqiqot va tahlil",pairs:["Asosiy stavka va banklararo depozit stavkasi","Pul o‘tkazmalari va banklararo depozitlar aylanmasi","Pul o‘tkazmalari va banklarning vakillik hisobvaraqlari qoldig‘i"],names:{policy:"Asosiy stavka",weighted:"Banklararo depozitlarning o‘rtacha vaznli foiz stavkasi",rem:"O‘zbekistonga kelib tushgan transchegaraviy pul o‘tkazmalari",turnover:"Banklararo depozitlar aylanmasi",corr:"Vakillik hisobvaraqlaridagi qoldiqlar"},lead:"Vaqt bo‘yicha siljish",months:"oy",interpret:"Musbat siljishda Y X dan keyingi oyga, manfiy siljishda avvalgi oyga moslashtiriladi. Ikkala oy ham tanlangan davr ichida bo‘lishi kerak.",from:"Boshlanish oyi",to:"Yakuniy oy",same:"Bir oyga mos kelgan qiymatlar",aligned:"Moslashtirilgan tarixiy qatorlar",chartDate:"Grafikdagi sana — X ko‘rsatkichining oyi.",delta:"Oldingi oyga nisbatan o‘zgarish (foiz bandi)",yoy:"O‘tgan yilning mos oyiga nisbatan o‘zgarish (%)",pearson:"Pearson korrelatsiya koeffitsiyenti",n:"Mos kuzatuvlar soni",lagTable:"Siljishlar bo‘yicha korrelatsiya",lag:"Siljish (oy)",xMonth:"X oyi",yMonth:"Y oyi",pairsCsv:"Moslashtirilgan qatorlar CSV",lagCsv:"Korrelatsiyalar CSV",recent:"So‘nggi mos kuzatuvlar",invalid:"Boshlanish va yakuniy oylarni tekshiring.",limited:"Korrelatsiyani hisoblash uchun kamida 12 ta mos kuzatuv va ikkala qatorda ham o‘zgaruvchanlik bo‘lishi kerak.",noData:"Tanlangan davrda mos kuzatuvlar mavjud emas.",policyWarn:"Diqqat: tanlangan davrda asosiy stavka atigi %1% oyda o‘zgargan (%2% mos oydan), shuning uchun korrelyatsiya juda kam o‘zgarishga tayanadi.",caveat:"Koeffitsiyent −1 va +1 oralig‘ida bo‘ladi: musbat qiymat bir yo‘nalishdagi, manfiy qiymat qarama-qarshi chiziqli bog‘liqlikni bildiradi. Nolga yaqin qiymat chiziqli bog‘liqlik kuchsizligini ko‘rsatadi. Korrelatsiya sabab-oqibat bog‘liqligini isbotlamaydi. Siljish o‘zgarganda tanlanma tarkibi ham o‘zgarishi mumkin. Mavsumiylik, inersiya va boshqa iqtisodiy omillar natijalarga ta’sir qilishi mumkin; statistik ahamiyatlilik tekshirilmagan.",transformPolicy:"Asosiy stavkaning oylik o‘rtachasi faqat oy davomida barcha kalendar kunlari bo‘yicha amaldagi stavka ma’lum bo‘lsa hisoblanadi. Depozit stavkasi Markaziy bank e’lon qilgan oylik ko‘rsatkichdir.",transformRem:"Pul o‘tkazmalari AQSH dollarida, banklararo depozitlar aylanmasi so‘mda e’lon qilingan. Har bir qatorning yillik o‘sish sur’ati alohida hisoblanadi; valyutalar bir-biriga aylantirilmaydi.",transformCorr:"Pul o‘tkazmalari AQSH dollarida, hisobvaraqlar qoldig‘i so‘mda. Qoldiqning oylik o‘rtachasi kamida 15 ta mavjud kunlik qiymat asosida hisoblanadi; so‘nggi kuzatuv tushgan oy kiritilmaydi. Bu qoldiq, pul oqimi emas.",remSource:"RemitWatch UZ dan olingan tekshirilgan tarixiy qator",remLimits:"Manba maqomi va e’lon sanasi RemitWatch yozuvlarida qanday berilgan bo‘lsa, shunday saqlangan. Ushbu nusxa alohida saqlanadi; avtomatik sinxronlanmaydi.",periods:"Pul o‘tkazmalari qamrovi",sourceDetails:"Ma’lumotlar manbalari",next:"Inflyatsiya, kredit, pul massasi va fiskal qatorlar yetarli tekshirilgan tarixiy ma’lumotlar mavjud bo‘lganda qo‘shiladi.",snapshot:"Nusxa identifikatori"},
+en:{title:"Research & analysis",pairs:["Policy rate and interbank deposit rate","Remittances and interbank deposit turnover","Remittances and correspondent account balances"],names:{policy:"Policy rate",weighted:"Weighted average interbank deposit interest rate",rem:"Inward cross-border transfers to Uzbekistan",turnover:"Interbank deposit turnover",corr:"Correspondent account balances"},lead:"Calendar-month lag",months:"months",interpret:"Positive lag matches Y from a later month than X; negative lag matches an earlier month. Both months must be inside the chosen period.",from:"Start month",to:"End month",same:"Same-month observations",aligned:"Aligned historical series",chartDate:"Chart dates refer to X months.",delta:"Month-on-month change (percentage points)",yoy:"Year-on-year change (%)",pearson:"Pearson correlation",n:"Matched observations",lagTable:"Correlations by lag",lag:"Lag (months)",xMonth:"X month",yMonth:"Y month",pairsCsv:"Aligned series CSV",lagCsv:"Lag correlations CSV",recent:"Latest matched observations",invalid:"Check the start and end months.",limited:"Correlation requires at least 12 matched months and variation in both series.",noData:"No matched observations in this period.",policyWarn:"Caution: the policy rate changed in only %1% of the %2% matched months, so this correlation rests on very few changes.",caveat:"The coefficient ranges from −1 to +1: positive indicates same-direction linear association, negative indicates opposite-direction association, and near zero indicates weak linear association. Correlation does not establish causality. The matched sample can change across lags. Seasonality, persistence and other economic factors may influence results; statistical significance has not been tested.",transformPolicy:"The monthly policy rate averages effective rates only when every calendar day is covered. The deposit rate is the published Central Bank monthly weighted rate.",transformRem:"Transfers are reported in USD and interbank deposit turnover in UZS. Each series is transformed into its own annual growth rate; no currency conversion is applied.",transformCorr:"Transfers are in USD and balances are in UZS. The monthly mean requires at least 15 available daily balances; the month containing the latest daily observation is excluded. This is a stock, not a flow.",remSource:"Reviewed historical series from RemitWatch UZ",remLimits:"Source status and release date are retained as recorded by RemitWatch. This is an independent pinned copy, not a live synchronization.",periods:"Transfer coverage",sourceDetails:"Data sources",next:"Inflation, credit, monetary aggregates and fiscal indicators await sufficient verified historical data.",snapshot:"Snapshot identifier"},
+ru:{title:"Исследования и анализ",pairs:["Основная ставка и ставка межбанковских депозитов","Переводы и оборот межбанковских депозитов","Переводы и остатки корреспондентских счетов банков"],names:{policy:"Основная ставка",weighted:"Средневзвешенная ставка межбанковских депозитов",rem:"Входящие трансграничные переводы в Узбекистан",turnover:"Оборот межбанковских депозитов",corr:"Остатки корреспондентских счетов"},lead:"Временной сдвиг",months:"мес.",interpret:"При положительном сдвиге Y относится к более позднему месяцу, чем X, при отрицательном — к более раннему. Оба месяца должны входить в выбранный период.",from:"Начальный месяц",to:"Конечный месяц",same:"Наблюдения одного месяца",aligned:"Сопоставленные исторические ряды",chartDate:"На графике указаны месяцы X.",delta:"Изменение к предыдущему месяцу (п.п.)",yoy:"Изменение к соответствующему месяцу прошлого года (%)",pearson:"Коэффициент корреляции Пирсона",n:"Число пар наблюдений",lagTable:"Корреляции по сдвигам",lag:"Сдвиг (мес.)",xMonth:"Месяц X",yMonth:"Месяц Y",pairsCsv:"Сопоставленные ряды CSV",lagCsv:"Корреляции CSV",recent:"Последние пары наблюдений",invalid:"Проверьте начальный и конечный месяцы.",limited:"Для расчёта корреляции необходимо не менее 12 пар и вариация обоих рядов.",noData:"Нет пар наблюдений в выбранном периоде.",policyWarn:"Внимание: основная ставка менялась лишь в %1% из %2% совпадающих месяцев, поэтому корреляция опирается на очень мало изменений.",caveat:"Коэффициент лежит в диапазоне от −1 до +1: положительный означает прямую линейную связь, отрицательный — обратную, близкий к нулю — слабую линейную связь. Корреляция не доказывает причинность. При смене сдвига состав выборки может меняться. Сезонность, инерция и другие факторы могут влиять на результаты; статистическая значимость не проверялась.",transformPolicy:"Среднемесячная основная ставка рассчитана только при покрытии всех календарных дней. Ставка по депозитам — опубликованная среднемесячная взвешенная ставка ЦБ.",transformRem:"Переводы выражены в долларах США, оборот депозитов — в сумах. Для каждого ряда отдельно рассчитан годовой темп роста; конвертация валют не применяется.",transformCorr:"Переводы выражены в долларах США, остатки — в сумах. Среднее за месяц требует не менее 15 доступных дневных значений; месяц последнего дневного наблюдения исключён. Остаток не является потоком.",remSource:"Проверенный исторический ряд RemitWatch UZ",remLimits:"Статус и дата публикации сохранены в соответствии с записями RemitWatch. Это независимая фиксированная копия, не автоматическая синхронизация.",periods:"Охват переводов",sourceDetails:"Источники данных",next:"Инфляция, кредиты, денежная масса и бюджетные показатели будут добавлены при наличии достаточных проверенных данных.",snapshot:"Идентификатор набора"}
 };
 for(const l in researchText){I[l].tabs.push(researchText[l].title);I[l].titles.push(researchText[l].title)}
 const researchSpecs=[["policy","weighted","delta"],["rem","turnover","yoy"],["rem","corr","yoy"]];
@@ -1260,7 +1413,7 @@ function renderResearch(){
  lagPanel.append(el("h2",w.lagTable));
  const tt=table(lagPanel,[w.lag,w.pearson,w.n],scans.map(([k,v])=>[(k>0?"+":"")+k,v.r===null?"—":v.r.toFixed(3),v.n]));
  tt.rows[researchLag+7].classList.add("researchSelected");
- const foot=el("section",undefined,"panel");root.append(foot);foot.append(el("p",w.caveat,"researchNote"),el("p",w[["transformPolicy","transformRem","transformCorr"][researchPair]],"researchNote"));
+ const foot=el("section",undefined,"panel");root.append(foot);foot.append(el("p",w.caveat,"researchNote"),el("p",w[["transformPolicy","transformRem","transformCorr"][researchPair]],"researchNote"));if(researchPair===0&&w.policyWarn){const nz=pairs.filter(r=>r.x.value!==0).length;const warn=el("p",w.policyWarn.replace("%1%",nz).replace("%2%",pairs.length),"researchNote");warn.dataset.policyChangeMonths=nz;foot.append(warn)}
  const downloads=el("div",undefined,"researchControls");
  const addDownload=(label,fn)=>{const btn=el("button",label);btn.onclick=fn;downloads.append(btn)};
  const details=(p)=>[p.obs.value,p.prior.value,p.priorMonth,p.value,p.obs.count,p.prior.count,p.obs.source,p.prior.source,p.obs.status,p.prior.status,p.obs.release_date,p.prior.release_date];
@@ -1302,7 +1455,7 @@ matched:"Mos davrlar",coverage:"Qamrov",numeric:"Sonli kuzatuvlar",
 share:"Mos ulush",association:"Bog‘liqlik (assotsiatsiya)",
 pair:"Juftlik",pearson:"Pearson",spearman:"Spearman",n:"Mos n",
 caveat:"Koeffitsiyentlar mos darajalar bo‘yicha tavsifiy assotsiatsiya: sabab-oqibat emas, ahamiyatlilik tekshirilmagan. Trendli darajalar to‘g‘ridan-to‘g‘ri bog‘liqliksiz ham birga harakatlanishi mumkin.",
-insufficient:"Mos kuzatuvlar 8 tadan kam — koeffitsiyent hisoblanmaydi.",
+insufficient:"Mos kuzatuvlar 8 tadan kam — koeffitsiyent hisoblanmaydi.",dataThrough:"Ma’lumotlar shu sanagacha",lastDate:"So‘nggi sana",policyWarning:"Diqqat: bu mos davrda asosiy stavka atigi %1% oyda o‘zgargan, shuning uchun u bilan bog‘liq korrelyatsiya juda kam o‘zgarishga tayanadi va asosan uzun o‘zgarmas davrlarni aks ettiradi.",
 zeroVar:"Qatorlardan birida o‘zgaruvchanlik yo‘q — koeffitsiyent mavjud emas.",
 indexBase:"Indeks mavjud emas: birinchi mos qiymat musbat emas. Z-baho ko‘rsatilgan.",
 levelUnits:"Daraja faqat birliklar bir xil bo‘lganda bitta o‘qda ko‘rsatiladi; ikki o‘q ishlatilmaydi. Indeks ko‘rsatilgan.",
@@ -1329,7 +1482,7 @@ matched:"Matched periods",coverage:"Coverage",numeric:"Numeric observations",
 share:"Matched share",association:"Association",
 pair:"Pair",pearson:"Pearson",spearman:"Spearman",n:"Matched n",
 caveat:"Coefficients are descriptive association on matched levels: not causal, not significance-tested. Trending levels can co-move without any direct link.",
-insufficient:"Fewer than 8 matched observations — coefficient not computed.",
+insufficient:"Fewer than 8 matched observations — coefficient not computed.",dataThrough:"Data through",lastDate:"Last date",policyWarning:"Caution: the policy rate changed in only %1% month(s) in this matched window, so any correlation involving it rests on very few changes and mostly reflects long flat stretches.",
 zeroVar:"A series has no variation — coefficient unavailable.",
 indexBase:"Index unavailable: the first matched value is not positive. Z-score shown.",
 levelUnits:"Level is shown on a single axis only when units agree; dual axes are not used. Index shown.",
@@ -1356,7 +1509,7 @@ matched:"Совпадающие периоды",coverage:"Охват",numeric:"�
 share:"Доля совпадений",association:"Ассоциация",
 pair:"Пара",pearson:"Пирсон",spearman:"Спирмен",n:"Совпавших n",
 caveat:"Коэффициенты — описательная ассоциация по совпадающим уровням: не причинность, значимость не проверялась. Трендовые уровни могут двигаться вместе без прямой связи.",
-insufficient:"Меньше 8 совпадающих наблюдений — коэффициент не рассчитывается.",
+insufficient:"Меньше 8 совпадающих наблюдений — коэффициент не рассчитывается.",dataThrough:"Данные по",lastDate:"Последняя дата",policyWarning:"Внимание: в этом совпадающем окне основная ставка менялась лишь в %1% месяце(ах), поэтому корреляция с её участием опирается на очень мало изменений и в основном отражает длинные неизменные отрезки.",
 zeroVar:"В одном из рядов нет изменчивости — коэффициент недоступен.",
 indexBase:"Индекс недоступен: первое совпадающее значение не положительное. Показана z-оценка.",
 levelUnits:"Уровень показывается на одной оси только при одинаковых единицах; две оси не используются. Показан индекс.",
@@ -1478,6 +1631,27 @@ function appendComparisons(root){
  const panel=el("section",undefined,"panel");panel.id="comparisonPanel";
  root.append(panel);compFill(panel);
 }
+
+function policyChangeMonths(fromPeriod,toPeriod){
+ /* Prefer a backend-supplied count when present, under any naming. */
+ const seen=new Set();let found=null;
+ (function walk(o){
+  if(found!=null||!o||typeof o!=="object"||seen.has(o))return;seen.add(o);
+  for(const[k,v]of Object.entries(o)){
+   if(typeof v==="number"&&/policy/.test(k)&&/(nonzero|change)/.test(k)&&/month/.test(k)){found=v;return}
+   walk(v);if(found!=null)return}
+ })(DATA?.comparisons);
+ if(found!=null)return found;
+ const start=String(fromPeriod).length===7?fromPeriod+"-01"
+  :String(fromPeriod).includes("-Q")?compPlotDate(fromPeriod,"quarterly").slice(0,8)+"01"
+  :fromPeriod;
+ const end=String(toPeriod).length===7?toPeriod+"-31"
+  :String(toPeriod).includes("-Q")?compPlotDate(toPeriod,"quarterly"):toPeriod;
+ const months=new Set(),intervals=DATA?.policy?.intervals||[];
+ intervals.forEach(([a,b,v],i)=>{
+  if(i&&a>start&&a<=end&&v!==intervals[i-1][2])months.add(a.slice(0,7))});
+ return months.size;
+}
 function compFill(panel){
  const w=compW(),catalogue=DATA.comparisons.series.filter(e=>e.status==="available");
  panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
@@ -1499,7 +1673,8 @@ function compFill(panel){
   select.id="comparisonSeries"+i;select.setAttribute("aria-label",w.series+" "+(i+1));
   if(i>=2)select.add(new Option(w.optional,"",false,compState.ids[i]===""));
   for(const entry of available)
-   select.add(new Option(compName(entry)+" · "+compUnit(entry.unit)+" · "+(w.classes[entry.measure_class]||entry.measure_class),
+   select.add(new Option(compName(entry)+" · "+compUnit(entry.unit)+" · "+(w.classes[entry.measure_class]||plainMethod(entry.measure_class))
+    +(entry.coverage?.last?" · "+w.lastDate+": "+entry.coverage.last:""),
     entry.id,false,entry.id===compState.ids[i]));
   select.onchange=()=>{compState.ids[i]=select.value;compFill(panel)};
   label.append(select);controls.append(label);
@@ -1524,6 +1699,11 @@ function compFill(panel){
  panel.dataset.matchedN=result.matched.length;panel.dataset.transform=transform;
  panel.append(el("p",w.formulas[transform]+" · "+w.matched+": "+result.matched.length+
   (result.matched.length?" ("+result.matched[0]+" — "+result.matched.at(-1)+")":""),"researchNote"));
+ if(result.matched.length){const through=el("p",undefined,"researchNote");
+  through.dataset.dataThrough=result.matched.at(-1);
+  through.append(el("strong",w.dataThrough+": "+result.matched.at(-1)+" · "),
+   el("span",entries.map(e=>compName(e)+" — "+(e.coverage?.last||[...compExtract(e).keys()].sort().at(-1)||"—")).join(" · ")));
+  panel.append(through)}
  const classes=new Set(entries.map(e=>e.measure_class));
  if((classes.has("stock")||classes.has("observed_stock")||classes.has("proxy_stock")||classes.has("valuation_stock_not_flow"))&&
     (classes.has("flow")||classes.has("observed_flow")||classes.has("observed_contribution")||classes.has("observed_volume")))
@@ -1556,13 +1736,14 @@ function compFill(panel){
   if(breaks.length){
    panel.append(el("h3",w.breaksList));
    panel.append(compTable([w.period,(breakText[lang]||breakText.uz).break],
-    breaks.map(([day,id,b])=>[b.effective_date+" ("+b.date_precision+")",breakLabel(b)]),
+    breaks.map(([day,id,b])=>[b.effective_date+" ("+plainMethod(b.date_precision)+")",breakLabel(b)]),
     "comparisonBreaksTable"));
   }
  }
  panel.append(el("h3",w.coverage));
- panel.append(compTable([w.series,w.numeric,w.matched,w.share],
-  entries.map((entry,i)=>[compName(entry)+" ("+compUnit(entry.unit)+")",maps[i].size,
+ panel.append(compTable([w.series,w.lastDate,w.numeric,w.matched,w.share],
+  entries.map((entry,i)=>[compName(entry)+" ("+compUnit(entry.unit)+")",
+   entry.coverage?.last||[...maps[i].keys()].sort().at(-1)||"—",maps[i].size,
    result.matched.length,entry.step_series?"—":maps[i].size?fmt(100*result.matched.length/maps[i].size)+"%":"—"]),
   "comparisonCoverageTable"));
  panel.append(el("h3",w.association));
@@ -1572,6 +1753,10 @@ function compFill(panel){
    pair.spearman==null?"—":pair.spearman.toFixed(3),pair.n]),
   "comparisonAssocTable"));
  panel.append(el("p",result.matched.length<8?w.insufficient:w.caveat,"researchNote"));
+ if(result.matched.length>=8){const warn=el("p",
+   w.policyWarning.replace("%1%",policyChangeMonths(result.matched[0],result.matched.at(-1))),
+   "researchNote");warn.dataset.policyChangeMonths=
+   policyChangeMonths(result.matched[0],result.matched.at(-1));panel.append(warn)}
  if(result.matched.length){
   panel.append(el("h3",w.tableTitle));
   const shown=result.matched.slice(-365);
@@ -1602,7 +1787,7 @@ function compFill(panel){
  if(unavailable.length){
   panel.append(el("h3",w.unavailableTitle));
   panel.append(compTable([w.series,w.frequency,w.reason],
-   unavailable.map(row=>[compName(row),w[row.frequency]||row.frequency,compReason(row)]),
+   unavailable.map(row=>[compName(row),w[row.frequency]||row.frequency,plainBackendText(compReason(row))]),
    "comparisonUnavailableTable"));
  }
 }
@@ -1611,9 +1796,9 @@ function compFill(panel){
    No future values are shown; published forecasts stay gated until
    B25 backtesting and B26 interval validation. */
 const forecastText={
-uz:{title:"Prognoz imkoniyati auditi",intro:"Har bir ko‘rsatkich va gorizont bo‘yicha tadqiqot uchun ruxsat / shartli / taqiq qarori. Kelajak qiymatlar e’lon qilinmaydi: prognoz B25 tekshiruvi va B26 intervallar tasdig‘idan oldin taqiqlangan.",target:"Ko‘rsatkich",frequency:"Davriylik",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",coverage:"Sonli / jami",missing:"Yetishmayotgan %",recent:"So‘nggi qamrov %",last:"So‘nggi sonli",decisions:"Qarorlar (gorizontlar)",adf:"ADF (daraja)",csv:"Feasibility CSV",go_research:"ruxsat (tadqiqot)",conditional_research:"shartli",no_go:"taqiq",no_go_primary_target:"taqiq (asosiy maqsad emas)",not_a_forecast_target:"prognoz maqsadi emas",note:"Kunlik tarkibiy likvidlik bo‘sh likvidlik-berish katagi sababli taqiq; choraklik qatorlar 7 chorak bilan taqiq; oylik qatorlar byulleten kechikishi sababli faqat tarixiy diagnostika. Baholash yakuniy qayta ko‘rilgan ma’lumotda (real vaqt vintajlari yo‘q).",summary:"Maqsadlar"},
-en:{title:"Forecast feasibility audit",intro:"Go / conditional / no-go for forecast research by target and horizon. No future values are shown: a published forecast stays no-go until B25 backtesting and B26 interval validation.",target:"Target",frequency:"Frequency",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",coverage:"Numeric / eligible",missing:"Missing %",recent:"Recent coverage %",last:"Last numeric",decisions:"Decisions (horizons)",adf:"ADF (levels)",csv:"Feasibility CSV",go_research:"go (research)",conditional_research:"conditional",no_go:"no-go",no_go_primary_target:"no-go (not a primary target)",not_a_forecast_target:"not a forecast target",note:"Daily structural liquidity is no-go while blank provision collapses coverage; quarterly series are no-go at seven quarters; monthly series are historical-diagnostic only while the bulletin lags the daily origin. Evaluation uses final revised data (no real-time vintages).",summary:"Targets"},
-ru:{title:"Аудит возможности прогноза",intro:"Решение «можно / условно / нельзя» для прогнозных исследований по показателям и горизонтам. Будущие значения не показываются: публикуемый прогноз запрещён до проверки B25 и интервалов B26.",target:"Показатель",frequency:"Периодичность",daily:"Дневная",monthly:"Месячная",quarterly:"Квартальная",coverage:"Числовых / всего",missing:"Пропуски %",recent:"Недавний охват %",last:"Последнее числовое",decisions:"Решения (горизонты)",adf:"ADF (уровни)",csv:"CSV аудита",go_research:"можно (исследование)",conditional_research:"условно",no_go:"нельзя",no_go_primary_target:"нельзя (не основная цель)",not_a_forecast_target:"не цель прогноза",note:"Дневная структурная ликвидность запрещена, пока пустые ячейки предоставления обрушивают охват; квартальные ряды запрещены при семи кварталах; месячные ряды — только историческая диагностика, пока бюллетень отстаёт. Оценка по финальным пересмотренным данным (винтажей реального времени нет).",summary:"Показателей"}};
+uz:{title:"Prognoz imkoniyati auditi",intro:"Har bir ko‘rsatkich va gorizont bo‘yicha tadqiqot uchun ruxsat / shartli / taqiq qarori. Kelajak qiymatlar e’lon qilinmaydi: prognoz o‘tmishdagi aniqlik tekshiruvi va oraliqlar tasdig‘idan oldin taqiqlangan.",target:"Ko‘rsatkich",frequency:"Davriylik",daily:"Kunlik",monthly:"Oylik",quarterly:"Choraklik",coverage:"Sonli / jami",missing:"Yetishmayotgan %",recent:"So‘nggi qamrov %",last:"So‘nggi sonli",decisions:"Qarorlar (gorizontlar)",adf:"ADF (daraja)",csv:"Audit CSV",go_research:"ruxsat (tadqiqot)",conditional_research:"shartli",no_go:"taqiq",no_go_primary_target:"taqiq (asosiy maqsad emas)",not_a_forecast_target:"prognoz maqsadi emas",note:"Kunlik tarkibiy likvidlik bo‘sh likvidlik-berish katagi sababli taqiq; choraklik qatorlar 7 chorak bilan taqiq; oylik qatorlar byulleten kechikishi sababli faqat tarixiy diagnostika. Baholash yakuniy qayta ko‘rilgan ma’lumotda (real vaqt vintajlari yo‘q).",summary:"Maqsadlar"},
+en:{title:"Forecast feasibility audit",intro:"Go / conditional / no-go for forecast research by target and horizon. No future values are shown: a published forecast stays no-go until backtesting on past data and interval validation.",target:"Target",frequency:"Frequency",daily:"Daily",monthly:"Monthly",quarterly:"Quarterly",coverage:"Numeric / eligible",missing:"Missing %",recent:"Recent coverage %",last:"Last numeric",decisions:"Decisions (horizons)",adf:"ADF (levels)",csv:"Feasibility CSV",go_research:"go (research)",conditional_research:"conditional",no_go:"no-go",no_go_primary_target:"no-go (not a primary target)",not_a_forecast_target:"not a forecast target",note:"Daily structural liquidity is no-go while blank provision collapses coverage; quarterly series are no-go at seven quarters; monthly series are historical-diagnostic only while the bulletin lags the daily origin. Evaluation uses final revised data (no real-time vintages).",summary:"Targets"},
+ru:{title:"Аудит возможности прогноза",intro:"Решение «можно / условно / нельзя» для прогнозных исследований по показателям и горизонтам. Будущие значения не показываются: публикуемый прогноз запрещён до проверки на прошлых данных и подтверждения интервалов.",target:"Показатель",frequency:"Периодичность",daily:"Дневная",monthly:"Месячная",quarterly:"Квартальная",coverage:"Числовых / всего",missing:"Пропуски %",recent:"Недавний охват %",last:"Последнее числовое",decisions:"Решения (горизонты)",adf:"ADF (уровни)",csv:"CSV аудита",go_research:"можно (исследование)",conditional_research:"условно",no_go:"нельзя",no_go_primary_target:"нельзя (не основная цель)",not_a_forecast_target:"не цель прогноза",note:"Дневная структурная ликвидность запрещена, пока пустые ячейки предоставления обрушивают охват; квартальные ряды запрещены при семи кварталах; месячные ряды — только историческая диагностика, пока бюллетень отстаёт. Оценка по финальным пересмотренным данным (винтажей реального времени нет).",summary:"Показателей"}};
 function forecastW(){return forecastText[lang]||forecastText.uz}
 function appendForecastFeasibility(root){
  const feas=DATA?.forecast_feasibility;if(!feas?.targets?.length)return;
@@ -1625,7 +1810,7 @@ function appendForecastFeasibility(root){
  const rows=feas.targets.map(t=>[compName(t),w[t.frequency]||t.frequency,
   t.coverage.numeric+" / "+t.coverage.eligible,pct(t.coverage.missing_share),
   pct(t.coverage.recent_coverage),t.coverage.last_numeric||"—",
-  Object.entries(t.decisions).map(([h,d])=>h+": "+(w[d.decision]||d.decision)).join("; "),
+  Object.entries(t.decisions).map(([h,d])=>plainHorizon(h)+": "+(w[d.decision]||plainMethod(d.decision))).join("; "),
   t.stationarity?.adf?t.stationarity.adf.statistic:"—"]);
  panel.append(compTable([w.target,w.frequency,w.coverage,w.missing,w.recent,w.last,w.decisions,w.adf],rows,"forecastFeasibilityTable"));
  panel.append(el("p",w.note,"researchNote"));
@@ -1642,9 +1827,9 @@ function appendForecastFeasibility(root){
 /* B23 forecast benchmarks: preliminary rolling diagnostics only.
    No current-origin future values are shown. */
 const benchmarkText={
-uz:{title:"Prognoz benchmarklari (eksperimental)",intro:"Oddiy benchmarklar bo‘yicha dastlabki rolling-origin diagnostika. Bu rasmiy prognoz ham, B25 tekshiruvi ham emas; joriy kelajak qiymatlar ko‘rsatilmaydi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Siljish",directional:"Yo‘nalish aniqligi",origins:"Originlar",csv:"Benchmark CSV",note:"MASE maxraji — o‘qitish oynasidagi mavsumiy-naive MAE. Eng past MAE tavsifiy, model tanlovi emas. Baholash yakuniy ma’lumotda (vintajlar yo‘q).",methods:{last:"So‘nggi qiymat",mean:"O‘rtacha",moving_average:"Harakatlanuvchi o‘rtacha",seasonal_naive:"Mavsumiy naive",drift:"Drift",damped_drift:"So‘nuvchi drift",ses:"Eksponensial silliqlash",ar1:"AR(1)"}},
-en:{title:"Forecast benchmarks (experimental)",intro:"Preliminary rolling-origin diagnostics for parsimonious benchmarks. Not an official forecast and not the B25 backtest; no current-origin future values are shown.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Bias",directional:"Directional accuracy",origins:"Origins",csv:"Benchmarks CSV",note:"MASE denominator is the in-sample seasonal-naive MAE of each training window. Lowest MAE is descriptive, not model selection. Diagnostics use final revised data (no vintages).",methods:{last:"Last value",mean:"Mean",moving_average:"Moving average",seasonal_naive:"Seasonal naive",drift:"Drift",damped_drift:"Damped drift",ses:"Exponential smoothing",ar1:"AR(1)"}},
-ru:{title:"Прогнозные бенчмарки (экспериментально)",intro:"Предварительная rolling-origin диагностика простых бенчмарков. Это не официальный прогноз и не проверка B25; будущие значения не показываются.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Смещение",directional:"Точность направления",origins:"Точек отсчёта",csv:"CSV бенчмарков",note:"Знаменатель MASE — внутривыборочная MAE сезонного naive. Наименьшая MAE описательна, не выбор модели. Диагностика по финальным данным (винтажей нет).",methods:{last:"Последнее значение",mean:"Среднее",moving_average:"Скользящее среднее",seasonal_naive:"Сезонный naive",drift:"Дрейф",damped_drift:"Затухающий дрейф",ses:"Экспоненциальное сглаживание",ar1:"AR(1)"}}};
+uz:{title:"Prognoz uchun oddiy taqqoslash modellari (eksperimental)",intro:"Oddiy taqqoslash modellari bo‘yicha dastlabki ketma-ket tekshiruv diagnostikasi. Bu rasmiy prognoz ham, to‘liq aniqlik tekshiruvi ham emas; joriy kelajak qiymatlar ko‘rsatilmaydi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Siljish",directional:"Yo‘nalish aniqligi",origins:"Tekshiruv nuqtalari",csv:"Taqqoslash CSV",note:"MASE maxraji — o‘qitish oynasidagi mavsumiy sodda usul MAE. Eng past MAE tavsifiy, model tanlovi emas. Baholash yakuniy ma’lumotda (vintajlar yo‘q).",methods:{last:"So‘nggi qiymat",mean:"O‘rtacha",moving_average:"Harakatlanuvchi o‘rtacha",seasonal_naive:"Mavsumiy sodda usul",drift:"Trend",damped_drift:"So‘nuvchi trend",ses:"Eksponensial silliqlash",ar1:"AR(1)"}},
+en:{title:"Simple comparison models for forecasts (experimental)",intro:"Preliminary step-by-step diagnostics for parsimonious comparison models. Not an official forecast and not the full accuracy backtest; no current-origin future values are shown.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Bias",directional:"Directional accuracy",origins:"Origins",csv:"Comparison CSV",note:"MASE denominator is the in-sample seasonal-naive MAE of each training window. Lowest MAE is descriptive, not model selection. Diagnostics use final revised data (no vintages).",methods:{last:"Last value",mean:"Mean",moving_average:"Moving average",seasonal_naive:"Seasonal naive",drift:"Drift",damped_drift:"Damped drift",ses:"Exponential smoothing",ar1:"AR(1)"}},
+ru:{title:"Простые сравнительные модели прогноза (экспериментально)",intro:"Предварительная последовательная диагностика простых сравнительных моделей. Это не официальный прогноз и не полная проверка точности; будущие значения не показываются.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",bias:"Смещение",directional:"Точность направления",origins:"Точек отсчёта",csv:"CSV сравнительных моделей",note:"Знаменатель MASE — внутривыборочная MAE сезонного наивного метода. Наименьшая MAE описательна, не выбор модели. Диагностика по финальным данным (винтажей нет).",methods:{last:"Последнее значение",mean:"Среднее",moving_average:"Скользящее среднее",seasonal_naive:"Сезонный наивный метод",drift:"Дрейф",damped_drift:"Затухающий дрейф",ses:"Экспоненциальное сглаживание",ar1:"AR(1)"}}};
 let benchState={target:null,horizon:null};
 function benchmarkW(){return benchmarkText[lang]||benchmarkText.uz}
 function appendForecastBenchmarks(root){
@@ -1660,15 +1845,15 @@ function benchFill(panel){
  panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
  const controls=el("div",undefined,"researchControls");
  const tLabel=el("label",w.target),tSelect=el("select");tSelect.id="benchmarkTarget";tSelect.setAttribute("aria-label",w.target);
- bench.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+t.unit+")",t.id,false,t.id===benchState.target)));
+ bench.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+compUnit(t.unit)+")",t.id,false,t.id===benchState.target)));
  tSelect.onchange=()=>{benchState.target=tSelect.value;benchState.horizon=null;benchFill(panel)};
  tLabel.append(tSelect);controls.append(tLabel);
  const hLabel=el("label",w.horizon),hSelect=el("select");hSelect.id="benchmarkHorizon";hSelect.setAttribute("aria-label",w.horizon);
- horizons.forEach(h=>hSelect.append(new Option(h,h,false,h===benchState.horizon)));
+ horizons.forEach(h=>hSelect.append(new Option(plainHorizon(h),h,false,h===benchState.horizon)));
  hSelect.onchange=()=>{benchState.horizon=hSelect.value;benchFill(panel)};
  hLabel.append(hSelect);controls.append(hLabel);panel.append(controls);
  const rows=target.diagnostics.rows.filter(r=>r.horizon===benchState.horizon)
-  .map(r=>[w.methods[r.method]||r.method,r.mae,r.rmse,r.mase,r.bias,
+  .map(r=>[plainMethod(r.method),r.mae,r.rmse,r.mase,r.bias,
    r.directional_accuracy==null?"—":(100*r.directional_accuracy).toFixed(1)+"%",r.n_origins]);
  panel.append(compTable([w.method,w.mae,w.rmse,w.mase,w.bias,w.directional,w.origins],rows,"benchmarkTable"));
  panel.append(el("p",w.note,"researchNote"));
@@ -1684,17 +1869,17 @@ function benchFill(panel){
 /* B24 forecast models: specifications and family verdicts only.
    No current-origin future values are shown. */
 const modelText={
-uz:{title:"Prognoz modellari (eksperimental)",intro:"ARIMA/SARIMA, ridge ARDL, VAR, Kalman holat-fazosi va so‘nuvchi ETS spetsifikatsiyalari — faqat B22 ruxsat/shartli maqsadlar uchun. Joriy kelajak qiymatlar ko‘rsatilmaydi; benchmark bilan tanlov B25 tekshiruvida.",target:"Ko‘rsatkich",verdicts:"Oila qarorlari",specs:"Baholangan spetsifikatsiyalar",csv:"Modellar CSV",note:"Nolinear ML rad etilgan: namuna kichik, uzilishlar bor, out-of-sample asos yo‘q. Prediktorlar faqat origin paytida ma’lum kechikkan qiymatlar; kelajak siyosat/FX/fiskal oqimlar ishlatilmaydi.",accepted_for_backtest:"B25 ga qabul",accepted_research_only:"faqat tadqiqot",rejected:"rad etilgan",estimated:"baholangan",unavailable_insufficient_training_data:"ma’lumot yetarli emas"},
-en:{title:"Forecast models (experimental)",intro:"ARIMA/SARIMA, ridge ARDL, VAR, Kalman state-space and damped ETS specifications for B22 go/conditional targets only. No current-origin future values are shown; selection against benchmarks is the B25 backtest.",target:"Target",verdicts:"Family verdicts",specs:"Estimated specifications",csv:"Models CSV",note:"Nonlinear ML is rejected: small samples with institutional breaks and no out-of-sample justification. Predictors are lagged origin-known values only; future policy/FX/fiscal flows are never used.",accepted_for_backtest:"accepted for B25",accepted_research_only:"research only",rejected:"rejected",estimated:"estimated",unavailable_insufficient_training_data:"insufficient data"},
-ru:{title:"Прогнозные модели (экспериментально)",intro:"Спецификации ARIMA/SARIMA, ridge ARDL, VAR, Kalman state-space и затухающей ETS только для целей B22 «можно/условно». Будущие значения не показываются; выбор против бенчмарков — проверка B25.",target:"Показатель",verdicts:"Решения по семействам",specs:"Оценённые спецификации",csv:"CSV моделей",note:"Нелинейный ML отклонён: малые выборки с институциональными разрывами, нет out-of-sample обоснования. Предикторы — только лаговые значения, известные в точке отсчёта; будущие политика/FX/фискальные потоки не используются.",accepted_for_backtest:"принято в B25",accepted_research_only:"только исследование",rejected:"отклонено",estimated:"оценено",unavailable_insufficient_training_data:"недостаточно данных"}};
+uz:{title:"Prognoz modellari (eksperimental)",intro:"ARIMA/SARIMA, ARDL, VAR, Kalman holat-fazosi va so‘nuvchi ETS spetsifikatsiyalari — faqat imkoniyat auditida ruxsat yoki shartli deb topilgan maqsadlar uchun. Joriy kelajak qiymatlar ko‘rsatilmaydi; oddiy taqqoslash modellari bilan tanlov o‘tmishdagi aniqlik tekshiruvida amalga oshiriladi.",target:"Ko‘rsatkich",verdicts:"Oila qarorlari",specs:"Baholangan spetsifikatsiyalar",csv:"Modellar CSV",note:"Nolinear ML rad etilgan: namuna kichik, uzilishlar bor, namunadan tashqari asos yo‘q. Prediktorlar faqat origin paytida ma’lum kechikkan qiymatlar; kelajak siyosat/FX/fiskal oqimlar ishlatilmaydi.",accepted_for_backtest:"aniqlik tekshiruviga qabul",accepted_research_only:"faqat tadqiqot",rejected:"rad etilgan",estimated:"baholangan",unavailable_insufficient_training_data:"ma’lumot yetarli emas"},
+en:{title:"Forecast models (experimental)",intro:"ARIMA/SARIMA, ARDL, VAR, Kalman state-space and damped ETS specifications only for targets the feasibility audit allows outright or conditionally. No current-origin future values are shown; selection against simple comparison models happens in the backtest on past data.",target:"Target",verdicts:"Family verdicts",specs:"Estimated specifications",csv:"Models CSV",note:"Nonlinear ML is rejected: small samples with institutional breaks and no out-of-sample justification. Predictors are lagged origin-known values only; future policy/FX/fiscal flows are never used.",accepted_for_backtest:"accepted for accuracy testing",accepted_research_only:"research only",rejected:"rejected",estimated:"estimated",unavailable_insufficient_training_data:"insufficient data"},
+ru:{title:"Прогнозные модели (экспериментально)",intro:"Спецификации ARIMA/SARIMA, ARDL, VAR, Kalman-модели и затухающей ETS только для целей, которые аудит возможности разрешил полностью или условно. Будущие значения не показываются; выбор против простых сравнительных моделей — в проверке на прошлых данных.",target:"Показатель",verdicts:"Решения по семействам",specs:"Оценённые спецификации",csv:"CSV моделей",note:"Нелинейный ML отклонён: малые выборки с институциональными разрывами, нет обоснования вне выборки. Предикторы — только лаговые значения, известные в точке отсчёта; будущие политика/FX/фискальные потоки не используются.",accepted_for_backtest:"принято к проверке точности",accepted_research_only:"только исследование",rejected:"отклонено",estimated:"оценено",unavailable_insufficient_training_data:"недостаточно данных"}};
 function modelW(){return modelText[lang]||modelText.uz}
 function appendForecastModels(root){
  const models=DATA?.forecast_models;if(!models?.targets?.length)return;
  const w=modelW(),panel=el("section",undefined,"panel");panel.id="modelPanel";
  panel.append(el("h2",w.title),el("p",w.intro,"researchNote"));
  const rows=models.targets.map(t=>[compName(t),
-  Object.entries(t.family_verdicts).map(([f,v])=>f+": "+(w[v.verdict]||v.verdict)).join("; "),
-  Object.entries(t.specifications).map(([m,sp])=>m+": "+(w[sp.status]||sp.status)+(sp.p?" (p="+sp.p+", d="+sp.d+")":"")).join("; ")]);
+  Object.entries(t.family_verdicts).map(([f,v])=>plainMethod(f)+": "+(w[v.verdict]||plainMethod(v.verdict))).join("; "),
+  Object.entries(t.specifications).map(([m,sp])=>plainMethod(m)+": "+(w[sp.status]||plainMethod(sp.status))+(sp.p?" (p="+sp.p+", d="+sp.d+")":"")).join("; ")]);
  panel.append(compTable([w.target,w.verdicts,w.specs],rows,"modelTable"));
  panel.append(el("p",w.note,"researchNote"));
  const csv=el("button",w.csv);csv.type="button";csv.id="modelCsv";
@@ -1713,9 +1898,9 @@ function appendForecastModels(root){
 /* B25 rolling-origin backtest: errors and selection verdicts only.
    No current-origin future values are shown. */
 const backtestText={
-uz:{title:"Prognoz backtesti (rolling-origin)",intro:"Benchmarklar va ilg‘or modellar xronologik rolling-origin tekshiruvi. Joriy kelajak qiymatlar ko‘rsatilmaydi; murakkab model faqat oldindan belgilangan qoida bo‘yicha benchmarkdan barqaror ustun bo‘lsa tanlanadi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% qamrov",origins:"Originlar",csv:"Backtest CSV",champion:"Benchmark chempioni",bestAdvanced:"Eng yaxshi ilg‘or model",chosen:"Tanlangan",benchmark:"benchmark",advanced_model:"ilg‘or model",eligible_for_b26:"B26 uchun mos",research_only_conditional:"faqat tadqiqot (shartli)",not_eligible:"mos emas",note:"Baholash yakuniy qayta ko‘rilgan ma’lumotda (vintajlar yo‘q); intervallar faqat origin paytida ma’lum o‘tgan xatolardan. Oylik prediktorlarga byulleten kechikishi uchun 1 oy embargo."},
-en:{title:"Forecast backtest (rolling-origin)",intro:"Chronological rolling-origin evaluation of benchmarks and advanced models. No current-origin future values are shown; a complex model is selected only if it beats the champion benchmark materially and stably under the pre-stated rule.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% coverage",origins:"Origins",csv:"Backtest CSV",champion:"Champion benchmark",bestAdvanced:"Best advanced model",chosen:"Chosen",benchmark:"benchmark",advanced_model:"advanced model",eligible_for_b26:"eligible for B26",research_only_conditional:"research only (conditional)",not_eligible:"not eligible",note:"Pseudo-real-time on final revised data (no vintages); intervals use only past errors known by each origin. Monthly predictors carry a one-month embargo for bulletin lag."},
-ru:{title:"Бэктест прогноза (rolling-origin)",intro:"Хронологическая rolling-origin оценка бенчмарков и продвинутых моделей. Будущие значения не показываются; сложная модель выбирается только при материальном и стабильном преимуществе по заранее заданному правилу.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"Покрытие 80%",origins:"Точек отсчёта",csv:"CSV бэктеста",champion:"Чемпион-бенчмарк",bestAdvanced:"Лучшая продвинутая модель",chosen:"Выбрано",benchmark:"бенчмарк",advanced_model:"продвинутая модель",eligible_for_b26:"допустимо для B26",research_only_conditional:"только исследование (условно)",not_eligible:"недопустимо",note:"Псевдо-реальное время по финальным данным (винтажей нет); интервалы только по прошлым ошибкам, известным в точке отсчёта. Месячные предикторы с эмбарго 1 месяц."}};
+uz:{title:"Prognoz aniqligi tekshiruvi (o‘tmishdagi ma’lumotlar)",intro:"Oddiy taqqoslash va ilg‘or modellar xronologik tartibda, har bir nuqtada faqat o‘sha paytgacha ma’lum ma’lumotlar bilan tekshiriladi. Joriy kelajak qiymatlar ko‘rsatilmaydi; murakkab model faqat oldindan belgilangan qoida bo‘yicha oddiy modeldan barqaror ustun bo‘lsa tanlanadi.",target:"Ko‘rsatkich",horizon:"Gorizont",method:"Usul",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% qamrov",origins:"Tekshiruv nuqtalari",csv:"Aniqlik CSV",champion:"Eng yaxshi oddiy model",bestAdvanced:"Eng yaxshi ilg‘or model",chosen:"Tanlangan",benchmark:"oddiy model",advanced_model:"ilg‘or model",eligible_for_b26:"e’lon qilishga mos",research_only_conditional:"faqat tadqiqot (shartli)",not_eligible:"mos emas",note:"Baholash yakuniy qayta ko‘rilgan ma’lumotda (vintajlar yo‘q); intervallar faqat origin paytida ma’lum o‘tgan xatolardan. Oylik prediktorlarga byulleten kechikishi uchun 1 oy embargo."},
+en:{title:"Forecast accuracy backtest (past data)",intro:"Simple comparison and advanced models are evaluated chronologically, each step using only data known at that point. No current-origin future values are shown; a complex model is selected only if it beats the best simple model materially and stably under the pre-stated rule.",target:"Target",horizon:"Horizon",method:"Method",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"80% coverage",origins:"Origins",csv:"Accuracy CSV",champion:"Best simple model",bestAdvanced:"Best advanced model",chosen:"Chosen",benchmark:"simple model",advanced_model:"advanced model",eligible_for_b26:"eligible for publication",research_only_conditional:"research only (conditional)",not_eligible:"not eligible",note:"Pseudo-real-time on final revised data (no vintages); intervals use only past errors known by each origin. Monthly predictors carry a one-month embargo for bulletin lag."},
+ru:{title:"Проверка точности прогноза (прошлые данные)",intro:"Простые сравнительные и продвинутые модели оцениваются хронологически, на каждом шаге — только по данным, известным к тому моменту. Будущие значения не показываются; сложная модель выбирается только при материальном и стабильном преимуществе по заранее заданному правилу.",target:"Показатель",horizon:"Горизонт",method:"Метод",mae:"MAE",rmse:"RMSE",mase:"MASE",coverage:"Покрытие 80%",origins:"Точек отсчёта",csv:"CSV точности",champion:"Лучшая простая модель",bestAdvanced:"Лучшая продвинутая модель",chosen:"Выбрано",benchmark:"простая модель",advanced_model:"продвинутая модель",eligible_for_b26:"допустимо к публикации",research_only_conditional:"только исследование (условно)",not_eligible:"недопустимо",note:"Псевдо-реальное время по финальным данным (винтажей нет); интервалы только по прошлым ошибкам, известным в точке отсчёта. Месячные предикторы с эмбарго 1 месяц."}};
 let backtestState={target:null,horizon:null};
 function backtestW(){return backtestText[lang]||backtestText.uz}
 function appendForecastBacktest(root){
@@ -1732,16 +1917,16 @@ function backtestFill(panel){
  panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
  const controls=el("div",undefined,"researchControls");
  const tLabel=el("label",w.target),tSelect=el("select");tSelect.id="backtestTarget";tSelect.setAttribute("aria-label",w.target);
- bt.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+t.unit+")",t.id,false,t.id===backtestState.target)));
+ bt.targets.forEach(t=>tSelect.append(new Option(compName(t)+" ("+compUnit(t.unit)+")",t.id,false,t.id===backtestState.target)));
  tSelect.onchange=()=>{backtestState.target=tSelect.value;backtestState.horizon=null;backtestFill(panel)};
  tLabel.append(tSelect);controls.append(tLabel);
  const hLabel=el("label",w.horizon),hSelect=el("select");hSelect.id="backtestHorizon";hSelect.setAttribute("aria-label",w.horizon);
- horizons.forEach(h=>hSelect.append(new Option(h,h,false,h===backtestState.horizon)));
+ horizons.forEach(h=>hSelect.append(new Option(plainHorizon(h),h,false,h===backtestState.horizon)));
  hSelect.onchange=()=>{backtestState.horizon=hSelect.value;backtestFill(panel)};
  hLabel.append(hSelect);controls.append(hLabel);panel.append(controls);
- panel.append(el("p",w.champion+": "+(sel.champion_benchmark||"—")+" · "+w.bestAdvanced+": "+(sel.best_advanced||"—")+" · "+w.chosen+": "+(sel.chosen_method||"—")+" ("+(w[sel.chosen_kind]||sel.chosen_kind)+") · "+(w[sel.eligibility]||sel.eligibility),"researchNote"));
+ panel.append(el("p",w.champion+": "+plainMethod(sel.champion_benchmark)+" · "+w.bestAdvanced+": "+plainMethod(sel.best_advanced)+" · "+w.chosen+": "+plainMethod(sel.chosen_method)+" ("+(w[sel.chosen_kind]||sel.chosen_kind)+") · "+(w[sel.eligibility]||sel.eligibility),"researchNote"));
  const rows=target.rows.filter(r=>r.horizon===backtestState.horizon)
-  .map(r=>[r.method,r.mae,r.rmse,r.mase,
+  .map(r=>[plainMethod(r.method),r.mae,r.rmse,r.mase,
    r.coverage?.["80"]?.coverage==null?"—":(100*r.coverage["80"].coverage).toFixed(1)+"%",r.n_origins]);
  panel.append(compTable([w.method,w.mae,w.rmse,w.mase,w.coverage,w.origins],rows,"backtestTable"));
  panel.append(el("p",w.note,"researchNote"));
@@ -1770,9 +1955,9 @@ for(const l of["uz","en","ru"])methodText[l].formulas.push(
 /* B26 forecast publication: eligible model projections only.
    Conditional models research-only; structural liquidity unavailable. */
 const publicationText={
-uz:{title:"Prognoz (model proyeksiyasi)",intro:"LiquidityWatch model proyeksiyasi — Markaziy bankning rasmiy statistikasi yoki prognozi emas. Faqat B25 tekshiruvidan o‘tgan maqsadlar: korrespondent qoldiqlar, UZONIA va spred, 7/30 kun. Shartli murakkab modellar faqat tadqiqot uchun; tarkibiy likvidlik bo‘sh proviziya sababli mavjud emas.",target:"Ko‘rsatkich",horizon:"Gorizont",origin:"Origin",targetDate:"Taxminiy sana",central:"Markaziy qiymat",band50:"50% oraliq",band80:"80% oraliq",band95:"95% oraliq",method:"Usul",mae:"Backtest MAE",coverage:"80% qamrov",status:"Holat",published:"e’lon qilingan",csv:"Prognoz CSV",note:"Gorizont — e’lon qilingan kunlik kuzatuvlar qadami (7 kun = 5, 30 kun = 21); sana dushanba–juma bahosi, bayramlar siljitishi mumkin. Oraliqlar o‘tgan rolling-origin xatolarining konformal kvantillari. Eskirgan origin yoki ishonchsiz oraliq bostiriladi.",chart:"Tarix va proyeksiya oraliqlari"},
-en:{title:"Forecast (model projection)",intro:"LiquidityWatch model projection — not an official Central Bank statistic or forecast. Only targets that passed B25 backtesting: correspondent balances, UZONIA and spread at 7/30 days. Conditional complex models are research-only; structural liquidity stays unavailable while provision is blank.",target:"Target",horizon:"Horizon",origin:"Origin",targetDate:"Estimated date",central:"Central",band50:"50% band",band80:"80% band",band95:"95% band",method:"Method",mae:"Backtest MAE",coverage:"80% coverage",status:"Status",published:"published",csv:"Forecast CSV",note:"Horizon is published daily observations (7d = 5, 30d = 21 steps); the date is a Monday–Friday estimate and holidays may shift it. Bands are conformal quantiles of past rolling-origin errors. Stale origins and unreliable intervals are suppressed.",chart:"History and projection bands"},
-ru:{title:"Прогноз (модельная проекция)",intro:"Модельная проекция LiquidityWatch — не официальная статистика и не прогноз Центрального банка. Только цели, прошедшие проверку B25: корреспондентские остатки, UZONIA и спред на 7/30 дней. Условные сложные модели — только для исследования; структурная ликвидность недоступна при пустом предоставлении.",target:"Показатель",horizon:"Горизонт",origin:"Точка отсчёта",targetDate:"Оценочная дата",central:"Центральное значение",band50:"Интервал 50%",band80:"Интервал 80%",band95:"Интервал 95%",method:"Метод",mae:"MAE бэктеста",coverage:"Покрытие 80%",status:"Статус",published:"опубликовано",csv:"CSV прогноза",note:"Горизонт — опубликованные дневные наблюдения (7 дн. = 5, 30 дн. = 21 шаг); дата оценена по будням, праздники могут сдвинуть её. Интервалы — конформные квантили прошлых rolling-origin ошибок. Устаревшие точки и ненадёжные интервалы подавляются.",chart:"История и интервалы проекции"}};
+uz:{title:"Prognoz (model proyeksiyasi)",intro:"LiquidityWatch model proyeksiyasi — Markaziy bankning rasmiy statistikasi yoki prognozi emas. Faqat o‘tmishdagi aniqlik tekshiruvidan o‘tgan maqsadlar: korrespondent qoldiqlar, UZONIA va spred, 7/30 kun. Shartli murakkab modellar faqat tadqiqot uchun; tarkibiy likvidlik bo‘sh proviziya sababli mavjud emas.",target:"Ko‘rsatkich",horizon:"Gorizont",origin:"Boshlang‘ich sana",targetDate:"Taxminiy sana",central:"Markaziy qiymat",band50:"50% oraliq",band80:"80% oraliq",band95:"95% oraliq",method:"Usul",mae:"O‘tmishdagi MAE",coverage:"80% qamrov",status:"Holat",published:"e’lon qilingan",suppressed:"e’lon qilinmadi",suppressed_level_shift:"e’lon qilinmadi — keskin sakrash",levelShift:"So‘nggi kuzatuv keskin sakradi; model markazi ishonchsiz bo‘lgani uchun proyeksiya e’lon qilinmadi.",reason:"Sabab",csv:"Prognoz CSV",note:"Gorizont — e’lon qilingan kunlik kuzatuvlar qadami (7 kun = 5, 30 kun = 21); sana dushanba–juma bahosi, bayramlar siljitishi mumkin. Oraliqlar o‘tmishdagi ketma-ket tekshiruv xatolariga asoslangan. Eskirgan boshlang‘ich nuqta yoki ishonchsiz oraliq e’lon qilinmaydi.",chart:"Tarix va proyeksiya oraliqlari"},
+en:{title:"Forecast (model projection)",intro:"LiquidityWatch model projection — not an official Central Bank statistic or forecast. Only targets that passed backtesting on past data: correspondent balances, UZONIA and spread at 7/30 days. Conditional complex models are research-only; structural liquidity stays unavailable while provision is blank.",target:"Target",horizon:"Horizon",origin:"Origin",targetDate:"Estimated date",central:"Central",band50:"50% band",band80:"80% band",band95:"95% band",method:"Method",mae:"Past-data MAE",coverage:"80% coverage",status:"Status",published:"published",suppressed:"withheld",suppressed_level_shift:"withheld — abrupt jump",levelShift:"The latest observation jumped abruptly, so the model centre is unreliable and the projection is withheld.",reason:"Reason",csv:"Forecast CSV",note:"Horizon is published daily observations (7d = 5, 30d = 21 steps); the date is a Monday–Friday estimate and holidays may shift it. Bands are based on errors from step-by-step testing on past data. Stale starting points and unreliable intervals are withheld.",chart:"History and projection bands"},
+ru:{title:"Прогноз (модельная проекция)",intro:"Модельная проекция LiquidityWatch — не официальная статистика и не прогноз Центрального банка. Только цели, прошедшие проверку на прошлых данных: корреспондентские остатки, UZONIA и спред на 7/30 дней. Условные сложные модели — только для исследования; структурная ликвидность недоступна при пустом предоставлении.",target:"Показатель",horizon:"Горизонт",origin:"Точка отсчёта",targetDate:"Оценочная дата",central:"Центральное значение",band50:"Интервал 50%",band80:"Интервал 80%",band95:"Интервал 95%",method:"Метод",mae:"MAE на прошлых данных",coverage:"Покрытие 80%",status:"Статус",published:"опубликовано",suppressed:"не опубликовано",suppressed_level_shift:"не опубликовано — резкий скачок",levelShift:"Последнее наблюдение резко изменилось, поэтому центр модели ненадёжен и проекция не публикуется.",reason:"Причина",csv:"CSV прогноза",note:"Горизонт — опубликованные дневные наблюдения (7 дн. = 5, 30 дн. = 21 шаг); дата оценена по будням, праздники могут сдвинуть её. Интервалы основаны на ошибках последовательной проверки на прошлых данных. Устаревшие точки отсчёта и ненадёжные интервалы не публикуются.",chart:"История и интервалы проекции"}};
 let publicationState={target:null};
 function publicationW(){return publicationText[lang]||publicationText.uz}
 function appendForecastPublication(root){
@@ -1786,21 +1971,26 @@ function publicationFill(panel){
  panel.replaceChildren(el("h2",w.title),el("p",w.intro,"researchNote"));
  const controls=el("div",undefined,"researchControls");
  const label=el("label",w.target),select=el("select");select.id="publicationTarget";select.setAttribute("aria-label",w.target);
- targets.forEach(id=>{const f=pub.forecasts.find(x=>x.id===id);select.append(new Option(compName(f)+" ("+f.unit+")",id,false,id===publicationState.target))});
+ targets.forEach(id=>{const f=pub.forecasts.find(x=>x.id===id);select.append(new Option(compName(f)+" ("+compUnit(f.unit)+")",id,false,id===publicationState.target))});
  select.onchange=()=>{publicationState.target=select.value;publicationFill(panel)};
  label.append(select);controls.append(label);panel.append(controls);
  const canvas=el("canvas");canvas.id="publicationChart";canvas.setAttribute("role","img");
  canvas.setAttribute("aria-label",w.chart);canvas.style.width="100%";canvas.style.height="260px";
  panel.append(canvas);
- const rows=pub.forecasts.map(f=>[compName(f),f.horizon,f.origin,f.estimated_target_date,
+ const rows=pub.forecasts.map(f=>[compName(f),plainHorizon(f.horizon),f.origin,f.estimated_target_date,
   f.central==null?"—":fmt(f.central),
   f.bands?.["50"]?fmt(f.bands["50"].low)+" – "+fmt(f.bands["50"].high):"—",
   f.bands?.["80"]?fmt(f.bands["80"].low)+" – "+fmt(f.bands["80"].high):"—",
   f.bands?.["95"]?fmt(f.bands["95"].low)+" – "+fmt(f.bands["95"].high):"—",
-  f.method,fmt(f.backtest.mae),
+  plainMethod(f.method),fmt(f.backtest?.mae),
   f.bands?.["80"]?(100*f.bands["80"].backtest_coverage).toFixed(1)+"%":"—",
   w[f.status]||f.status]);
  panel.append(compTable([w.target,w.horizon,w.origin,w.targetDate,w.central,w.band50,w.band80,w.band95,w.method,w.mae,w.coverage,w.status],rows,"publicationTable"));
+ for(const f of pub.forecasts.filter(x=>String(x.status||"").startsWith("suppressed"))){
+  const reason=f.reason==="level_shift_from_last_observation"||f.status==="suppressed_level_shift"
+   ?w.levelShift:plainBackendText(String(f.reason||"").replaceAll("_"," "));
+  const note=el("p",compName(f)+" · "+plainHorizon(f.horizon)+" — "+(w[f.status]||w.suppressed)+". "+reason,"researchNote");
+  note.dataset.suppressedForecast=f.id;panel.append(note)}
  panel.append(el("p",w.note,"researchNote"));
  const csv=el("button",w.csv);csv.type="button";csv.id="publicationCsv";
  csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
@@ -1935,11 +2125,12 @@ function simulatorFill(panel){
  panel.append(canvas);
  const before={C:b.C_tn,R:b.R_tn,A:b.A_tn,P:b.P_tn,L:b.L_tn,
   excess_C_minus_R:b.C_tn-b.R_tn,net_operations_A_minus_P:b.A_tn-b.P_tn};
- const rows=Object.keys(before).map(key=>[key,fmt(before[key]),fmt(result.components_tn[key]),
+ const compLabels={excess_C_minus_R:"C − R",net_operations_A_minus_P:"A − P"};
+ const rows=Object.keys(before).map(key=>[compLabels[key]||key,fmt(before[key]),fmt(result.components_tn[key]),
   fmt(result.components_tn[key]-before[key])]);
  panel.append(compTable([w.component,w.before,w.after,w.change],rows,"simulatorTable"));
  panel.append(el("p",w.uzonia+": "+fmt(result.uzonia_scenario_percent)+
-  (result.flags.length?" · "+w.flags+": "+result.flags.join(", "):""),"researchNote"));
+  (result.flags.length?" · "+w.flags+": "+result.flags.map(f=>plainMethod(f)).join(", "):""),"researchNote"));
  const csv=el("button",w.csv);csv.type="button";csv.id="simulatorCsv";
  csv.onclick=()=>{const q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
   const lines=[["baseline_date","component","before_tn","after_tn","change_tn","label"].join(",")];
@@ -1986,21 +2177,21 @@ for(const l of["uz","en","ru"])methodText[l].formulas.push(
 
 /* B28 forecast operations: vintages, monitoring, degradation. */
 const operationsText={
-uz:{title:"Prognoz operatsiyalari va monitoring",intro:"Har bir reliz proyeksiyani yangilaydi: benchmarklar yangi originda qayta baholanadi, B25 tanlov qoidasi to‘liq qayta ishlaydi, murakkab model faqat shu qoidadan o‘tsa benchmarkni almashtiradi. Vintajlar arxivda saqlanadi; yetilgan vintajlar haqiqiy qiymatlar bilan solishtiriladi. Eskirgan yoki degradatsiyalangan vintaj bostiriladi, joriy deb qayta e’lon qilinmaydi.",state:"Holat",vintages:"Vintajlar",current:"Joriy vintaj",matured:"Yetilgan kataklar",degraded:"Degradatsiyalangan",target:"Ko‘rsatkich",horizon:"Gorizont",mae:"Realizatsiya MAE",coverage:"Realizatsiya 80% qamrov",verdict:"Xulosa",csv:"Operatsiyalar CSV",noMatured:"Hali yetilgan vintaj yo‘q: birinchi proyeksiya gorizonti tugamagan.",published:"e’lon qilingan",degraded_cells_present:"degradatsiyalangan kataklar bor",suppressed_no_eligible_cells:"mos katak yo‘q — bostirilgan",healthy:"sog‘lom",insufficient_matured_vintages:"yetilgan vintaj yetarli emas",degraded_suppress_recommended:"degradatsiya — bostirish tavsiya etiladi"},
-en:{title:"Forecast operations and monitoring",intro:"Every release refreshes the projection: benchmarks refit at the new origin, the B25 selection rule reruns in full, and a complex model replaces a benchmark only by passing that rule. Vintages are archived append-only; matured vintages are scored against actuals. A stale or degraded vintage is suppressed, never republished as current.",state:"State",vintages:"Vintages",current:"Current vintage",matured:"Matured cells",degraded:"Degraded",target:"Target",horizon:"Horizon",mae:"Realised MAE",coverage:"Realised 80% coverage",verdict:"Verdict",csv:"Operations CSV",noMatured:"No matured vintages yet: the first projection horizon has not elapsed.",published:"published",degraded_cells_present:"degraded cells present",suppressed_no_eligible_cells:"no eligible cells — suppressed",healthy:"healthy",insufficient_matured_vintages:"insufficient matured vintages",degraded_suppress_recommended:"degraded — suppression recommended"},
-ru:{title:"Операции и мониторинг прогноза",intro:"Каждый релиз обновляет проекцию: бенчмарки переоцениваются в новой точке отсчёта, правило выбора B25 перезапускается полностью, сложная модель заменяет бенчмарк только пройдя это правило. Винтажи архивируются без редактирования; созревшие винтажи сверяются с фактом. Устаревший или деградировавший винтаж подавляется и не публикуется как текущий.",state:"Состояние",vintages:"Винтажи",current:"Текущий винтаж",matured:"Созревшие ячейки",degraded:"Деградировавшие",target:"Показатель",horizon:"Горизонт",mae:"Реализованная MAE",coverage:"Реализованное покрытие 80%",verdict:"Вердикт",csv:"CSV операций",noMatured:"Созревших винтажей пока нет: горизонт первой проекции не истёк.",published:"опубликовано",degraded_cells_present:"есть деградировавшие ячейки",suppressed_no_eligible_cells:"нет допустимых ячеек — подавлено",healthy:"в норме",insufficient_matured_vintages:"недостаточно созревших винтажей",degraded_suppress_recommended:"деградация — рекомендуется подавление"}};
+uz:{title:"Prognoz operatsiyalari va monitoring",intro:"Har bir reliz proyeksiyani yangilaydi: oddiy modellar yangi boshlang‘ich nuqtada qayta baholanadi, tanlov qoidasi to‘liq qayta ishlaydi, murakkab model faqat shu qoidadan o‘tsa oddiy modelni almashtiradi. Vintajlar arxivda saqlanadi; yetilgan vintajlar haqiqiy qiymatlar bilan solishtiriladi. Eskirgan yoki degradatsiyalangan vintaj bostiriladi, joriy deb qayta e’lon qilinmaydi.",state:"Holat",vintages:"Vintajlar",current:"Joriy vintaj",matured:"Yetilgan kataklar",degraded:"Degradatsiyalangan",target:"Ko‘rsatkich",horizon:"Gorizont",mae:"Realizatsiya MAE",coverage:"Realizatsiya 80% qamrov",verdict:"Xulosa",csv:"Operatsiyalar CSV",noMatured:"Hali yetilgan vintaj yo‘q: birinchi proyeksiya gorizonti tugamagan.",published:"e’lon qilingan",degraded_cells_present:"degradatsiyalangan kataklar bor",suppressed_no_eligible_cells:"mos katak yo‘q — bostirilgan",healthy:"sog‘lom",insufficient_matured_vintages:"yetilgan vintaj yetarli emas",degraded_suppress_recommended:"degradatsiya — bostirish tavsiya etiladi"},
+en:{title:"Forecast operations and monitoring",intro:"Every release refreshes the projection: simple models refit at the new starting point, the selection rule reruns in full, and a complex model replaces a simple one only by passing that rule. Vintages are archived append-only; matured vintages are scored against actuals. A stale or degraded vintage is suppressed, never republished as current.",state:"State",vintages:"Vintages",current:"Current vintage",matured:"Matured cells",degraded:"Degraded",target:"Target",horizon:"Horizon",mae:"Realised MAE",coverage:"Realised 80% coverage",verdict:"Verdict",csv:"Operations CSV",noMatured:"No matured vintages yet: the first projection horizon has not elapsed.",published:"published",degraded_cells_present:"degraded cells present",suppressed_no_eligible_cells:"no eligible cells — suppressed",healthy:"healthy",insufficient_matured_vintages:"insufficient matured vintages",degraded_suppress_recommended:"degraded — suppression recommended"},
+ru:{title:"Операции и мониторинг прогноза",intro:"Каждый релиз обновляет проекцию: простые модели переоцениваются в новой точке отсчёта, правило выбора перезапускается полностью, сложная модель заменяет простую только пройдя это правило. Винтажи архивируются без редактирования; созревшие винтажи сверяются с фактом. Устаревший или деградировавший винтаж подавляется и не публикуется как текущий.",state:"Состояние",vintages:"Винтажи",current:"Текущий винтаж",matured:"Созревшие ячейки",degraded:"Деградировавшие",target:"Показатель",horizon:"Горизонт",mae:"Реализованная MAE",coverage:"Реализованное покрытие 80%",verdict:"Вердикт",csv:"CSV операций",noMatured:"Созревших винтажей пока нет: горизонт первой проекции не истёк.",published:"опубликовано",degraded_cells_present:"есть деградировавшие ячейки",suppressed_no_eligible_cells:"нет допустимых ячеек — подавлено",healthy:"в норме",insufficient_matured_vintages:"недостаточно созревших винтажей",degraded_suppress_recommended:"деградация — рекомендуется подавление"}};
 function operationsW(){return operationsText[lang]||operationsText.uz}
 function appendForecastOperations(root){
  const ops=DATA?.forecast_operations;if(!ops?.summary)return;
  const w=operationsW(),panel=el("section",undefined,"panel");panel.id="operationsPanel";
  panel.append(el("h2",w.title),el("p",w.intro,"researchNote"));
  const s=ops.summary;
- panel.append(el("p",w.state+": "+(w[s.state]||s.state)+" · "+w.vintages+": "+s.vintages+
-  " · "+w.current+": "+s.current_vintage_id+" · "+w.matured+": "+s.matured_cells+
+ panel.append(el("p",w.state+": "+(w[s.state]||plainMethod(s.state))+" · "+w.vintages+": "+s.vintages+
+  " · "+w.matured+": "+s.matured_cells+
   " · "+w.degraded+": "+s.degraded_cells,"researchNote"));
  const verdicts=ops.monitoring?.verdicts||[];
  if(verdicts.length){
-  const rows=verdicts.map(v=>[v.id,v.horizon,v.matured,fmt(v.realised_mae),
+  const rows=verdicts.map(v=>[plainTarget(v.id),plainHorizon(v.horizon),v.matured,fmt(v.realised_mae),
    v.realised_coverage_80==null?"—":(100*v.realised_coverage_80).toFixed(1)+"%",
    w[v.verdict]||v.verdict]);
   panel.append(compTable([w.target,w.horizon,w.matured,w.mae,w.coverage,w.verdict],rows,"operationsTable"));
@@ -2013,10 +2204,13 @@ function appendForecastOperations(root){
   dynDownload("LiquidityWatch-forecast-operations.csv",lines.join("\n"))};
  const perf=DATA?.programme4?.forecast_performance;
  if(perf?.rows?.length){
-  panel.append(el("p",Object.values(perf.evaluation_bases||{}).join(" · "),"researchNote"));
-  const prows=perf.rows.map(r=>[r.forecast_date,r.target,r.horizon,r.estimated_target_date,fmt(r.predicted),r.actual_latest_revised==null?"—":fmt(r.actual_latest_revised),r.error==null?"—":fmt(r.error),r.method,r.vintage_id]);
+  const basisText={uz:"Baholash asoslari: yakuniy qayta ko‘rilgan ma’lumotdagi ketma-ket tekshiruv; tarixiy vintaj arxivi yo‘q, shuning uchun real vaqt bahosi mavjud emas; arxivlangan proyeksiyalar so‘nggi qayta ko‘rilgan qiymatlar bilan solishtiriladi.",
+   en:"Evaluation bases: step-by-step testing on final revised data; no historical vintage archive exists, so a real-time score is unavailable; archived projections are scored against the latest revised actuals.",
+   ru:"Основания оценки: последовательная проверка на финальных пересмотренных данных; исторического архива винтажей нет, поэтому оценка в реальном времени недоступна; архивные проекции сверяются с последними пересмотренными значениями."};
+  panel.append(el("p",lang.startsWith("uz")&&lang!=="uz"?uzScript(basisText.uz,lang):(basisText[lang]||basisText.en),"researchNote"));
+  const prows=perf.rows.map(r=>[r.forecast_date,plainTarget(r.target),plainHorizon(r.horizon),r.estimated_target_date,fmt(r.predicted),r.actual_latest_revised==null?"—":fmt(r.actual_latest_revised),r.error==null?"—":fmt(r.error),plainMethod(r.method),r.forecast_date]);
   panel.append(compTable([w.current,w.target,w.horizon,"→",fmt(0)==="0"?"ŷ":"ŷ","y","e",w.verdict,w.vintages],prows,"performanceTable"));
-  const pcsv=el("button","Performance CSV");pcsv.type="button";pcsv.id="performanceCsv";
+  const pcsv=el("button",lang.startsWith("uz")?uzScript("Aniqlik tarixi CSV",lang):lang==="ru"?"CSV истории точности":"Performance history CSV");pcsv.type="button";pcsv.id="performanceCsv";
   pcsv.onclick=()=>{const q=v=>'\"'+String(v??"").replaceAll('"','\"\"')+'\"';
    const lines=[["vintage_id","forecast_date","origin","target","horizon","estimated_target_date","predicted","actual_latest_revised","actual_date","error","benchmark_error","method","backtest_mae","matured"].join(",")];
    for(const r of perf.rows)lines.push([r.vintage_id,r.forecast_date,r.origin,r.target,r.horizon,r.estimated_target_date,r.predicted,r.actual_latest_revised,r.actual_date,r.error,r.benchmark_error,r.method,r.backtest_mae,r.matured].map(q).join(","));
@@ -2061,7 +2255,7 @@ identified:"Aniqlangan avtonom omillar",residual:"Qoldiq (tushuntirilmagan qism)
 driversNote:"Byudjet, naqd pul va qimmatli qog‘ozlar bo‘yicha e’lon qilingan ishorali hissalar; FX va oltin bo‘yicha ishorali oqim mavjud emas, shuning uchun hisob qisman.",
 quarter:"Chorak",benchmark:"Rasmiy o‘rtacha, trln so‘m",recon:"Solishtirish holati",
 reconStatus:{reconciled_provisional:"mos (shartli)",close:"yaqin",unresolved:"aniqlanmagan",reconciled:"mos"},
-outlookText:"Prognoz e’lon qilinmaydi: faqat imkoniyat auditi; kelajak qiymatlar B25/B26 tekshiruvidan oldin ko‘rsatilmaydi.",
+outlookText:"Prognoz e’lon qilinmaydi: faqat imkoniyat auditi; kelajak qiymatlar aniqlik va oraliqlar tekshiruvidan oldin ko‘rsatilmaydi.",
 indicators:"ko‘rsatkich",dailyThrough:"Kunlik ma’lumotlar",samples:"namuna tekshiruvi",generated:"Nusxa yaratilgan",
 toLiquidity:"Likvidlik bo‘limi",toReports:"Hisobotlar",toMethods:"Metodologiya",source:"Manba",trln:"trln so‘m",pp:"f.b.",reserveNC:"Zaxira talabi: milliy valyuta",reserveFX:"Zaxira talabi: xorijiy valyuta",averaging:"O‘rtachalash koeffitsiyenti",bn:"mlrd so‘m",interpretation:"Iqtisodiy talqin",corridorCard:"Foiz koridori (±2 f.b.)",floorCeiling:"pastki / yuqori chegara",position:"koridordagi o‘rin",cpi:"CPI inflyatsiyasi (yillik)",realRate:"Real asosiy stavka (ex-post)",claimsDep:"Talablar / depozitlar",claimsNote:"boshqa sektorlarga talablar (kredit va boshqa moliyaviy talablar)",yoy:"yillik o‘sish",interpNote:"Hisob-kitob tavsifi: sababiy xulosa emas; qoldiq va noaniqlik ochiq ko‘rsatilgan."},
 en:{current:"Current conditions",structural:"Structural liquidity",momentum:"Momentum and funding pressure",stance:"Policy stance",drivers:"Drivers",history:"History: quarterly-average structural liquidity",outlook:"Outlook",quality:"Data quality and freshness",
@@ -2076,7 +2270,7 @@ identified:"Identified autonomous factors",residual:"Residual (unexplained part)
 driversNote:"Signed contributions stated by CBU for budget, cash and securities; signed FX and gold-net flows are unavailable, so the account is partial.",
 quarter:"Quarter",benchmark:"Official average, trillion UZS",recon:"Reconciliation status",
 reconStatus:{reconciled_provisional:"reconciled (provisional)",close:"close",unresolved:"unresolved",reconciled:"reconciled"},
-outlookText:"No forecast published: feasibility audit only; no future values before B25/B26 validation.",
+outlookText:"No forecast published: feasibility audit only; no future values before accuracy and interval validation.",
 indicators:"indicators",dailyThrough:"Daily data through",samples:"sample checks",generated:"Snapshot generated",
 toLiquidity:"Liquidity section",toReports:"Reports",toMethods:"Methodology",source:"Source",trln:"trillion UZS",pp:"pp",reserveNC:"Reserve requirement: national currency",reserveFX:"Reserve requirement: foreign currency",averaging:"Reserve averaging ratio",bn:"bn UZS",interpretation:"Economic interpretation",corridorCard:"Interest-rate corridor (±2 pp)",floorCeiling:"floor / ceiling",position:"position in corridor",cpi:"CPI inflation (year on year)",realRate:"Real policy rate (ex-post)",claimsDep:"Claims / deposits",claimsNote:"claims on other sectors (loans and other financial claims)",yoy:"year-on-year growth",interpNote:"Accounting description, not a causal claim; residual and uncertainty shown openly."},
 ru:{current:"Текущие условия",structural:"Структурная ликвидность",momentum:"Динамика и давление финансирования",stance:"Позиция денежно-кредитной политики",drivers:"Факторы",history:"История: квартальная средняя структурная ликвидность",outlook:"Прогноз",quality:"Качество и актуальность данных",
@@ -2091,192 +2285,166 @@ identified:"Выявленные автономные факторы",residual:"
 driversNote:"Знаковые вклады, опубликованные ЦБ по бюджету, наличности и ценным бумагам; знаковые потоки FX и золота недоступны, поэтому счёт частичный.",
 quarter:"Квартал",benchmark:"Официальная средняя, трлн сум",recon:"Статус сверки",
 reconStatus:{reconciled_provisional:"сверено (предварительно)",close:"близко",unresolved:"не разрешено",reconciled:"сверено"},
-outlookText:"Прогноз не публикуется: только аудит возможности; будущие значения — после проверки B25/B26.",
+outlookText:"Прогноз не публикуется: только аудит возможности; будущие значения — после проверки точности и интервалов.",
 indicators:"показателей",dailyThrough:"Дневные данные до",samples:"выборочных проверок",generated:"Снимок создан",
 toLiquidity:"Раздел ликвидности",toReports:"Отчёты",toMethods:"Методология",source:"Источник",trln:"трлн сум",pp:"п.п.",reserveNC:"Резервное требование: национальная валюта",reserveFX:"Резервное требование: иностранная валюта",averaging:"Коэффициент усреднения",bn:"млрд сум",interpretation:"Экономическая интерпретация",corridorCard:"Процентный коридор (±2 п.п.)",floorCeiling:"нижняя / верхняя граница",position:"позиция в коридоре",cpi:"Инфляция ИПЦ (год к году)",realRate:"Реальная основная ставка (ex-post)",claimsDep:"Требования / депозиты",claimsNote:"требования к другим секторам (кредиты и прочие финансовые требования)",yoy:"рост год к году",interpNote:"Бухгалтерское описание, а не причинный вывод; остаток и неопределённость показаны открыто."}};
+
+Object.assign(homeText.uz,{
+sparseCertified:"Kunlik tarkibiy likvidlik (tasdiqlangan, siyrak qator)",
+conditionalBound:"Shartli yuqori chegara %1%: %2% trln so‘m — bo‘sh berish katagi nol deb olinsa; tasdiqlangan qiymat mavjud emas, bo‘sh katak nol emas va bu sertifikatlangan ko‘rsatkich emas",
+corridorChart:"UZONIA va foiz koridori",
+corridorCaption:"Pastki va yuqori chegaralar — Markaziy bankning tungi depozit hamda tungi REPO va valyuta svopi bo‘yicha doimiy imkoniyatlari (asosiy stavka ±2 foiz bandi, 2021-yil 1-avgustdan). Chegaralar kuzatilgan bitimlar emas; shu sanadan oldingi koridor kengligi tekshirilmagani uchun chizilmaydi. UZONIA — kuzatilgan bozor stavkasi, chegaralar esa grafik masshtabiga kiritilgan.",
+largeMove:"Katta kunlik o‘zgarish",
+forecastWithheld:"%1% bo‘yicha model proyeksiyasi e’lon qilinmadi: so‘nggi kuzatuv keskin sakradi, model markazi ishonchsiz bo‘lib qoldi.",
+interpLiquidity:"Rasmiy choraklik o‘rtacha tarkibiy likvidlik oldingi chorakka nisbatan %1% trln so‘mga o‘zgardi; choraklik o‘rtacha kunlik tasdiqlangan qiymat bilan bir xil o‘lchov emas.",
+interpLiquidityGeneric:"Rasmiy choraklik o‘rtacha tarkibiy likvidlik kunlik tasdiqlangan qiymat bilan bir xil o‘lchov emas; ikkalasi alohida ko‘rsatiladi.",
+interpFunding:"UZONIA asosiy stavkadan pastda va foiz koridori ichida turibdi; depozitlar talablarga nisbatan tezroq o‘smoqda, shuning uchun talablarning depozitlarga nisbati pasaymoqda.",
+interpFundingGeneric:"UZONIA va asosiy stavka farqi hamda talablarning depozitlarga nisbati moliyalashtirish bosimini birgalikda ko‘rsatadi; talablar faqat kreditlardan iborat emas.",
+interpCaution:"Kunlik tasdiqlangan qator siyrak: bo‘sh berish katagi nol emas, shuning uchun kunlik qiymat har kuni mavjud emas va choraklik o‘rtacha bilan to‘g‘ridan-to‘g‘ri solishtirilmaydi.",
+toResearch:"Tadqiqot"});
+Object.assign(homeText.en,{
+sparseCertified:"Daily structural liquidity (certified, sparse series)",
+conditionalBound:"Conditional upper bound on %1%: %2% trillion UZS if the blank provision cell were zero; no certified value exists — blank is not zero and this is not a certified figure",
+corridorChart:"UZONIA and the interest-rate corridor",
+corridorCaption:"The floor and ceiling are the Central Bank’s standing facilities — overnight deposits at the floor and overnight REPO / FX swaps at the ceiling (policy rate ±2 percentage points, from 1 August 2021). The bounds are not observed trades; the corridor width before that date is not verified, so it is not drawn. UZONIA is the observed market rate, and the bounds are included in the chart scale.",
+largeMove:"Large daily move",
+forecastWithheld:"The model projection for %1% is withheld: the latest observation jumped abruptly, so the model centre is unreliable.",
+interpLiquidity:"Official quarterly-average structural liquidity changed by %1% trillion UZS from the previous quarter; a quarterly average is not the same measure as a certified daily value.",
+interpLiquidityGeneric:"Official quarterly-average structural liquidity is not the same measure as a certified daily value; the two are shown separately.",
+interpFunding:"UZONIA sits below the policy rate and inside the corridor; deposits are growing faster than claims, so claims relative to deposits are falling.",
+interpFundingGeneric:"The UZONIA–policy spread and claims relative to deposits together describe funding pressure; claims are not loans alone.",
+interpCaution:"The certified daily series is sparse: a blank provision cell is not zero, so a daily value does not exist for every day and is not directly comparable with the quarterly average.",
+toResearch:"Research"});
+Object.assign(homeText.ru,{
+sparseCertified:"Дневная структурная ликвидность (подтверждённая, разреженный ряд)",
+conditionalBound:"Условная верхняя граница на %1%: %2% трлн сум, если пустая ячейка предоставления была бы нулём; подтверждённого значения нет — пропуск не равен нулю, и это не подтверждённый показатель",
+corridorChart:"UZONIA и процентный коридор",
+corridorCaption:"Нижняя и верхняя границы — постоянные инструменты Центрального банка: овернайт-депозиты у нижней границы и овернайт REPO / валютные свопы у верхней (основная ставка ±2 процентных пункта, с 1 августа 2021 года). Границы — не наблюдаемые сделки; ширина коридора до этой даты не проверена, поэтому не рисуется. UZONIA — наблюдаемая рыночная ставка, а границы включены в масштаб графика.",
+largeMove:"Крупное дневное изменение",
+forecastWithheld:"Модельная проекция для показателя «%1%» не публикуется: последнее наблюдение резко изменилось, поэтому центр модели ненадёжен.",
+interpLiquidity:"Официальная квартальная средняя структурная ликвидность изменилась на %1% трлн сум к предыдущему кварталу; квартальная средняя — не тот же показатель, что подтверждённое дневное значение.",
+interpLiquidityGeneric:"Официальная квартальная средняя структурная ликвидность — не тот же показатель, что подтверждённое дневное значение; они показаны отдельно.",
+interpFunding:"UZONIA находится ниже основной ставки и внутри коридора; депозиты растут быстрее требований, поэтому требования относительно депозитов снижаются.",
+interpFundingGeneric:"Спред UZONIA и основной ставки вместе с требованиями относительно депозитов описывают давление финансирования; требования — не только кредиты.",
+interpCaution:"Подтверждённый дневной ряд разреженный: пустая ячейка предоставления не равна нулю, поэтому дневное значение есть не на каждый день и напрямую не сравнивается с квартальной средней.",
+toResearch:"Исследования"});
+
 function renderHome(land,lt){
  const w=homeText[lang]||homeText.uz;
  const reg=new Map((DATA?.indicator_registry?.indicators||[]).map(x=>[x.id,x]));
- const status=id=>{const s=reg.get(id)?.freshness?.status;return s?(freshnessText[lang]?.statuses?.[s]||s):null};
- const pts=key=>(DATA?.series?.[key]?.points||[]).filter(p=>p[1]!=null);
+ const status=id=>{const st=reg.get(id)?.freshness?.status;
+  return st?(freshnessText[lang]?.statuses?.[st]||plainMethod(st)):null};
+ const pts=key=>(DATA?.series?.[key]?.points||[]).filter(x=>x[1]!=null);
  const src=key=>DATA?.series?.[key]?.source;
  const signed=v=>v==null?"—":(v>0?"+":"")+fmt(v);
- const card=(label,value,unit,meta,url)=>{const c=el("div",undefined,"home-card");c.append(el("small",label));
+ const card=(label,value,unit,meta,url,lead)=>{const c=el("div",undefined,"home-card"+(lead?" lead":""));
+  c.append(el("small",label));
   const st=el("strong",value+" ");if(unit)st.append(el("span",unit));c.append(st);
   if(meta)c.append(el("div",meta,"home-meta"));
-  if(url){const a=el("a",w.source+" ↗");a.href=url;a.target="_blank";a.rel="noopener";c.append(a)}return c};
- const section=(title,cards,note,link)=>{const s=el("section",undefined,"home-sec");s.append(el("h2",title));
-  if(cards?.length){const g=el("div",undefined,"home-grid");g.append(...cards);s.append(g)}
-  if(note)s.append(el("p",note,"home-note"));
-  if(link){const d=el("div",undefined,"home-link");const b=el("button",link[1]);b.type="button";b.onclick=()=>goTab(link[0]);d.append(b);s.append(d)}
-  return s};
+  if(url){const a=el("a",w.source+" ↗");a.href=url;a.target="_blank";a.rel="noopener";c.append(a)}
+  return c};
+ const section=(title)=>{const sec=el("section",undefined,"home-sec");
+  if(title)sec.append(el("h2",title));return sec};
  const meta=(date,id)=>[date,status(id)].filter(Boolean).join(" · ");
+
  const uz=pts("uzonia/daily:rate"),uzLast=uz.at(-1);
  const intervals=DATA?.policy?.intervals||[];
- const polAt=d=>intervals.find(([a,b])=>a<=d&&d<=b);
- const pol=uzLast?polAt(uzLast[0]):null;
+ const pol=uzLast?intervals.find(([a,b])=>a<=uzLast[0]&&uzLast[0]<=b):null;
  const spread=uzLast&&pol?uzLast[1]-pol[2]:null;
  const sl=DATA?.structural_liquidity,slLatest=sl?.latest_available,slCov=sl?.coverage;
  const recon=DATA?.structural_reconciliation?.quarters||[],rq=recon.at(-1),rqPrev=recon.at(-2);
- const excess=pts("aggregate_liquidity/daily:reserve_deviation").at(-1);
- const pair=DATA?.liquidity_decomposition?.summary?.latest_daily_pair;
- const uzPrev=uz.length>30?uz[uz.length-31]:null;
- const totals=new Map();
- for(const k of Object.keys(DATA?.series||{}))if(k.startsWith("interbank_"))
-  for(const[d,v]of DATA.series[k].points)if(v!=null){const x=totals.get(d)||{sum:0,cells:0};x.sum+=v;x.cells++;totals.set(d,x)}
- const tDates=[...totals.keys()].sort(),tLast=tDates.at(-1);
- const tPrev=tDates.slice(-21,-1).map(d=>totals.get(d).sum).sort((a,b)=>a-b);
- const tMedian=tPrev.length?tPrev[Math.floor(tPrev.length/2)]:null;
- const conc=(DATA?.concentration||[]).at(-1);
- const absorption=pts("aggregate_liquidity/daily:absorption").at(-1);
- const provisionAll=DATA?.series?.["aggregate_liquidity/daily:provision"]?.points||[];
- const provision=provisionAll.filter(p=>p[1]!=null).at(-1);
- const provisionBlank=provisionAll.at(-1)&&provisionAll.at(-1)[1]==null;
- const dq=DATA?.liquidity_decomposition?.quarters?.at(-1),acc=dq?.autonomous_account;
- const regSum=DATA?.indicator_registry?.summary,byStatus=regSum?.by_status||{};
- const dailyRows=DATA?.release?.daily||[];
- const dailyThrough=dailyRows.map(r=>r.last).sort().at(-1);
- const samples=dailyRows.reduce((a,r)=>a+(r.sample_matches||0),0);
+ const officialChange=rq&&rqPrev
+  ?rq.official_benchmark_trillion_uzs-rqPrev.official_benchmark_trillion_uzs:null;
+ const bank=DATA?.programme5?.bank_depth;
+ /* Conditional daily bound: deviation (C-R) + absorption (A) on the latest
+    day both are published while provision (P) is blank. Treating the blank
+    as zero gives an upper bound only; it is never certified. */
+ const devMap=new Map(DATA?.series?.["aggregate_liquidity/daily:reserve_deviation"]?.points||[]),
+  absMap=new Map(DATA?.series?.["aggregate_liquidity/daily:absorption"]?.points||[]),
+  provMap=new Map(DATA?.series?.["aggregate_liquidity/daily:provision"]?.points||[]);
+ let condDate=null,condValue=null;
+ for(const d of [...devMap.keys()].sort().reverse()){
+  if(devMap.get(d)!=null&&absMap.get(d)!=null&&provMap.get(d)==null){
+   condDate=d;condValue=(devMap.get(d)+absMap.get(d))/1000;break}}
  const nodes=[el("p",lt.landing,"home-intro")];
- nodes.push(section(w.current,[
-  card("UZONIA",uzLast?fmt(uzLast[1]):"—","%",meta(uzLast?.[0],"uzonia/daily:rate"),src("uzonia/daily:rate")),
-  card(t("policy"),pol?fmt(pol[2]):"—","%",meta(uzLast?.[0],"policy"),DATA?.policy?.source),
-  card(w.spread,signed(spread),w.pp,meta(uzLast?.[0],"derived:uzonia_policy_spread"),null)]));
- const structuralSec=section(w.structural,[
-  card(w.certified,slLatest?fmt(slLatest.value_trillion_uzs):"—",w.trln,
+ const largeMove=(DATA?.commentary?.items||[]).find(i=>i.id==="large_move");
+ if(largeMove){const box=el("div",undefined,"p6-flag home-alert");
+  box.dataset.largeMove="1";
+  box.append(el("strong",w.largeMove+" · "),el("span",localBackendText(largeMove.text)));
+  nodes.push(box)}
+ const suppressed=[...new Set((DATA?.forecast_publication?.forecasts||[])
+  .filter(f=>String(f.status||"").startsWith("suppressed"))
+  .map(f=>compName(f)))];
+ if(suppressed.length){const box=el("div",undefined,"p6-flag home-alert");
+  box.dataset.forecastWithheld="1";
+  box.append(el("span",w.forecastWithheld.replace("%1%",suppressed.join(", "))));
+  nodes.push(box)}
+
+ /* Six headline numbers; the official quarterly average leads. */
+ const headSec=section(null),grid=el("div",undefined,"home-grid");
+ grid.append(
+  card(w.officialQ,rq?fmt(rq.official_benchmark_trillion_uzs):"—",w.trln,
+   [rq?.quarter,rq?w.recon+": "+(w.reconStatus[rq.status]||plainMethod(rq.status)):null]
+    .filter(Boolean).join(" · "),rq?.official_source,true),
+  card("UZONIA",uzLast?fmt(uzLast[1]):"—","%",
+   meta(uzLast?.[0],"uzonia/daily:rate"),src("uzonia/daily:rate")),
+  card(t("policy"),pol?fmt(pol[2]):"—","%",
+   meta(uzLast?.[0],"policy"),DATA?.policy?.source),
+  card(w.spread,signed(spread),w.pp,
+   meta(uzLast?.[0],"derived:uzonia_policy_spread"),null),
+  card(w.claimsDep,bank?.claims_to_deposits!=null?fmt(bank.claims_to_deposits)+"×":"—","",
+   bank?[bank.date,w.claimsNote].join(" · "):null,bank?.source),
+  card(w.sparseCertified,slLatest?fmt(slLatest.value_trillion_uzs):"—",w.trln,
    [meta(slLatest?.date,"derived:structural_liquidity"),
     slCov?w.coverage+": "+slCov.numeric+"/"+slCov.observations+" "+w.days:null,
-    slCov&&slLatest&&slCov.last>slLatest.date?slCov.last+": "+w.unavailableOn:null].filter(Boolean).join(" · "),
-   sl?.method_source),
-  card(w.officialQ,rq?fmt(rq.official_benchmark_trillion_uzs):"—",w.trln,
-   [rq?.quarter,rq&&rqPrev?w.changeQ+": "+signed(rq.official_benchmark_trillion_uzs-rqPrev.official_benchmark_trillion_uzs):null,
-    rq?w.recon+": "+(w.reconStatus[rq.status]||rq.status):null].filter(Boolean).join(" · "),rq?.official_source),
-  card(w.excess,excess?fmt(excess[1]/1000):"—",w.trln,meta(excess?.[0],"aggregate_liquidity/daily:reserve_deviation"),
-   src("aggregate_liquidity/daily:reserve_deviation")),
-  card((regimeText[lang]||regimeText.uz).latest,
-   DATA?.liquidity_regimes?.summary?.latest_quarter_regime?regimeLabel(DATA.liquidity_regimes.summary.latest_quarter_regime):"—","",
-   DATA?.liquidity_regimes?.summary?.latest_quarter||null,null)],
-  sl?.formula?"L = C − R + A − P":null,[2,w.toLiquidity]);
- nodes.push(structuralSec);
- if(sl?.points?.length){const hero=el("div",undefined,"home-hero");structuralSec.insertBefore(hero,structuralSec.querySelector(".home-note"));
-  dynChart(hero,{id:"home-structural",title:w.structural,filename:"LiquidityWatch-structural-liquidity",defaultPreset:"1Y",series:[
-   {key:"certified",label:w.certified,unit:w.trln,source:sl.method_source,points:sl.points.map(p=>[p[0],p[1]==null?null:p[1]/1000])},
-   {key:"excess",label:w.excess,unit:w.trln,defaultOff:true,source:src("aggregate_liquidity/daily:reserve_deviation"),points:pts("aggregate_liquidity/daily:reserve_deviation").map(p=>[p[0],p[1]/1000])}]});}
- nodes.push(section(w.momentum,[
-  card(w.dL,pair?signed(pair.change_trillion_uzs):"—",w.trln,
-   pair?pair.start_date+" → "+pair.end_date:null,null),
-  card(w.uzonia30,uzLast&&uzPrev?signed(uzLast[1]-uzPrev[1]):"—",w.pp,
-   uzLast&&uzPrev?uzPrev[0]+" → "+uzLast[0]:null,src("uzonia/daily:rate")),
-  card(w.turnover,tLast?fmt(totals.get(tLast).sum):"—",w.bn,
-   tLast?[tLast,totals.get(tLast).cells+"/8 "+w.cells,
-    tMedian!=null?w.median20+": "+fmt(tMedian):null].join(" · "):null,null),
-  card(w.concBorrow,conc?fmt(conc.borrow_top3):"—","%",meta(conc?.quarter,"review:concentration_borrow_top3:quarterly_average_share"),conc?.source),
-  card(w.concLend,conc?fmt(conc.lend_top3):"—","%",meta(conc?.quarter,"review:concentration_lend_top3:quarterly_average_share"),conc?.source)],
-  w.turnoverNote));
- const param=id=>(DATA?.autonomous_factors?.observations||[]).filter(o=>o.factor===id).at(-1);
- const rNC=param("reserve_ratio_national_currency"),rFX=param("reserve_ratio_foreign_currency"),rAvg=param("reserve_averaging_ratio");
- nodes.push(section(w.stance,[
-  card(w.reserveNC,rNC?fmt(rNC.value):"—","%",rNC?w.since+" "+rNC.period:null,rNC?.source),
-  card(w.reserveFX,rFX?fmt(rFX.value):"—","%",rFX?w.since+" "+rFX.period:null,rFX?.source),
-  card(w.averaging,rAvg?fmt(rAvg.value):"—","",rAvg?w.since+" "+rAvg.period:null,rAvg?.source),
-  card(w.absorption,absorption?fmt(absorption[1]/1000):"—",w.trln,meta(absorption?.[0],"aggregate_liquidity/daily:absorption"),
-   src("aggregate_liquidity/daily:absorption")),
-  card(w.provision,provisionBlank?"—":provision?fmt(provision[1]/1000):"—",w.trln,
-   [provisionBlank?provisionAll.at(-1)[0]+": "+w.unavailableOn:null,
-    provision?w.lastNumeric+": "+provision[0]+" · "+fmt(provision[1]/1000)+" "+w.trln:null].filter(Boolean).join(" · "),
-   src("aggregate_liquidity/daily:provision"))],
-  w.corridor));
- const p5=DATA?.programme5,corrL=p5?.corridor?.latest,real=p5?.real_policy_rate,bank=p5?.bank_depth;
- if(p5){const stanceCards=[
-   card(w.corridorCard,corrL?fmt(corrL.floor_percent)+"–"+fmt(corrL.ceiling_percent):"—","%",
-    corrL?[corrL.date,w.floorCeiling,w.position+": "+fmt(corrL.position)].join(" · "):null,p5.corridor?.source),
-   card(w.cpi,real?.inflation_yoy_percent!=null?fmt(real.inflation_yoy_percent):"—","%",
-    real?.month||null,real?.source),
-   card(w.realRate,real?.real_policy_rate_pp!=null?signed(real.real_policy_rate_pp):"—",w.pp,
-    real?.month||null,real?.source),
-   card(w.claimsDep,bank?.claims_to_deposits!=null?fmt(bank.claims_to_deposits)+"×":"—","",
-    bank?[bank.date,w.claimsNote,w.yoy+": "+signed(bank.claims_yoy_percent)+"% / "+signed(bank.deposits_yoy_percent)+"%"].join(" · "):null,bank?.source)];
-  const stanceSec=nodes.at(-1),grid=stanceSec.querySelector(".home-grid");
-  if(grid)grid.append(...stanceCards)}
- nodes.push(section(w.drivers,[
-  card(w.identified,acc?signed(acc.identified_total_trillion_uzs):"—",w.trln,dq?.quarter,null),
-  card(w.residual,acc?signed(acc.residual_vs_average_change_trillion_uzs):"—",w.trln,dq?.quarter,null),
-  card(w.completeness,acc?acc.completeness.named_signed_factors_present+"/"+acc.completeness.named_signed_factors_expected:"—",w.named,
-   acc?dq?.quarter||"":null,null)],
-  w.driversNote,[2,w.toLiquidity]));
- const interp=p5?.interpretation?.claims||[];
- if(interp.length){const sec=section(w.interpretation,null,w.interpNote,[6,w.toReports]);
-  const ul=el("ul",undefined,"home-interp");
-  for(const c of interp)ul.append(el("li",p6Local(c.text)));
-  sec.insertBefore(ul,sec.querySelector(".home-note"));nodes.push(sec)}
+    slCov&&slLatest&&slCov.last>slLatest.date?slCov.last+": "+w.unavailableOn:null,
+    condValue!=null?w.conditionalBound.replace("%1%",condDate).replace("%2%",fmt(condValue)):null]
+    .filter(Boolean).join(" · "),sl?.method_source));
+ headSec.append(grid);nodes.push(headSec);
 
- const p6=DATA?.programme6;
- if(p6){const w6=lang.startsWith("uz")?uzScript(p6Text.uz,lang):(p6Text[lang]||p6Text.en);
-  const dimLabel={level:w6.level,momentum:w6.momentum,price:w6.price,distribution:w6.distribution,effectiveness:w6.effectiveness,outlook:w6.outlook};
-  nodes.push(section(w6.dimensions,(p6.dimensions||[]).map(d=>
-   card(dimLabel[d.id]||d.id,d.value==null?"—":fmt(d.value),(w6.units&&w6.units[d.unit])||d.unit||"",[d.period,(w6.dimBasis&&w6.dimBasis[d.id])||d.basis].filter(Boolean).join(" · "),null))));
-  const divSec=section(w6.divergences,null,null,[6,w.toReports]);
-  for(const d of p6.divergences||[]){const box=el("div",undefined,"p6-flag");box.dataset.divergence=d.id;box.dataset.status=d.status;
-   box.append(el("strong",(d.status==="flagged"?w6.flagged:d.status==="indeterminate"?w6.indeterminate:w6.notFlagged)+" · "));
-   box.append(el("span",p6Local(d.text)));
-   const ev=d.evidence||{};
-   const evL=(w6.evLabels&&w6.evLabels[d.id])||[ev.series_a,ev.series_b];
-   const sens=v=>v==="flagged"?w6.flagged:v==="indeterminate"?w6.indeterminate:v==="not_flagged"?w6.notFlagged:(v||"—");
-   box.append(el("small",[evL[0]+": "+(ev.value_a??"—")+" ("+(ev.period_a||"—")+")",
-    evL[1]+": "+(ev.value_b??"—")+" ("+(ev.period_b||"—")+")",
-    Object.entries(d.thresholds||{}).map(([k,v])=>((w6.thresholdLabels&&w6.thresholdLabels[k])||k.replaceAll("_"," "))+": "+v).join(", "),
-    "½×: "+sens(d.sensitivity?.half_thresholds)+" · 2×: "+sens(d.sensitivity?.double_thresholds)].join(" · ")));
-   divSec.insertBefore(box,divSec.querySelector(".home-link"))}
-  nodes.push(divSec);
-  const cycSec=section(w6.cycles,null,w6.noComposite,[6,w.toReports]);
-  const grid=el("div",undefined,"p6-cycles");
-  for(const c of p6.cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=c.id;
-   box.append(el("h3",p6Local(c.names)));
-   box.append(el("strong",c.latest==null?"—":fmt(c.latest)+" "+((w6.units&&w6.units[c.unit])||c.unit||"")));
-   box.append(el("small",[(w6.status[c.status]||c.status),c.period,
-    c.momentum==null?null:w6.momentum+": "+signed(c.momentum)].filter(Boolean).join(" · ")));
-   const pts=(c.points||[]).filter(p=>p[1]!=null);
-   if(pts.length>1){const vals=pts.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals),rg=(hi-lo)||1;
-    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    svg.setAttribute("viewBox","0 0 100 30");svg.setAttribute("role","img");
-    svg.setAttribute("aria-label",p6Local(c.names));
-    const line=document.createElementNS("http://www.w3.org/2000/svg","polyline");
-    line.setAttribute("fill","none");line.setAttribute("stroke","#116c68");line.setAttribute("stroke-width","1.6");
-    line.setAttribute("points",pts.map((p,i)=>(i/(pts.length-1)*100).toFixed(1)+","+(28-(p[1]-lo)/rg*26).toFixed(1)).join(" "));
-    svg.append(line);box.append(svg)}
-   box.append(el("small",c.missing_input?w6.unavailable+": "+((w6.cycleMissing&&w6.cycleMissing[c.id])||c.missing_input):((w6.cycleMethod&&w6.cycleMethod[c.id])||c.method)));
-   grid.append(box)}
-  for(const u of p6.unavailable_cycles||[]){const box=el("div",undefined,"p6-cycle");box.dataset.cycle=u.id;
-   box.append(el("h3",(w6.unavailNames&&w6.unavailNames[u.id])||u.id.replaceAll("_"," ")),el("strong","—"),
-    el("small",w6.unavailable+": "+((w6.unavailMissing&&w6.unavailMissing[u.id])||u.missing_input)));grid.append(box)}
-  cycSec.insertBefore(grid,cycSec.querySelector(".home-note"));nodes.push(cycSec)}
- const hist=section(w.history,null,null,[3,lt.entries[1]]);
- if(recon.length){const tw=el("div",undefined,"home-table"),tb=el("table");
-  const th=el("tr");[w.quarter,w.benchmark,w.recon].forEach(x=>th.append(el("th",x)));tb.append(th);
-  for(const q of recon){const tr=el("tr");
-   tr.append(el("td",q.quarter),el("td",fmt(q.official_benchmark_trillion_uzs)),
-    el("td",w.reconStatus[q.status]||q.status));tb.append(tr)}
-  tw.append(tb);hist.insertBefore(tw,hist.querySelector(".home-link"))}
- nodes.push(hist);
- const feasSum=DATA?.forecast_feasibility?.summary;
- const pub=DATA?.forecast_publication;
- if(pub?.forecasts?.some(f=>f.status==="published")){
-  const cards=pub.forecasts.filter(f=>f.status==="published").map(f=>
-   card(compName(f)+" · "+f.horizon,fmt(f.central),compUnit(f.unit),
-    f.origin+" → "+f.estimated_target_date+" · 80%: "+fmt(f.bands["80"].low)+" – "+fmt(f.bands["80"].high),null));
-  nodes.push(section(w.outlook,cards,publicationW().intro,[8,lt.groups[4]]));
- }else{
-  nodes.push(section(w.outlook,null,w.outlookText+(feasSum?" ("+feasSum.targets+" · "+feasSum.go_research+"/"+feasSum.conditional_research+"/"+feasSum.no_go+")":""),[8,lt.groups[4]]));
- }
- nodes.push(section(w.quality,[
-  card(w.indicators,regSum?fmt(regSum.indicators):"—","",
-   Object.entries(byStatus).map(([k,v])=>(freshnessText[lang]?.statuses?.[k]||k)+": "+v).join(" · ")||null,null),
-  card(w.dailyThrough,dailyThrough||"—","",samples?samples+" "+w.samples:null,null),
-  card(w.generated,DATA?.release?.generated_at?DATA.release.generated_at.slice(0,10):"—","",
-   DATA?.commentary?.as_of||null,null)],
-  (DATA?.commentary?.items||[]).slice(0,3).map(i=>i.text?.[lang.startsWith("uz")?"uz":lang]||i.text?.en).filter(Boolean).join(" ")||null,[7,w.toMethods]));
+ /* The one home chart: UZONIA inside its corridor, bounds in the scale. */
+ const chartSec=section(w.corridorChart);
+ const mount=el("div");chartSec.append(mount);
+ nodes.push(chartSec);
+ const firstUz=uz[0]?.[0]||"";
+ const clip=points=>(points||[]).filter(x=>x[0]>=firstUz);
+ const polSeries=policySeries();
+ dynChart(mount,{id:"home-corridor",title:w.corridorChart,
+  filename:"LiquidityWatch-UZONIA-corridor",defaultPreset:"1Y",
+  breaks:breakMarks("policy"),
+  series:[
+   {key:"rate",label:"UZONIA",unit:"%",source:src("uzonia/daily:rate"),
+    points:DATA?.series?.["uzonia/daily:rate"]?.points||[]},
+   {key:"rate_30",label:t("monthly"),unit:"%",defaultOff:true,
+    source:src("uzonia/daily:rate_30d"),
+    points:DATA?.series?.["uzonia/daily:rate_30d"]?.points||[]},
+   ...(polSeries[0]?[{...polSeries[0],key:"policy",dash:true,color:"#725a99",
+     points:clip(polSeries[0].points)}]:[]),
+   ...polSeries.slice(1).map((x,i)=>({...x,key:i?"ceiling":"floor",
+     color:i?"#a23c50":"#168071",points:clip(x.points)}))]});
+ chartSec.append(el("p",w.corridorCaption,"home-note"));
+
+ /* Three interpretation sentences, no repeated headline figures. */
+ const interpSec=section(w.interpretation);
+ const ul=el("ul",undefined,"home-interp");
+ const fundingCalm=spread!=null&&spread<0&&bank
+  &&bank.deposits_yoy_percent>bank.claims_yoy_percent
+  &&bank.claims_to_deposits<bank.claims_to_deposits_year_ago;
+ ul.append(
+  el("li",officialChange!=null
+   ?w.interpLiquidity.replace("%1%",signed(officialChange))
+   :w.interpLiquidityGeneric),
+  el("li",fundingCalm?w.interpFunding:w.interpFundingGeneric),
+  el("li",w.interpCaution));
+ interpSec.append(ul);nodes.push(interpSec);
+
+ const links=el("div",undefined,"entries");
+ for(const[tabId,label]of[[2,w.toLiquidity],[6,w.toReports],[8,w.toResearch],[7,w.toMethods]]){
+  const b=el("button",label);b.type="button";b.onclick=()=>goTab(tabId);links.append(b)}
+ nodes.push(links);
  land.replaceChildren(...nodes);
 }
+
 const dynText={
 uz:{chart:"Dinamik grafik",from:"Boshlanish",to:"Tugash",all:"Barchasi",csv:"Grafik CSV",png:"Grafik PNG",policyNote:"Asosiy stavka va ±2 f.b. koridor chegaralari ko‘rsatilgan (2021-08-01 dan).",right:"o‘ng o‘q",hint:"Grafik ustiga olib boring: aniq qiymatlar ko‘rinadi.",breaks:"Institutsional o‘zgarishlar",fullscreen:"To‘liq ekran"},
 en:{chart:"Dynamic chart",from:"From",to:"To",all:"All",csv:"Chart CSV",png:"Chart PNG",policyNote:"Policy-rate line and ±2 pp corridor bounds shown (from 2021-08-01).",right:"right axis",hint:"Hover or touch the chart for exact values.",breaks:"Institutional breaks",fullscreen:"Full screen"},
@@ -2319,10 +2487,11 @@ function dynChart(mount,opts){
  paint();return{canvas,paint,filtered};
 }
 function dynSeriesFor(){
- const unit=t("unit"),pol=()=>{const p=policySeries()[0];return{...p,key:"policy",dash:true,color:"#983649"}};
+ const unit=t("unit"),pol=()=>{const p=policySeries()[0];return{...p,key:"policy",dash:true,color:"#725a99"}},
+ corridor=()=>policySeries().slice(1).map((x,i)=>({...x,key:i?"ceiling":"floor",color:i?"#a23c50":"#168071"}));
  if(tab===0){const base=[{...series("uzonia/daily:rate","rates","%"),key:"rate"},
    ...["7","30","90","180"].map((x,i)=>({...series("uzonia/daily:rate_"+x+"d",["weekly","monthly","quarter","semiannual"][i],"%"),key:"rate_"+x,defaultOff:!(choice===0&&x==="30")})),
-   {...series("uzonia/daily:index","index",""),key:"index",axis:1,defaultOff:choice!==1},{...pol(),defaultOff:choice===1}];
+   {...series("uzonia/daily:index","index",""),key:"index",axis:1,defaultOff:choice!==1},{...pol(),defaultOff:choice===1},...corridor().map(x=>({...x,defaultOff:choice===1}))];
   if(choice===1)base[0].defaultOff=false;return{id:"home-"+choice,breaks:breakMarks("policy"),series:base,note:(dynText[lang]||dynText.uz).policyNote,filename:"LiquidityWatch-UZONIA"}}
  if(tab===1){const id=choice===0?"interbank_deposits":"interbank_repo",other=choice===0?"interbank_repo":"interbank_deposits";
   return{id:"market-"+choice,filename:"LiquidityWatch-interbank",series:[
@@ -2343,7 +2512,15 @@ E("nav").replaceChildren(...lt.groups.map((x,i)=>{let b=el("button",x);b.role="t
 const sub=E("subnav"),g=GROUPS[grp];
 if(g.sub){sub.hidden=false;sub.replaceChildren(...g.tabs.map((ti,i)=>{let b=el("button",lt.sub[g.sub][i]);b.setAttribute("aria-pressed",ti===tab);b.onclick=()=>goTab(ti);return b}))}else{sub.hidden=true;sub.replaceChildren()}
 const land=E("landing");
-if(tab===0){land.hidden=false;renderHome(land,lt)}else{land.hidden=true;land.replaceChildren()}E("research").hidden=tab!==8;if(tab!==8)E("research").replaceChildren();E("methods").hidden=tab!==7;if(tab!==7)E("methods").replaceChildren();E("reports").hidden=tab!==6;if(tab!==6)E("reports").replaceChildren();const structure=tab===1&&choice===2;E("marketView").hidden=!structure;if(!structure)E("marketView").replaceChildren();const flowing=tab===2&&choice===2;E("flow").hidden=!flowing;if(!flowing)E("flow").replaceChildren();const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=tab===8||tab===7||tab===6||structure||flowing||comparing||tab===5;E("transmission").hidden=tab!==5;if(tab!==5)E("transmission").replaceChildren();E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4||tab===0;if(tab===8){E("standardPanels").hidden=E("kpis").hidden=true;renderResearch();return}if(tab===7){E("standardPanels").hidden=E("kpis").hidden=true;methods();return}if(tab===6){E("standardPanels").hidden=E("kpis").hidden=true;renderReports();return}if(tab===5){E("standardPanels").hidden=E("kpis").hidden=true;renderTransmission();return}if(tab===4){renderRings();return}
+if(tab===0){land.hidden=false;renderHome(land,lt);
+ E("research").hidden=E("methods").hidden=E("reports").hidden=true;
+ E("marketView").hidden=E("flow").hidden=E("transmission").hidden=E("explore").hidden=true;
+ E("ringPanel").hidden=true;E("standardPanels").hidden=true;E("kpis").hidden=true;
+ E("subnav").hidden=true;E("choices").replaceChildren();
+ E("range").parentElement.hidden=true;
+ if(DATA?.commentary?.as_of)E("coverage").textContent=(homeText[lang]||homeText.uz).dailyThrough+": "+DATA.commentary.as_of;
+ releaseFooter();return}
+land.hidden=true;land.replaceChildren();E("research").hidden=tab!==8;if(tab!==8)E("research").replaceChildren();E("methods").hidden=tab!==7;if(tab!==7)E("methods").replaceChildren();E("reports").hidden=tab!==6;if(tab!==6)E("reports").replaceChildren();const structure=tab===1&&choice===2;E("marketView").hidden=!structure;if(!structure)E("marketView").replaceChildren();const flowing=tab===2&&choice===2;E("flow").hidden=!flowing;if(!flowing)E("flow").replaceChildren();const comparing=tab===3&&choice===3;E("explore").hidden=!comparing;E("range").parentElement.hidden=tab===8||tab===7||tab===6||structure||flowing||comparing||tab===5;E("transmission").hidden=tab!==5;if(tab!==5)E("transmission").replaceChildren();E("ringPanel").hidden=tab!==4;E("standardPanels").hidden=tab===4;E("kpis").hidden=tab===4||tab===0;if(tab===8){E("standardPanels").hidden=E("kpis").hidden=true;renderResearch();return}if(tab===7){E("standardPanels").hidden=E("kpis").hidden=true;methods();return}if(tab===6){E("standardPanels").hidden=E("kpis").hidden=true;renderReports();return}if(tab===5){E("standardPanels").hidden=E("kpis").hidden=true;renderTransmission();return}if(tab===4){renderRings();return}
 if(tab===3&&choice===2&&DATA?.policy?.disputed?.length)E("note").textContent=t("note")+" "+t("conflict");
 E("choices").replaceChildren(...options().map((k,i)=>{let b=el("button",t(k));b.setAttribute("aria-pressed",i===choice);b.onclick=()=>{choice=i;range=tab===3?"all":"90";render()};return b}));E("chartTitle").textContent=t(options()[choice]);
 if(structure){E("standardPanels").hidden=E("kpis").hidden=true;marketView();return}if(flowing){E("standardPanels").hidden=E("kpis").hidden=true;circulation();return}if(comparing){E("standardPanels").hidden=true;E("kpis").hidden=true;comparePeriods();const back=el("button","← "+t("historical"));back.onclick=()=>{choice=0;render()};E("explore").before(back);back.id="backExplore";return}const dyn=dynSeriesFor(),ss=dyn.series,dates=ss.flatMap(x=>x.points.map(p=>p[0])).sort();

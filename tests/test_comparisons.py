@@ -3,7 +3,7 @@ import unittest
 
 from liquiditywatch.comparisons import (
     build_comparisons, catalogue, compare, extract,
-    validate_comparisons)
+    policy_change_months, validate_comparisons)
 
 
 def fixture():
@@ -233,6 +233,37 @@ class CatalogueTest(unittest.TestCase):
         # Seven-quarter review layer: no coefficient below n=8.
         self.assertTrue(all(p["pearson"] is None
                             for p in quarterly["pairs"]))
+
+    def test_policy_change_months_constant_policy(self):
+        data, research = fixture()
+        # Policy flat at 14% through 2024; deposit rate Jan-Dec.
+        # Changes exist Feb-Dec for both series, none nonzero.
+        expected = {"matched_n": 11, "nonzero_n": 0,
+                    "first": "2024-02", "last": "2024-12"}
+        self.assertEqual(policy_change_months(data, research),
+                         expected)
+        comparisons = build_comparisons(data, research)
+        self.assertEqual(
+            comparisons["summary"]["policy_change_months"], expected)
+        entry = next(e for e in comparisons["series"]
+                     if e["id"] == "derived:policy_monthly_mean")
+        self.assertEqual(entry["policy_change_months"], expected)
+        self.assertTrue(validate_comparisons(
+            comparisons, data, research))
+
+    def test_policy_change_months_counts_nonzero(self):
+        data, research = fixture()
+        data["policy"]["intervals"] = [
+            ["2024-01-01", "2024-06-30", 14.0],
+            ["2024-07-01", "2024-12-31", 15.0]]
+        result = policy_change_months(data, research)
+        self.assertEqual(result["matched_n"], 11)
+        self.assertEqual(result["nonzero_n"], 1)  # July step only
+        comparisons = build_comparisons(data, research)
+        self.assertEqual(
+            comparisons["summary"]["policy_change_months"], result)
+        self.assertTrue(validate_comparisons(
+            comparisons, data, research))
 
     def test_tamper_and_regression_rejected(self):
         data, research = fixture()

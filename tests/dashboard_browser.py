@@ -27,19 +27,19 @@ with tempfile.TemporaryDirectory() as td:
         errors=[]
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(out.as_uri())
-        # Dynamic chart: series toggles, presets, hover tooltip, shown-data CSV
-        assert page.locator("#dynControls .dyn-chip").count()>=6
-        assert page.locator('#dynControls button[data-preset="1Y"]').count()==1
-        page.locator('#dynControls input[data-series="index"]').check()
-        page.locator('#dynControls button[data-preset="all"]').click()
-        page.locator("#plot").scroll_into_view_if_needed()
-        box=page.locator("#plot").bounding_box()
+        # Home: one working corridor chart, toggles, presets, tooltip, CSV
+        assert page.locator("#landing .dyn-chip").count()>=3
+        assert page.locator('#landing button[data-preset="1Y"]').count()==1
+        page.locator('#landing input[data-series="rate_30"]').check()
+        page.locator('#landing button[data-preset="all"]').click()
+        page.locator("#landing canvas").scroll_into_view_if_needed()
+        box=page.locator("#landing canvas").bounding_box()
         page.mouse.move(box["x"]+box["width"]*0.5,box["y"]+40)
         page.wait_for_timeout(200)
         assert page.locator(".dyn-tip:visible").count()>=1
         assert "2026" in page.locator(".dyn-tip:visible").first.inner_text()
         with page.expect_download() as dl:
-            page.locator("#dynControls button").filter(has_text="CSV").click()
+            page.locator("#landing button").filter(has_text="CSV").click()
         assert dl.value.suggested_filename.endswith(".csv")
         assert "UZONIA" in open(dl.value.path(),encoding="utf-8").readline()
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
@@ -49,6 +49,9 @@ with tempfile.TemporaryDirectory() as td:
                 for j in range(page.locator("#choices button").count()):
                     page.locator("#choices button").nth(j).click()
                     assert page.locator("#plot").evaluate("(c)=>c.width>0 && c.height>0")
+                if i==0:
+                    assert page.locator("#landing canvas").evaluate(
+                        "(c)=>c.width>0 && c.height>0")
         page.locator("nav button").nth(1).click()
         page.locator("#subnav button").nth(1).click()
         assert page.locator("#rings .donut").count()==2
@@ -61,17 +64,23 @@ with tempfile.TemporaryDirectory() as td:
                 expected = page.evaluate("v=>fmt(v)+'%'", record[key])
                 expect(page.locator("#rings .donut strong").nth(i)).to_have_text(expected)
         page.locator("nav button").nth(0).click()
-        assert page.locator("#table tr").count()==3
-        # B15: analytical homepage hierarchy, generic KPI row hidden on Home
-        assert page.locator("#landing .home-sec").count()==8
+        # Slim home: 6 headline numbers, one chart, 3 interpretation
+        # sentences; detail lives on inner pages, KPI row hidden.
+        assert page.locator("#landing .home-sec").count()==3
+        assert page.locator("#landing .home-card").count()==6
+        assert page.locator("#landing canvas").count()==1
+        assert page.locator("#landing .home-interp li").count()==3
         assert page.locator("#kpis").is_hidden()
+        assert page.locator("#standardPanels").is_hidden()
         page.locator("#lang").select_option("en"); page.wait_for_timeout(200)
         home_text=page.locator("#landing").inner_text()
-        for text in ("Current conditions","Structural liquidity",
-                     "Momentum and funding pressure","Policy stance","Drivers",
-                     "Outlook","No forecast published",
-                     "Data quality and freshness"):
+        for text in ("Official quarterly average","UZONIA",
+                     "UZONIA and the interest-rate corridor",
+                     "standing facilities","Economic interpretation",
+                     "Daily structural liquidity (certified, sparse series)"):
             assert text in home_text, text
+        import re as _re
+        assert not _re.search(r"\bB\d{2}\b",home_text), home_text
         for lang in ("ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang); page.wait_for_timeout(200)
             assert page.locator("#landing .home-sec h2").first.inner_text().strip()
@@ -81,9 +90,14 @@ with tempfile.TemporaryDirectory() as td:
         data["structural_breaks"]=build_structural_breaks()
         data["commentary"]=build_commentary(data)
         data["release"]={"generated_at":"2026-12-25T00:00:00+00:00"}
+        data["programme5"]={"corridor":{"width_pp":2.0,
+            "effective_from":"2021-08-01","source":"https://cbu.uz/"}}
         out2=Path(td)/"breaks.html"; render_data(data,out2)
         page.goto(out2.as_uri()); page.wait_for_timeout(400)
-        toggle=page.locator("#dynControls button").filter(has_text="Institutsional")
+        # Corridor bounds shown by default, inside the chart scale
+        assert page.locator('#landing input[data-series="floor"]').is_checked()
+        assert page.locator('#landing input[data-series="ceiling"]').is_checked()
+        toggle=page.locator("#landing button").filter(has_text="Institutsional")
         assert toggle.count()==1
         toggle.first.click(); page.wait_for_timeout(150)
         assert toggle.first.get_attribute("aria-pressed")=="false"
@@ -309,9 +323,12 @@ with tempfile.TemporaryDirectory() as td:
         data["programme6"]=build_programme6(data)
         out5=Path(td)/"programme6.html"; render_data(data,out5)
         page.goto(out5.as_uri()); page.wait_for_timeout(400)
+        assert page.locator("[data-divergence]").count()==0
+        page.evaluate("goTab(6)"); page.wait_for_timeout(400)
         assert page.locator("[data-divergence]").count()==6
         assert page.locator("[data-cycle]").count()>=12
-        page.evaluate("goTab(6)"); page.wait_for_timeout(400)
+        div_text=page.locator("[data-divergence]").first.text_content()
+        assert "½" not in div_text and "2×" not in div_text, div_text
         assert page.locator("#briefPanel").count()==1
         assert page.locator("#briefArchive").count()==1
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):

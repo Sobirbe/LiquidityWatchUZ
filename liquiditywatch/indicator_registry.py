@@ -29,7 +29,8 @@ BASIS = "operational_threshold_not_official_deadline"
 
 # Names copied from the dashboard's existing uz/en/ru dictionaries; review
 # and derived names come from the central dictionary (liquiditywatch.i18n,
-# B19).  Uzbek Cyrillic and latest Latin are generated in the dashboard
+# central dictionary).  Uzbek Cyrillic and latest Latin are
+# generated in the dashboard
 # from `uz` by its script converter; they are not separately invented.
 NAMES = {
     "uzonia/daily:rate": ("UZONIA", "UZONIA", "UZONIA"),
@@ -115,7 +116,7 @@ LAG_RULES = {
 
 REVISION_POLICIES = {
     "daily": "Full-history export re-imported each release; conflicting duplicates quarantined, blanks preserved as missing.",
-    "monthly_bulletin": "Revision-preserving reconciliation (B03): newer edition precedence, same-edition conflicts quarantined, missing periods preserved, rounding-compatible print retained.",
+    "monthly_bulletin": "Revision-preserving reconciliation: newer edition precedence, same-edition conflicts quarantined, missing periods preserved, rounding-compatible print retained.",
     "quarterly_review": "Each review edition stored by hash with page evidence; conflicting extracted values quarantined; missing narrative fields unavailable, never zero.",
     "concentration_csv": "Reviewed source-linked CSV; changes require explicit review against the cited CBU review page.",
     "policy": "Workbook reconciled with bulletin; disputed spans quarantined from the published intervals.",
@@ -701,8 +702,8 @@ def build_registry(data, meta, research=None, today=None):
                 "coverage, current-origin age, definition/regime "
                 "breaks, seasonality, stationarity, publication lag "
                 "and leakage. No forecast is published; published "
-                "forecasts stay no-go until B25 backtesting and B26 "
-                "interval validation. Certified daily structural "
+                "forecasts stay unpublished until backtesting and "
+                "interval validation pass. Certified daily structural "
                 "liquidity is no-go while blank provision collapses "
                 "coverage; quarterly targets are no-go at seven "
                 "quarters; monthly stocks are historical-diagnostic "
@@ -743,8 +744,9 @@ def build_registry(data, meta, research=None, today=None):
                 "SES, AR(1)) with preliminary expanding-window "
                 "rolling-origin diagnostics (MAE/RMSE/MASE/bias/"
                 "directional accuracy, per-row origin counts) for "
-                "B22 go/conditional targets only. Not an official "
-                "forecast and not the B25 backtest; no current-origin "
+                "targets approved or conditional for forecast "
+                "research only. Not an official forecast and not "
+                "the selection backtest; no current-origin "
                 "future values are published, and diagnostics are "
                 "pseudo-real-time on final revised data."),
             rule="daily", age=0,
@@ -783,8 +785,9 @@ def build_registry(data, meta, research=None, today=None):
             unit="model specification / verdict",
             measure_type="derived_model_specifications",
             definition=(
-                "Experimental advanced-model specifications for B22 "
-                "go/conditional targets only: ARIMA(p,d,0) and "
+                "Experimental advanced-model specifications for "
+                "targets approved or conditional for forecast "
+                "research only: ARIMA(p,d,0) and "
                 "seasonal-AR by BIC, direct ridge ARDL/dynamic "
                 "regression with lagged origin-known predictors, "
                 "VAR(1) in differences with BVAR-style shrinkage for "
@@ -794,8 +797,9 @@ def build_registry(data, meta, research=None, today=None):
                 "rejected (small samples with breaks, no "
                 "out-of-sample justification). No current-origin "
                 "future values are published; model-vs-benchmark "
-                "selection is the B25 backtest and a published "
-                "forecast stays no-go until B26."),
+                "selection is decided by backtesting and a "
+                "published forecast stays unpublished until "
+                "interval validation passes."),
             rule="daily", age=0,
             latest=(data.get("forecast_feasibility") or {}).get("asof"),
             retrieval=retrieval,
@@ -814,7 +818,7 @@ def build_registry(data, meta, research=None, today=None):
             publisher="LiquidityWatch UZ (derived from CBU inputs)",
             explicit_status="under_review",
             reason=("experimental specifications; no forecast "
-                    "values, selection deferred to B25 backtest"),
+                    "values, selection deferred to backtesting"),
         ))
 
     backtest = data.get("forecast_backtest")
@@ -834,8 +838,9 @@ def build_registry(data, meta, research=None, today=None):
             measure_type="derived_backtest_diagnostics",
             definition=(
                 "Chronological expanding-window rolling-origin "
-                "backtest of B23 benchmarks and B24 advanced models "
-                "for B22 go/conditional targets: MAE/RMSE/MASE/"
+                "backtest of benchmarks and advanced models for "
+                "targets approved or conditional for forecast "
+                "research: MAE/RMSE/MASE/"
                 "bias/directional accuracy and conformal interval "
                 "coverage from past errors known by each origin, "
                 "Diebold-Mariano and block-bootstrap comparisons "
@@ -847,7 +852,7 @@ def build_registry(data, meta, research=None, today=None):
                 "vintage archive); monthly predictors embargoed "
                 "one month for bulletin lag. No current-origin "
                 "future values are published; publication with "
-                "intervals is decided in B26."),
+                "intervals is decided at publication."),
             rule="daily", age=0,
             latest=(data.get("forecast_feasibility") or {}).get("asof"),
             retrieval=retrieval,
@@ -886,18 +891,19 @@ def build_registry(data, meta, research=None, today=None):
             measure_type="derived_model_projection",
             definition=(
                 "LiquidityWatch model projection, not an official "
-                "CBU statistic or forecast. Only B22 go-research "
-                "cells that passed B25 backtesting with validated "
-                "intervals are published (correspondent balances, "
-                "UZONIA and spread at 7/30 days, benchmark "
-                "retained); conditional complex-model selections "
-                "are research-only and daily structural liquidity "
-                "stays unavailable while blank provision collapses "
-                "coverage. Central values are the chosen benchmark "
-                "at the origin; 50/80/95% bands are conformal "
-                "quantiles of past rolling-origin errors. Stale "
-                "origins and unreliable intervals are suppressed "
-                "under pre-stated rules."),
+                "CBU statistic or forecast. Only cells that "
+                "passed backtesting with validated intervals are "
+                "published (correspondent balances, UZONIA and "
+                "spread at 7/30 days, benchmark retained); "
+                "conditional complex-model selections are "
+                "research-only and daily structural liquidity "
+                "stays unavailable while blank provision "
+                "collapses coverage. Central values are the "
+                "chosen benchmark at the origin; 50/80/95% bands "
+                "are conformal quantiles of past rolling-origin "
+                "errors. Stale origins, unreliable intervals and "
+                "level shifts from the last observation are "
+                "suppressed under pre-stated rules."),
             rule="daily", age=0,
             latest=publication["summary"].get("origin"),
             retrieval=retrieval,
@@ -976,7 +982,7 @@ def build_registry(data, meta, research=None, today=None):
             unit="vintage / realised error",
             measure_type="derived_forecast_operations",
             definition=(
-                "Append-only archive of B26 projection vintages "
+                "Append-only archive of published projection vintages "
                 "with content hashes, realised-error monitoring "
                 "of matured vintages against actual step-th "
                 "published observations, and pre-stated "
@@ -985,7 +991,7 @@ def build_registry(data, meta, research=None, today=None):
                 "matured vintages recommends suppression). "
                 "Refresh runs through the existing release route; "
                 "benchmarks refit each origin and a complex model "
-                "replaces one only via the B25 selection rule. "
+                "replaces one only via the backtest selection rule. "
                 "Stale/degraded vintages are suppressed, never "
                 "republished as current."),
             rule="daily", age=0,
