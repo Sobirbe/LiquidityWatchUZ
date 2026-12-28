@@ -1,22 +1,28 @@
-"""Forecast publication (B26): eligible projections with intervals.
+"""Forecast publication: eligible projections with intervals.
 
-Only B25 ``eligible_for_b26`` cells are published: B22 go-research
-targets whose chosen method (benchmark retained in every genuine
-case) passed interval validation.  Conditional complex-model
-selections stay research-only and are listed as suppressed from the
-headline; daily structural liquidity, provision and quarterly
-targets stay unavailable (B22 no-go) -- never zero-filled.
+Only cells marked eligible after backtesting are published: targets
+approved for forecast research whose chosen method (benchmark
+retained in every genuine case) passed interval validation.
+Conditional complex-model selections stay research-only and are
+listed as suppressed from the headline; daily structural liquidity,
+provision and quarterly targets stay unavailable -- never
+zero-filled.
 
 Central values come from the chosen benchmark fitted on all data up
 to the origin (last published daily observation).  Bands are
-split-conformal style: quantiles of the chosen method's B25
-rolling-origin errors (forecast minus actual, known by the current
-origin), at 50/80/95%.  Suppression rules are stated in advance in
+split-conformal style: quantiles of the chosen method's
+rolling-origin backtest errors (forecast minus actual, known by
+the current origin), at 50/80/95%.  Suppression rules are stated in advance in
 ``SUPPRESSION``: stale origin, too few past errors, 80% coverage
 outside [0.65, 0.95], 50% coverage outside [0.25, 0.75], 80% width
 above six times backtest MAE, or recent-half MAE more than twice
-the earlier half suppress the interval (and, for a stale origin,
-the whole projection).
+the earlier half suppress the interval.  A stale origin suppresses
+the whole projection, and so does a level shift from the last
+observation: the central value more than six times backtest MAE
+away from the last observed value, or outside the 95% band with
+that distance above three times MAE (the last observation has
+moved to a level the model does not describe, so publishing a
+central value far from it would mislead).
 
 Horizons are observation steps (7d = 5, 30d = 21 published daily
 observations).  The estimated target date adds that many Monday-
@@ -41,8 +47,8 @@ SCHEMA = 1
 CLASSIFICATION = "model_projection_not_official"
 DISCLAIMER = (
     "LiquidityWatch model projection, not an official Central Bank "
-    "statistic or forecast. Only B22 go-research targets that passed "
-    "B25 backtesting with validated intervals are published; "
+    "statistic or forecast. Only targets that passed backtesting "
+    "with validated intervals are published; "
     "conditional models are research-only and daily structural "
     "liquidity stays unavailable while blank provision collapses "
     "coverage. Bands are conformal quantiles of past rolling-origin "
@@ -54,10 +60,17 @@ SUPPRESSION = {
     "coverage_50_range": [0.25, 0.75],
     "max_width80_mae_multiple": 6.0,
     "max_recent_half_mae_ratio": 2.0,
-    "rule": ("suppress projection if origin older than 7 calendar "
-             "days at release; suppress interval if past errors "
-             "<30, backtest 80% coverage outside [0.65,0.95], 50% "
-             "coverage outside [0.25,0.75], 80% width >6x MAE, or "
+    "level_shift_max_mae_multiple": 6.0,
+    "level_shift_outside_band_mae_multiple": 3.0,
+    "rule": ("suppress the whole projection if the origin is "
+             "older than 7 calendar days at release, or if the "
+             "central value sits more than 6x backtest MAE from "
+             "the last observed value, or the last observed value "
+             "lies outside the 95% band and that distance exceeds "
+             "3x MAE (level shift from the last observation); "
+             "suppress the interval if past errors <30, backtest "
+             "80% coverage outside [0.65,0.95], 50% coverage "
+             "outside [0.25,0.75], 80% width >6x MAE, or "
              "recent-half MAE >2x earlier half"),
 }
 STEP_LABELS = {h["label"]: h for h in HORIZONS["daily"]}
@@ -112,6 +125,40 @@ def _interval_verdict(row, errors):
                 SUPPRESSION["max_recent_half_mae_ratio"]:
             reasons.append("recent_error_deterioration")
     return reasons
+
+
+def _level_shift(central, last_observed, mae, bands):
+    """Level-shift diagnostics and verdict for one cell.
+
+    Returns (diagnostics, suppressed).  ``last_inside_band_95`` is
+    None when no 95% band was computed (interval suppressed), in
+    which case only the 6x-MAE arm of the rule can fire.
+    """
+    distance = abs(central - last_observed) \
+        if _finite(central) and _finite(last_observed) else None
+    mae_multiple = distance / mae \
+        if distance is not None and _finite(mae) and mae > 0 else None
+    band95 = (bands or {}).get("95") or {}
+    last_inside = (band95["low"] <= last_observed <= band95["high"]
+                   if _finite(last_observed)
+                   and _finite(band95.get("low"))
+                   and _finite(band95.get("high")) else None)
+    suppressed = False
+    if distance is not None and _finite(mae) and mae >= 0:
+        suppressed = (
+            distance > SUPPRESSION["level_shift_max_mae_multiple"]
+            * mae
+            or (last_inside is False and distance >
+                SUPPRESSION["level_shift_outside_band_mae_multiple"]
+                * mae))
+    diagnostics = {
+        "distance": round(distance, 6)
+        if distance is not None else None,
+        "mae_multiple": round(mae_multiple, 6)
+        if mae_multiple is not None else None,
+        "last_inside_band_95": last_inside,
+    }
+    return diagnostics, suppressed
 
 
 def _past_errors(values, method, step, origin_index):
@@ -172,11 +219,11 @@ def build_publication(data, research, feasibility, backtest):
             bench = benchmark_forecasts(train, step, "daily")[method]
             central = bench["values"][step - 1]
             # Past errors of the chosen benchmark under the exact
-            # B25 origin protocol (expanding, stride 5, min train
-            # 250), known by the current origin only.  Benchmarks
-            # need no predictors, so this replicates the B25
-            # records for the chosen method without refitting
-            # advanced models.
+            # backtest origin protocol (expanding, stride 5, min
+            # train 250), known by the current origin only.
+            # Benchmarks need no predictors, so this replicates the
+            # backtest records for the chosen method without
+            # refitting advanced models.
             errors = _past_errors(values, method, step, origin_index)
             row = next(r for r in target["rows"]
                        if r["method"] == method
@@ -202,9 +249,17 @@ def build_publication(data, research, feasibility, backtest):
                         "backtest_coverage_n": row["coverage"]
                         [str(level)]["n"],
                     }
+            level_shift, shifted = _level_shift(
+                central, last_value, row.get("mae"), bands)
             status = ("suppressed_stale_origin" if stale else
+                      "suppressed_level_shift" if shifted else
                       "published" if bands else
                       "suppressed_unreliable_interval")
+            suppression_reasons = (
+                (["stale_origin"] if stale else [])
+                + (["level_shift_from_last_observation"]
+                   if shifted else [])
+                + ([] if stale else reasons))
             forecasts.append({
                 "id": target["id"], "names": target["names"],
                 "unit": target["unit"], "frequency": "daily",
@@ -223,11 +278,12 @@ def build_publication(data, research, feasibility, backtest):
                 "method": method, "method_kind": "benchmark",
                 "parameters": bench["parameters"],
                 "central": round(central, 6)
-                if _finite(central) and not stale else None,
-                "bands": bands if not stale else {},
+                if _finite(central) and not stale and not shifted
+                else None,
+                "bands": bands if not stale and not shifted else {},
                 "status": status,
-                "suppression_reasons": (
-                    ["stale_origin"] if stale else reasons),
+                "suppression_reasons": suppression_reasons,
+                "level_shift": level_shift,
                 "training": {
                     "first": periods[0], "last": origin,
                     "observations": len(train),
@@ -261,8 +317,9 @@ def build_publication(data, research, feasibility, backtest):
                 "frequency": target["frequency"],
                 "decisions": decisions,
                 "status": "unavailable_no_go",
-                "reason": ("B22 no-go: coverage/blank-provision or "
-                           "sample too short; never zero-filled")})
+                "reason": ("not published: coverage/blank-provision "
+                           "or sample too short; never "
+                           "zero-filled")})
     result = {
         "schema": SCHEMA,
         "indicator_id": "derived:forecast_publication",
@@ -282,6 +339,9 @@ def build_publication(data, research, feasibility, backtest):
                           if f["status"] != "published")
         + len(suppressed),
         "research_only_suppressed": len(suppressed),
+        "suppressed_level_shift": sum(
+            1 for f in forecasts
+            if f["status"] == "suppressed_level_shift"),
         "unavailable_no_go": len(unavailable),
         "targets": sorted({f["id"] for f in forecasts}),
         "horizons": sorted({f["horizon"] for f in forecasts}),
@@ -324,6 +384,12 @@ def validate_publication(publication, data, research, feasibility,
                      for k in ("50", "80", "95")]
             if lows != sorted(lows) or highs != sorted(highs):
                 raise ValueError("Bands not nested")
+        if forecast["status"] == "suppressed_level_shift":
+            if forecast["central"] is not None or forecast["bands"] \
+                    or "level_shift_from_last_observation" not in \
+                    forecast.get("suppression_reasons", []):
+                raise ValueError(
+                    "Level-shift cell must publish no central/bands")
     if previous:
         old = {(f["id"], f["horizon"])
                for f in previous.get("forecasts", [])}

@@ -1,4 +1,4 @@
-"""Indicator comparisons (B18): matched-date descriptive comparisons.
+"""Indicator comparisons: matched-date descriptive comparisons.
 
 Only series already validated in the snapshot (plus the pinned RemitWatch
 research input) are comparable.  Series are grouped by frequency and are
@@ -27,6 +27,16 @@ comparison across classes is descriptive co-movement only.  Corridor
 bounds, inflation, the exchange rate, total bank deposits/loans and
 broad monetary aggregates have no validated ingested series and stay
 explicitly unavailable, never zero.
+
+``policy_change_months`` (in the summary and on the monthly policy
+series entry) counts, for the policy-rate/interbank-deposit-rate
+month-on-month change association shown in the research panel, how
+many matched months actually contain a policy-rate change: matched
+months are those where both the calendar-mean policy rate and the
+published weighted deposit rate have a change against the previous
+calendar month; ``nonzero_n`` is the subset where the policy change
+is not zero.  A correlation over mostly unchanged policy months
+must be read against that count, not the matched total alone.
 """
 import math
 from collections import Counter
@@ -67,7 +77,7 @@ ALIGNMENT_RULES = {
                "is the intersection of numeric periods",
 }
 
-# Names/reasons live in the central dictionary (B19); re-exported here
+# Names/reasons live in the central dictionary; re-exported here
 # for existing imports.
 DEFAULTS = {
     "daily": (["derived:structural_liquidity", "uzonia/daily:rate",
@@ -186,7 +196,7 @@ def catalogue(data, research=None):
                 factor["measure_type"], "parameter",
                 {"kind": "factor_interval_daily", "factor": fid}))
         # Quarterly factors duplicate quarterly-review values with sign
-        # and class labels (B11); the review layer is the comparison
+        # and class labels; the review layer is the comparison
         # source so the same number is never offered twice.
     for key in ("borrow_top3", "lend_top3"):
         if data.get("concentration"):
@@ -452,6 +462,47 @@ def compare(maps, transform="index100"):
     }
 
 
+def _previous_month(month):
+    year, mon = int(month[:4]), int(month[5:7])
+    index = year * 12 + mon - 2
+    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+
+def _month_on_month(points):
+    return {month: value - points[_previous_month(month)]
+            for month, value in points.items()
+            if _previous_month(month) in points}
+
+
+def policy_change_months(data, research=None):
+    """Matched/nonzero policy-change months vs the deposit rate.
+
+    Same sample as the research panel's policy/deposit change
+    association: month-on-month changes (previous calendar month
+    required) of the calendar-mean policy rate and the published
+    monthly weighted interbank deposit rate, matched by month.
+    """
+    entries = {e["id"]: e for e in catalogue(data, research)}
+    policy_entry = entries.get("derived:policy_monthly_mean")
+    deposit_entry = entries.get(
+        "historical/monthly:weighted_rate_percent")
+    if policy_entry is None or deposit_entry is None:
+        return {"matched_n": 0, "nonzero_n": 0,
+                "first": None, "last": None}
+    policy_changes = _month_on_month(
+        extract(data, research, policy_entry))
+    deposit_changes = _month_on_month(
+        extract(data, research, deposit_entry))
+    matched = sorted(policy_changes.keys() & deposit_changes.keys())
+    return {
+        "matched_n": len(matched),
+        "nonzero_n": sum(1 for month in matched
+                         if abs(policy_changes[month]) > 1e-12),
+        "first": matched[0] if matched else None,
+        "last": matched[-1] if matched else None,
+    }
+
+
 def build_comparisons(data, research=None):
     entries = catalogue(data, research)
     by_id = {entry["id"]: entry for entry in entries}
@@ -467,6 +518,10 @@ def build_comparisons(data, research=None):
         }
         if not periods:
             entry["status"] = "unavailable_no_numeric_observations"
+    policy_months = policy_change_months(data, research)
+    if "derived:policy_monthly_mean" in by_id:
+        by_id["derived:policy_monthly_mean"][
+            "policy_change_months"] = policy_months
     defaults = {}
     for frequency, (ids, transform) in DEFAULTS.items():
         if all(i in by_id and by_id[i]["status"] == "available"
@@ -511,7 +566,12 @@ def build_comparisons(data, research=None):
         "min_correlation_n": MIN_CORRELATION_N,
         "correlation_basis": "matched levels; Pearson/Spearman are "
                              "invariant to the positive linear "
-                             "transforms offered here",
+                             "transforms offered here; "
+                             "policy_change_months counts matched "
+                             "months and months with a nonzero "
+                             "policy-rate change for the monthly "
+                             "policy-rate/deposit-rate change "
+                             "association",
         "series": entries,
         "unavailable": unavailable,
         "defaults": defaults,
@@ -525,6 +585,7 @@ def build_comparisons(data, research=None):
         "min_correlation_n": MIN_CORRELATION_N,
         "default_matched_n": {frequency: defaults[frequency]
                               ["matched_n"] for frequency in DEFAULTS},
+        "policy_change_months": policy_months,
     }
     return result
 

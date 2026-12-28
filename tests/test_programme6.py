@@ -75,6 +75,23 @@ class Programme6Tests(unittest.TestCase):
         self.assertEqual(len(section["unavailable_cycles"]), 5)
         self.assertEqual(summary(section)["brief_id"], "2026-W52")
 
+    def test_brief_outlook_only_published_cells(self):
+        data = p6_fixture()
+        data["forecast_publication"]["forecasts"].append({
+            "id": "aggregate_liquidity/daily:correspondent",
+            "horizon": "7d", "status": "suppressed_level_shift",
+            "central": None, "unit": "billion UZS",
+            "estimated_target_date": "2026-12-31", "bands": {}})
+        section = build_programme6(data)
+        self.assertTrue(validate_programme6(section, data))
+        outlook = next(sec for sec in
+                       section["weekly_brief"]["sections"]
+                       if sec["id"] == "outlook")
+        self.assertEqual(len(outlook["claims"]), 1)
+        self.assertIn("UZONIA", outlook["claims"][0]["uz"])
+        dims = {d["id"]: d for d in section["dimensions"]}
+        self.assertEqual(dims["outlook"]["published_cells"], 1)
+
     def test_archive_appends_and_tamper_rejected(self):
         data = p6_fixture()
         first = build_programme6(data)

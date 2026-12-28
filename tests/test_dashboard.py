@@ -140,9 +140,9 @@ class ForecastBenchmarkTemplateTest(unittest.TestCase):
     def test_benchmark_labels_all_languages(self):
         html = (Path(__file__).resolve().parent.parent
                 / "dashboard" / "index.html").read_text()
-        for text in ("Forecast benchmarks (experimental)",
-                     "Prognoz benchmarklari (eksperimental)",
-                     "Прогнозные бенчмарки (экспериментально)",
+        for text in ("Simple comparison models for forecasts (experimental)",
+                     "Prognoz uchun oddiy taqqoslash modellari (eksperimental)",
+                     "Простые сравнительные модели прогноза (экспериментально)",
                      "no current-origin future values are shown",
                      "benchmarkPanel", "benchmarkTable",
                      "appendForecastBenchmarks",
@@ -168,9 +168,9 @@ class ForecastBacktestTemplateTest(unittest.TestCase):
     def test_backtest_labels_all_languages(self):
         html = (Path(__file__).resolve().parent.parent
                 / "dashboard" / "index.html").read_text()
-        for text in ("Forecast backtest (rolling-origin)",
-                     "Prognoz backtesti (rolling-origin)",
-                     "Бэктест прогноза (rolling-origin)",
+        for text in ("Forecast accuracy backtest (past data)",
+                     "Prognoz aniqligi tekshiruvi (o‘tmishdagi ma’lumotlar)",
+                     "Проверка точности прогноза (прошлые данные)",
                      "No current-origin future values are shown",
                      "backtestPanel", "backtestTable",
                      "appendForecastBacktest",

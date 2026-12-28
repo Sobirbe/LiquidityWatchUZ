@@ -1,9 +1,9 @@
-"""Automated forecast operations (B28): vintages and monitoring.
+"""Automated forecast operations: vintages and monitoring.
 
-Every release refreshes the B26 projection through the existing
-release route (no workflow change): benchmarks refit at each new
-origin, the B25 selection rule reruns in full, and a complex model
-can replace a benchmark only by passing that pre-stated rule --
+Every release refreshes the published projection through the
+existing release route (no workflow change): benchmarks refit at
+each new origin, the backtest selection rule reruns in full,
+and a complex model can replace a benchmark only by passing that pre-stated rule --
 never by default.  Each published vintage is archived append-only
 in the snapshot with a content hash; older vintages are marked
 superseded, never edited or deleted (bounded to the most recent
@@ -13,7 +13,7 @@ Realised-error monitoring matches matured vintages to the actual
 step-th published observation after their origin and tracks error,
 band coverage and degradation per target/horizon.  Pre-stated
 degradation rules: over the last 20 matured vintages of a cell,
-80% coverage below 50% or MAE above twice the B25 backtest MAE
+80% coverage below 50% or MAE above twice the backtest MAE
 marks the cell degraded and recommends suppression until the
 backtest revalidates it.  Failure recovery keeps the
 last-known-good vintage visible as stale/suppressed -- it is
@@ -45,14 +45,14 @@ DEGRADATION = {
     "mae_multiple_of_backtest": 2.0,
     "rule": ("cell degraded if, over the last 20 matured "
              "vintages (min 10 for a verdict), realised 80% "
-             "coverage <50% or realised MAE >2x B25 backtest MAE; "
+             "coverage <50% or realised MAE >2x backtest MAE; "
              "degraded cells are recommended for suppression "
              "until backtest revalidation"),
 }
 SCHEDULE = {
     "refresh": "every release build (existing weekday release route)",
     "benchmark_refit": "each new origin",
-    "selection_rerun": ("full B25 rolling-origin backtest each "
+    "selection_rerun": ("full rolling-origin backtest each "
                         "release; complex model replaces benchmark "
                         "only via the pre-stated selection rule"),
     "workflow_change": ("none; no workflow files edited. A "

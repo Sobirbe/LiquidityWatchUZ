@@ -163,6 +163,64 @@ class CommentaryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown indicator"):
             validate_commentary(unknown, data)
 
+    def test_no_large_move_claim_on_quiet_day(self):
+        payload = build_commentary(snapshot())
+        self.assertNotIn("large_move",
+                         {i["id"] for i in payload["items"]})
+
+    def test_large_move_offset_claim(self):
+        data = snapshot()
+        corr = data["series"][
+            "aggregate_liquidity/daily:correspondent"]["points"]
+        absorption = data["series"][
+            "aggregate_liquidity/daily:absorption"]["points"]
+        corr[-1][1] = corr[-2][1] + 22432
+        absorption[-1][1] = absorption[-2][1] - 20668
+        payload = build_commentary(data)
+        item = next(i for i in payload["items"]
+                    if i["id"] == "large_move")
+        self.assertEqual(item["claim_type"], "observed")
+        self.assertEqual(item["template_key"], "large_move_offset")
+        values = item["values"]
+        self.assertEqual(values["correspondent_change_bn_uzs"], 22432)
+        self.assertEqual(values["absorption_change_bn_uzs"], -20668)
+        self.assertEqual(values["net_change_bn_uzs"], 1764)
+        self.assertEqual(
+            values["correspondent_change_bn_uzs"]
+            + values["absorption_change_bn_uzs"],
+            values["net_change_bn_uzs"])
+        self.assertEqual(values["threshold_bn_uzs"], 5000)
+        self.assertIs(values["opposite_signs"], True)
+        self.assertIn("5 trln", item["text"]["uz"])
+        self.assertIn("ko‘chish", item["text"]["uz"])
+        self.assertIn("yangi likvidlik", item["text"]["uz"])
+        self.assertIn("reshuffle", item["text"]["en"])
+        self.assertIn("not new liquidity", item["text"]["en"])
+        self.assertIn("перераспределение", item["text"]["ru"])
+        self.assertTrue(validate_commentary(payload, data))
+        # The conditional claim disappearing on the next quiet day
+        # is not a coverage regression.
+        quiet = build_commentary(snapshot())
+        self.assertTrue(validate_commentary(
+            quiet, snapshot(), previous=payload))
+
+    def test_large_move_same_direction_at_threshold(self):
+        data = snapshot()
+        corr = data["series"][
+            "aggregate_liquidity/daily:correspondent"]["points"]
+        absorption = data["series"][
+            "aggregate_liquidity/daily:absorption"]["points"]
+        corr[-1][1] = corr[-2][1] + 5000
+        absorption[-1][1] = absorption[-2][1] + 6000
+        payload = build_commentary(data)
+        item = next(i for i in payload["items"]
+                    if i["id"] == "large_move")
+        self.assertEqual(item["template_key"], "large_move")
+        self.assertEqual(item["values"]["net_change_bn_uzs"], 11000)
+        self.assertIs(item["values"]["opposite_signs"], False)
+        self.assertNotIn("reshuffle", item["text"]["en"])
+        self.assertTrue(validate_commentary(payload, data))
+
     def test_unavailable_never_zero_and_residuals_published(self):
         payload = build_commentary(snapshot())
         balances = next(i for i in payload["items"]

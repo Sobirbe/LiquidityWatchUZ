@@ -78,6 +78,39 @@ class OperationsTest(unittest.TestCase):
                                 self.publication)
 
 
+class SuppressedCellTest(unittest.TestCase):
+    def test_level_shift_cell_carried_not_monitored(self):
+        publication = {
+            "asof": "2026-12-24",
+            "summary": {"published": 1, "origin": "2026-12-24"},
+            "forecasts": [
+                {"id": "uzonia/daily:rate", "horizon": "7d",
+                 "steps": 5, "origin": "2026-12-24",
+                 "estimated_target_date": "2026-12-31",
+                 "method": "ses", "central": 13.75,
+                 "bands": {"80": {"low": 13.3, "high": 14.2}},
+                 "status": "published",
+                 "backtest": {"mae": 0.2}, "input_sha256": "a"},
+                {"id": "aggregate_liquidity/daily:correspondent",
+                 "horizon": "7d", "steps": 5,
+                 "origin": "2026-12-24",
+                 "estimated_target_date": "2026-12-31",
+                 "method": "mean", "central": None, "bands": {},
+                 "status": "suppressed_level_shift",
+                 "backtest": {"mae": 1610.0}, "input_sha256": "b"},
+            ]}
+        ops = build_operations({"series": {}}, None, publication)
+        self.assertEqual(ops["summary"]["published_cells"], 1)
+        self.assertEqual(ops["summary"]["state"], "published")
+        cells = ops["vintages"][-1]["cells"]
+        self.assertEqual(cells[1]["status"],
+                         "suppressed_level_shift")
+        self.assertIsNone(cells[1]["central"])
+        self.assertEqual(ops["monitoring"]["matured"], [])
+        self.assertTrue(validate_operations(
+            ops, {"series": {}}, None, publication))
+
+
 class TemplateTest(unittest.TestCase):
     def test_panel_all_languages(self):
         html = (Path(__file__).resolve().parent.parent
