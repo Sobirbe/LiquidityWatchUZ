@@ -78,6 +78,7 @@ def is_source_unavailable(exc):
     if isinstance(exc, HTTPError):
         return exc.code in _RETRYABLE_HTTP
     return isinstance(exc, (
+        SourceUnavailableError,
         URLError, TimeoutError, ConnectionError,
         http.client.RemoteDisconnected, http.client.IncompleteRead,
     ))

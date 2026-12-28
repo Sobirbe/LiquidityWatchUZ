@@ -11,9 +11,11 @@ from liquiditywatch.db import connect
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError, URLError
+import http.client
 from urllib.robotparser import RobotFileParser
 from liquiditywatch.acquire import SafeRedirect, check_url, retry_delay, validate_payload_type
 from liquiditywatch.bulletin import ARCHIVES, import_bulletin, SERIES, parse
@@ -54,7 +56,9 @@ class Fetcher:
             except HTTPError as exc:
                 if exc.code not in (408,425,429,500,502,503,504): raise
                 last=exc
-            except (URLError,TimeoutError,ConnectionError) as exc:
+            except (URLError,TimeoutError,ConnectionError,
+                    http.client.RemoteDisconnected,
+                    http.client.IncompleteRead) as exc:
                 last=exc
             if attempt<3: self.sleep(retry_delay(attempt,last,base=3.0))
         raise last
@@ -256,6 +260,7 @@ def main():
     p.add_argument("--years",type=int,nargs="+",default=list(ARCHIVES),choices=list(ARCHIVES))
     p.add_argument("--workbook",action="store_true",help="Extend history with the latest discovered and validated bulletin workbook")
     p.add_argument("--allow-workbook-unavailable",action="store_true",help="Allow only validated earlier PDFs if supplemental workbook fails")
+    p.add_argument("--fail-on-transport",action="store_true",help="Exit 75 on cbu.uz transport failure (release build); default is a clean source_unavailable exit for audit runs")
     a=p.parse_args()
     a.pdf_dir.mkdir(parents=True,exist_ok=True)
     fetcher=None
@@ -293,4 +298,16 @@ def main():
     # Conflicts retained by edition, not silently resolved.
     (a.root/"history-audit.json").write_text(json.dumps(result,indent=2))
 
-if __name__=="__main__": main()
+if __name__=="__main__":
+    try:
+        main()
+    except Exception as exc:
+        # Exit 75 (EX_TEMPFAIL) tells the release build this was a cbu.uz
+        # transport failure, so it may rebuild from the last verified
+        # snapshot; validation/code breaks keep exit 1 and fail loudly.
+        from liquiditywatch.bulletin_discovery import is_source_unavailable
+        if is_source_unavailable(exc):
+            print(json.dumps({"status":"source_unavailable",
+                              "error_type":type(exc).__name__}),flush=True)
+            raise SystemExit(75 if "--fail-on-transport" in sys.argv else 0)
+        raise
