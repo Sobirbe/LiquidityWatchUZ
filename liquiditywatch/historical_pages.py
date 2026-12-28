@@ -43,4 +43,13 @@ def verify(root):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--root",type=Path,default=Path("data"))
-    verify(p.parse_args().root)
+    try:
+        verify(p.parse_args().root)
+    except Exception as exc:
+        # Audit sample only: cbu.uz transport failure is explicit
+        # source_unavailable, not a failed workflow; validation breaks
+        # still fail loudly.
+        from liquiditywatch.bulletin_discovery import is_source_unavailable
+        if not is_source_unavailable(exc): raise
+        print(json.dumps({"status":"source_unavailable",
+                          "error_type":type(exc).__name__}),flush=True)

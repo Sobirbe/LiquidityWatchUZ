@@ -507,7 +507,7 @@ def _build_live(root,output,baseline,baseline_sha256,full=False):
             discovery_audit={"status":"unavailable","source":STATISTICS_PAGE,
                              "reason":f"{type(exc).__name__}: {exc}"}
     if need_history:
-        args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook"]
+        args=[sys.executable,"-m","liquiditywatch.history","--root",str(root),"--pdf-dir",str(history_dir),"--workbook","--fail-on-transport"]
         if not full: args.append("--allow-workbook-unavailable")
         proc=subprocess.run(args)
         if proc.returncode==75:

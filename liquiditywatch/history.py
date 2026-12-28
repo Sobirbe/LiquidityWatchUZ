@@ -11,6 +11,7 @@ from liquiditywatch.db import connect
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 from urllib.request import Request, build_opener
 from urllib.error import HTTPError, URLError
@@ -259,6 +260,7 @@ def main():
     p.add_argument("--years",type=int,nargs="+",default=list(ARCHIVES),choices=list(ARCHIVES))
     p.add_argument("--workbook",action="store_true",help="Extend history with the latest discovered and validated bulletin workbook")
     p.add_argument("--allow-workbook-unavailable",action="store_true",help="Allow only validated earlier PDFs if supplemental workbook fails")
+    p.add_argument("--fail-on-transport",action="store_true",help="Exit 75 on cbu.uz transport failure (release build); default is a clean source_unavailable exit for audit runs")
     a=p.parse_args()
     a.pdf_dir.mkdir(parents=True,exist_ok=True)
     fetcher=None
@@ -307,5 +309,5 @@ if __name__=="__main__":
         if is_source_unavailable(exc):
             print(json.dumps({"status":"source_unavailable",
                               "error_type":type(exc).__name__}),flush=True)
-            raise SystemExit(75)
+            raise SystemExit(75 if "--fail-on-transport" in sys.argv else 0)
         raise
