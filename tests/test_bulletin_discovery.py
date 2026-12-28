@@ -2,11 +2,13 @@ from calendar import month_name
 from datetime import date
 from io import BytesIO
 import unittest
+from urllib.error import HTTPError, URLError
 
 from openpyxl import Workbook
 
 from liquiditywatch.bulletin_discovery import (
-    AmbiguousWorkbookError, BulletinEdition, STATISTICS_PAGE, latest_editions,
+    AmbiguousWorkbookError, BulletinEdition, STATISTICS_PAGE,
+    discovery_report_or_unavailable, latest_editions,
     parse_listing, parse_reporting_end, select_validated_workbook,
 )
 from liquiditywatch.history import read_workbook
@@ -185,6 +187,61 @@ class BulletinDiscoveryTest(unittest.TestCase):
         self.assertFalse(need)
         self.assertEqual(audit["status"], "unavailable")
         self.assertEqual(audit["preserved_history_last"], "2027-03-01")
+
+
+    def test_transport_failure_is_source_unavailable_not_nothing_new(self):
+        page = "https://cbu.uz/en/statistics/buleten/11/"
+        cases = [
+            FakeFetcher({STATISTICS_PAGE: URLError("connection dropped")}),
+            FakeFetcher({STATISTICS_PAGE: TimeoutError("timed out")}),
+            FakeFetcher({
+                STATISTICS_PAGE: listing(
+                    (11, "Statistical bulletin of the Central bank - 2027 march")),
+                page: ConnectionResetError("reset by peer"),
+            }),
+            FakeFetcher({
+                STATISTICS_PAGE: listing(
+                    (11, "Statistical bulletin of the Central bank - 2027 march")),
+                page: b'<a href="/upload/good.xlsx">good</a>',
+                "https://cbu.uz/upload/good.xlsx": URLError("dropped"),
+            }),
+        ]
+        for fetcher in cases:
+            report = discovery_report_or_unavailable(
+                lambda f=fetcher: f,
+                validator=lambda payload, expected, today: read_workbook(
+                    payload, expected_end=expected, today=today),
+                today=date(2027, 4, 1), known_page=page, known_sha256="abc")
+            self.assertEqual(report["status"], "source_unavailable")
+            self.assertEqual(report["change"], "unknown_source_unavailable")
+            self.assertFalse(report["last_complete_check_advanced"])
+            self.assertEqual((report["known_page"], report["known_sha256"]),
+                             (page, "abc"))
+
+    def test_validation_and_code_breaks_still_fail_loudly(self):
+        page = "https://cbu.uz/en/statistics/buleten/11/"
+        validator = lambda payload, expected, today: read_workbook(
+            payload, expected_end=expected, today=today)
+        # Listing parses but contains no editions: structural break.
+        with self.assertRaisesRegex(ValueError, "No statistical bulletin"):
+            discovery_report_or_unavailable(
+                lambda: FakeFetcher({STATISTICS_PAGE: b"<html></html>"}),
+                validator=validator, today=date(2027, 4, 1))
+        # Workbook downloads but does not validate.
+        with self.assertRaisesRegex(ValueError, "No validated bulletin"):
+            discovery_report_or_unavailable(
+                lambda: FakeFetcher({
+                    STATISTICS_PAGE: listing(
+                        (11, "Statistical bulletin of the Central bank - 2027 march")),
+                    page: b'<a href="/upload/bad.xlsx">bad</a>',
+                    "https://cbu.uz/upload/bad.xlsx": b"PK-not-a-workbook",
+                }), validator=validator, today=date(2027, 4, 1))
+        # Non-retryable HTTP is not a timeout.
+        with self.assertRaises(HTTPError):
+            discovery_report_or_unavailable(
+                lambda: FakeFetcher({STATISTICS_PAGE: HTTPError(
+                    STATISTICS_PAGE, 404, "not found", None, None)}),
+                validator=validator, today=date(2027, 4, 1))
 
 
 if __name__ == "__main__":

@@ -9,8 +9,10 @@ import argparse
 from dataclasses import asdict, dataclass
 from datetime import date, datetime, timezone
 import hashlib
+import http.client
 import json
 import re
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
 
 
@@ -62,6 +64,23 @@ class SelectedWorkbook:
 
 class AmbiguousWorkbookError(ValueError):
     """More than one distinct validated workbook claims the same period."""
+
+
+class SourceUnavailableError(RuntimeError):
+    """cbu.uz could not be reached; discovery completeness is unknown."""
+
+
+_RETRYABLE_HTTP = {408, 425, 429, 500, 502, 503, 504}
+
+
+def is_source_unavailable(exc):
+    """Transport failure only; validation/code errors stay loud."""
+    if isinstance(exc, HTTPError):
+        return exc.code in _RETRYABLE_HTTP
+    return isinstance(exc, (
+        URLError, TimeoutError, ConnectionError,
+        http.client.RemoteDisconnected, http.client.IncompleteRead,
+    ))
 
 
 def _clean_title(text):
@@ -235,6 +254,8 @@ def select_validated_workbook(editions, fetcher, validator, today=None):
                 "page_url": edition.page_url,
                 "url": url,
                 "reporting_end": edition.reporting_end.isoformat(),
+                "error_kind": ("source_unavailable" if is_source_unavailable(exc)
+                               else "validation"),
                 "reason": f"{type(exc).__name__}: {exc}",
             })
             continue
@@ -248,6 +269,13 @@ def select_validated_workbook(editions, fetcher, validator, today=None):
         "quarantined": quarantined,
     }
     if not validated:
+        candidate_failures = [q for q in quarantined if "error_kind" in q]
+        if (candidate_failures and len(candidate_failures) == len(quarantined)
+                and all(q["error_kind"] == "source_unavailable"
+                        for q in candidate_failures)):
+            raise SourceUnavailableError(
+                "cbu.uz workbook download unavailable; "
+                f"quarantined={quarantined!r}")
         raise ValueError(f"No validated bulletin workbook candidate; quarantined={quarantined!r}")
 
     distinct = {(item[4], json.dumps(item[3], sort_keys=True, default=str)) for item in validated}
@@ -299,6 +327,35 @@ def discovery_report(fetcher, validator=None, today=None, known_page=None, known
     return report
 
 
+def discovery_report_or_unavailable(fetcher_factory, validator=None, today=None,
+                                    known_page=None, known_sha256=None):
+    """Daily discovery report; cbu.uz transport failure is explicit, not fatal.
+
+    A source_unavailable result never means "nothing new": change stays
+    unknown and last_complete_check_advanced stays False, so the next run
+    must re-check from the same known page/SHA. Validation and code errors
+    propagate and fail the job loudly.
+    """
+    try:
+        return discovery_report(
+            fetcher_factory(), validator=validator, today=today,
+            known_page=known_page, known_sha256=known_sha256)
+    except Exception as exc:
+        if not (isinstance(exc, SourceUnavailableError)
+                or is_source_unavailable(exc)):
+            raise
+        return {
+            "status": "source_unavailable",
+            "source": STATISTICS_PAGE,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "change": "unknown_source_unavailable",
+            "last_complete_check_advanced": False,
+            "known_page": known_page,
+            "known_sha256": known_sha256,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Discover the latest CBU statistical bulletin")
     parser.add_argument("--validate-workbook", action="store_true",
@@ -313,8 +370,8 @@ def main():
         validator = lambda payload, expected_end, today: read_workbook(
             payload, expected_end=expected_end, today=today
         )
-    print(json.dumps(discovery_report(
-        Fetcher(), validator=validator,
+    print(json.dumps(discovery_report_or_unavailable(
+        Fetcher, validator=validator,
         known_page=args.known_page, known_sha256=args.known_sha256,
     ), ensure_ascii=False, indent=2))
 
