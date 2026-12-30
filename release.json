@@ -1,18 +1,18 @@
 {
-  "release_id": "lw-1391acda8e04eecaaf7e",
-  "generated_at": "2026-12-29T21:03:34.294310+00:00",
+  "release_id": "lw-e85801b9973378bb8e54",
+  "generated_at": "2026-12-30T20:30:08.245945+00:00",
   "previous_release": {
-    "release_id": "lw-1360859cb124401c9fea",
-    "generated_at": "2026-12-27T07:39:53.019447+00:00",
+    "release_id": "lw-1391acda8e04eecaaf7e",
+    "generated_at": "2026-12-29T21:03:34.294310+00:00",
     "schema": 1,
-    "snapshot_sha256": "5493f5d85fe6655c6d060c4c71743ae860e38bbb1464cc0554d7c16ca7c6cf88",
-    "daily_through": "2026-12-24",
+    "snapshot_sha256": "8fed865c8976d353b57c48f6a1217e69b260d982e80035ce264c6350656c84aa",
+    "daily_through": "2026-12-28",
     "monthly_through": "2026-06-01",
     "quarterly_through": "2026-Q3"
   },
   "revision_log": {
     "baseline": "previous_release",
-    "series_observations_added": 36,
+    "series_observations_added": 18,
     "series_observations_removed": 0,
     "values_revised": 0,
     "values_became_missing": 0,
@@ -27,49 +27,49 @@
     "examples_truncated": false
   },
   "files": {
-    "snapshot.json": "8fed865c8976d353b57c48f6a1217e69b260d982e80035ce264c6350656c84aa",
-    "index.html": "8c91b062a7f545de1d7669da737dee8baebf7243a32bf64bd2f69b343b9ee109"
+    "snapshot.json": "f50c22f9e98115a299f0ead23dd6114f1f2542ae75d9e308cc06438ff92cb2c6",
+    "index.html": "339f776383f4bdcf5116bb1310808b9cb32c77f32cfc99887b26674bd4c27103"
   },
   "audit": {
     "schema": 1,
-    "generated_at": "2026-12-29T21:03:34.294310+00:00",
+    "generated_at": "2026-12-30T20:30:08.245945+00:00",
     "daily": [
       {
         "source": "uzonia",
-        "sha256": "3132274bd4a37f44dee36b39de62cbc22e17e92c4cc4e667f09f9d1f26b9dedd",
-        "dates": 1242,
+        "sha256": "49ee731fa3c4b620a0655998a3a25b2440c0e2d330d84b73da31a862f97bf16f",
+        "dates": 1243,
         "first": "2022-01-05",
-        "last": "2026-12-28",
+        "last": "2026-12-29",
         "issues": 42,
         "quarantines": 0,
         "sample_matches": 13
       },
       {
         "source": "interbank_deposits",
-        "sha256": "93323916d7552ffbda5c6f3ce40798e8ec58c6f6949fa23a914bbcab2187f65e",
-        "dates": 740,
+        "sha256": "65d4d5f45eac37a2262515f3d6ff3bc24f1001d2dd1e73c076328323374a3679",
+        "dates": 741,
         "first": "2024-01-03",
-        "last": "2026-12-28",
+        "last": "2026-12-29",
         "issues": 11,
         "quarantines": 1,
         "sample_matches": 12
       },
       {
         "source": "interbank_repo",
-        "sha256": "a1bdd32b9e2ff5856df3f654babcab43597cf40ce920a55f927ec44c0abbac0b",
-        "dates": 736,
+        "sha256": "32b689e0e1665f68d2b29122255611784b312ef4890ff10d23bf2bf12a0c74f9",
+        "dates": 737,
         "first": "2024-01-05",
-        "last": "2026-12-28",
+        "last": "2026-12-29",
         "issues": 4,
         "quarantines": 2,
         "sample_matches": 12
       },
       {
         "source": "aggregate_liquidity",
-        "sha256": "ce65e83b9885e53ffec74265163a8086184c80c0332639fc9297b413c03c52a5",
-        "dates": 733,
+        "sha256": "81b5b687e1406cc73679c5a33fd34392bae8d72f17187e922e2a6848ba4165e1",
+        "dates": 734,
         "first": "2024-01-03",
-        "last": "2026-12-28",
+        "last": "2026-12-29",
         "issues": 9,
         "quarantines": 9,
         "sample_matches": 13
@@ -135,7 +135,7 @@
       ],
       "bulletin_discovery": {
         "status": "validated",
-        "discovered_at": "2026-12-29T20:58:41.783121+00:00",
+        "discovered_at": "2026-12-30T20:27:40.856644+00:00",
         "candidate_count": 1,
         "validated_candidate_count": 1,
         "quarantined": [],
@@ -154,7 +154,7 @@
       "url": "https://cbu.uz/upload/medialibrary/479/szj8z2sr5oanndna0npgsw6r0xcyi67u/asosiy_stavka.xlsx",
       "sha256": "683f28b467e9760457aba921f13096a634cef5b91baea1b7879b7a9b955209b6",
       "first": "1994-05-02",
-      "last": "2026-12-29",
+      "last": "2026-12-30",
       "intervals": 34,
       "gaps": [],
       "sheet_matches": 4,
@@ -316,47 +316,47 @@
         ],
         "sources": {
           "uzonia": {
-            "dates": 1242,
+            "dates": 1243,
             "first": "2022-01-05",
-            "last": "2026-12-28",
+            "last": "2026-12-29",
             "all_blank_rows": [],
             "series": {
               "rate": {
-                "numeric": 1242,
+                "numeric": 1243,
                 "blank": 0,
                 "zero": 0
               },
               "rate_7d": {
-                "numeric": 1237,
+                "numeric": 1238,
                 "blank": 5,
                 "zero": 0
               },
               "rate_30d": {
-                "numeric": 1220,
+                "numeric": 1221,
                 "blank": 22,
                 "zero": 0
               },
               "rate_90d": {
-                "numeric": 1182,
+                "numeric": 1183,
                 "blank": 60,
                 "zero": 0
               },
               "rate_180d": {
-                "numeric": 1120,
+                "numeric": 1121,
                 "blank": 122,
                 "zero": 0
               },
               "index": {
-                "numeric": 1242,
+                "numeric": 1243,
                 "blank": 0,
                 "zero": 0
               }
             }
           },
           "interbank_deposits": {
-            "dates": 740,
+            "dates": 741,
             "first": "2024-01-03",
-            "last": "2026-12-28",
+            "last": "2026-12-29",
             "all_blank_rows": [
               "2024-11-18",
               "2024-11-19",
@@ -370,81 +370,81 @@
             ],
             "series": {
               "overnight": {
-                "numeric": 721,
+                "numeric": 722,
                 "blank": 19,
                 "zero": 0
               },
               "days_2_7": {
                 "numeric": 292,
-                "blank": 448,
+                "blank": 449,
                 "zero": 0
               },
               "days_8_30": {
                 "numeric": 175,
-                "blank": 565,
+                "blank": 566,
                 "zero": 0
               },
               "over_30": {
                 "numeric": 208,
-                "blank": 532,
+                "blank": 533,
                 "zero": 0
               }
             }
           },
           "interbank_repo": {
-            "dates": 736,
+            "dates": 737,
             "first": "2024-01-05",
-            "last": "2026-12-28",
+            "last": "2026-12-29",
             "all_blank_rows": [
               "2024-01-10",
               "2026-12-02"
             ],
             "series": {
               "overnight": {
-                "numeric": 726,
+                "numeric": 727,
                 "blank": 10,
                 "zero": 0
               },
               "days_2_7": {
-                "numeric": 347,
+                "numeric": 348,
                 "blank": 389,
                 "zero": 0
               },
               "days_8_30": {
                 "numeric": 32,
-                "blank": 704,
+                "blank": 705,
                 "zero": 0
               },
               "over_30": {
                 "numeric": 14,
-                "blank": 722,
+                "blank": 723,
                 "zero": 0
               }
             }
           },
           "aggregate_liquidity": {
-            "dates": 733,
+            "dates": 734,
             "first": "2024-01-03",
-            "last": "2026-12-28",
+            "last": "2026-12-29",
             "all_blank_rows": [],
             "series": {
               "correspondent": {
-                "numeric": 733,
+                "numeric": 734,
                 "blank": 0,
                 "zero": 0
               },
               "reserve_deviation": {
-                "numeric": 733,
+                "numeric": 734,
                 "blank": 0,
                 "zero": 0
               },
               "absorption": {
-                "numeric": 733,
+                "numeric": 734,
                 "blank": 0,
                 "zero": 0
               },
               "provision": {
-                "numeric": 353,
+                "numeric": 354,
                 "blank": 380,
                 "zero": 0
               }
@@ -456,654 +456,10 @@
     "source": "Central Bank of Uzbekistan",
     "concentration_latest": "2026-Q3",
     "liquidity_reviews": {
+      "status": "unavailable",
       "source": "https://cbu.uz/en/monetary-policy/publications/money-market/",
-      "retrieved_at": "2026-12-29T20:58:51.205071+00:00",
-      "editions_discovered": 7,
-      "listing_quarantined": [],
-      "publications": [
-        {
-          "quarter": "2025-Q1",
-          "title": "Money market and liquidity review for I quarter of 2025",
-          "url": "https://cbu.uz/upload/medialibrary/617/1vfaluve0ddie5isdjeyliy79cqewe7t/Money-market-and-liquidity-review-Q1-2025.pdf",
-          "sha256": "a6a3d3c45533e87403c23bad2351a488596f09604399ebf62020267b8cbf7bb8",
-          "pages": 14,
-          "observations": 22,
-          "accepted_current": 22,
-          "quarantined": [],
-          "unavailable": [
-            "correspondent_balances",
-            "main_liquidity_operations_outstanding",
-            "overnight_deposit_operations",
-            "overnight_repo_operations",
-            "government_securities_net_liquidity_impact",
-            "budget_organization_term_deposits_placed",
-            "uzonia_average"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "unavailable"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "-0.6",
-            "budget_operations_liquidity_contribution": "15.6",
-            "budget_treasury_single_account_contribution": "14.2",
-            "budget_ufrd_contribution": "2",
-            "cash_circulation_liquidity_contribution": "5",
-            "concentration_borrow_top3": "63",
-            "concentration_lend_top3": "38",
-            "excess_correspondent_liquidity": "3.5",
-            "fx_net_interventions_volume": "28.1",
-            "gold_purchases": "33.1",
-            "government_securities_issuance": "10.7",
-            "government_securities_outstanding": "38.1",
-            "hhi_borrow": "1371",
-            "hhi_lend": "937",
-            "interbank_deposit_turnover": "48.4",
-            "interbank_repo_turnover": "80.8",
-            "interbank_turnover_total": "129.2",
-            "intraday_credit": "0.979",
-            "net_monetary_policy_position": "17.1",
-            "overnight_share": "83",
-            "reserve_averaging_requirement": "14.2",
-            "structural_liquidity": "20.6"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 5,
-            "budget_operations_liquidity_contribution": 5,
-            "budget_treasury_single_account_contribution": 6,
-            "budget_ufrd_contribution": 5,
-            "cash_circulation_liquidity_contribution": 5,
-            "concentration_borrow_top3": 12,
-            "concentration_lend_top3": 12,
-            "excess_correspondent_liquidity": 4,
-            "fx_net_interventions_volume": 8,
-            "gold_purchases": 8,
-            "government_securities_issuance": 6,
-            "government_securities_outstanding": 6,
-            "hhi_borrow": 12,
-            "hhi_lend": 13,
-            "interbank_deposit_turnover": 9,
-            "interbank_repo_turnover": 9,
-            "interbank_turnover_total": 9,
-            "intraday_credit": 7,
-            "net_monetary_policy_position": 6,
-            "overnight_share": 11,
-            "reserve_averaging_requirement": 4,
-            "structural_liquidity": 4
-          }
-        },
-        {
-          "quarter": "2025-Q2",
-          "title": "Money market and liquidity review for II quarter of 2025",
-          "url": "https://cbu.uz/upload/medialibrary/0e6/l8ctkinxnyuo195qww2r5q6q8gpo7jvl/Money-market-and-liquidity-review-for-II-quarter-of-2025.pdf",
-          "sha256": "880d3d09bc3dd3fa3ec7af5eb81d2928d35df9b18f582b177fe5c3df42b7f7be",
-          "pages": 13,
-          "observations": 21,
-          "accepted_current": 21,
-          "quarantined": [],
-          "unavailable": [
-            "correspondent_balances",
-            "main_liquidity_operations_outstanding",
-            "overnight_deposit_operations",
-            "overnight_repo_operations",
-            "intraday_credit",
-            "budget_ufrd_contribution",
-            "budget_organization_term_deposits_placed",
-            "uzonia_average"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "unavailable"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "unavailable"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "-1",
-            "budget_operations_liquidity_contribution": "17.4",
-            "budget_treasury_single_account_contribution": "18.2",
-            "cash_circulation_liquidity_contribution": "-4.4",
-            "concentration_borrow_top3": "61",
-            "concentration_lend_top3": "39",
-            "excess_correspondent_liquidity": "2.4",
-            "fx_net_interventions_volume": "41.8",
-            "gold_purchases": "38.2",
-            "government_securities_issuance": "10.9",
-            "government_securities_net_liquidity_impact": "0.4",
-            "government_securities_outstanding": "45.1",
-            "hhi_borrow": "1652",
-            "hhi_lend": "999",
-            "interbank_deposit_turnover": "69.9",
-            "interbank_repo_turnover": "144.6",
-            "interbank_turnover_total": "214.5",
-            "net_monetary_policy_position": "23.9",
-            "overnight_share": "88",
-            "reserve_averaging_requirement": "15",
-            "structural_liquidity": "26.3"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 5,
-            "budget_operations_liquidity_contribution": 5,
-            "budget_treasury_single_account_contribution": 5,
-            "cash_circulation_liquidity_contribution": 4,
-            "concentration_borrow_top3": 11,
-            "concentration_lend_top3": 11,
-            "excess_correspondent_liquidity": 4,
-            "fx_net_interventions_volume": 8,
-            "gold_purchases": 8,
-            "government_securities_issuance": 5,
-            "government_securities_net_liquidity_impact": 5,
-            "government_securities_outstanding": 5,
-            "hhi_borrow": 12,
-            "hhi_lend": 12,
-            "interbank_deposit_turnover": 9,
-            "interbank_repo_turnover": 9,
-            "interbank_turnover_total": 9,
-            "net_monetary_policy_position": 6,
-            "overnight_share": 11,
-            "reserve_averaging_requirement": 4,
-            "structural_liquidity": 4
-          }
-        },
-        {
-          "quarter": "2025-Q3",
-          "title": "Money market and liquidity review for III quarter of 2025",
-          "url": "https://cbu.uz/upload/medialibrary/f17/zlapqogrz3bqocb45zosp6z5xsx1fbtj/MMLR_2025Q3_eng.pdf",
-          "sha256": "77fea220bc7bba25d542a814080d1edbf22b3c3d598ecf2e3a26420311936549",
-          "pages": 15,
-          "observations": 21,
-          "accepted_current": 21,
-          "quarantined": [],
-          "unavailable": [
-            "correspondent_balances",
-            "main_liquidity_operations_outstanding",
-            "overnight_deposit_operations",
-            "gold_purchases",
-            "fx_net_interventions_volume",
-            "hhi_borrow",
-            "hhi_lend",
-            "overnight_share"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0.1",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "unavailable"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "-0.9",
-            "budget_operations_liquidity_contribution": "12.2",
-            "budget_organization_term_deposits_placed": "5.7",
-            "budget_treasury_single_account_contribution": "13.7",
-            "budget_ufrd_contribution": "-0.6",
-            "cash_circulation_liquidity_contribution": "-3.3",
-            "concentration_borrow_top3": "67",
-            "concentration_lend_top3": "48",
-            "excess_correspondent_liquidity": "1.7",
-            "government_securities_issuance": "6.3",
-            "government_securities_net_liquidity_impact": "0.1",
-            "government_securities_outstanding": "46.7",
-            "interbank_deposit_turnover": "80.4",
-            "interbank_repo_turnover": "175.2",
-            "interbank_turnover_total": "255.6",
-            "intraday_credit": "1.6",
-            "net_monetary_policy_position": "19.8",
-            "overnight_repo_operations": "0.049",
-            "reserve_averaging_requirement": "16",
-            "structural_liquidity": "21.4",
-            "uzonia_average": "13.1"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 5,
-            "budget_operations_liquidity_contribution": 5,
-            "budget_organization_term_deposits_placed": 5,
-            "budget_treasury_single_account_contribution": 5,
-            "budget_ufrd_contribution": 5,
-            "cash_circulation_liquidity_contribution": 4,
-            "concentration_borrow_top3": 13,
-            "concentration_lend_top3": 13,
-            "excess_correspondent_liquidity": 4,
-            "government_securities_issuance": 6,
-            "government_securities_net_liquidity_impact": 6,
-            "government_securities_outstanding": 6,
-            "interbank_deposit_turnover": 10,
-            "interbank_repo_turnover": 10,
-            "interbank_turnover_total": 10,
-            "intraday_credit": 8,
-            "net_monetary_policy_position": 8,
-            "overnight_repo_operations": 8,
-            "reserve_averaging_requirement": 4,
-            "structural_liquidity": 4,
-            "uzonia_average": 12
-          }
-        },
-        {
-          "quarter": "2025-Q4",
-          "title": "Money Market and Liquidity Review for IV quarter of 2025",
-          "url": "https://cbu.uz/upload/medialibrary/8da/lfdrauhkrb0sxkwcvavv1jqre9s1l506/MMLR_2025Q4_eng.pdf",
-          "sha256": "aad6722a89d3c34489f3c6549f9e4e2d7fe38901ae1da1636a51756f97086e0f",
-          "pages": 18,
-          "observations": 21,
-          "accepted_current": 21,
-          "quarantined": [],
-          "unavailable": [
-            "correspondent_balances",
-            "main_liquidity_operations_outstanding",
-            "overnight_deposit_operations",
-            "budget_ufrd_contribution",
-            "government_securities_outstanding",
-            "gold_purchases",
-            "fx_net_interventions_volume",
-            "hhi_borrow"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.3",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "unavailable"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "unavailable"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "-1.5",
-            "budget_operations_liquidity_contribution": "31",
-            "budget_organization_term_deposits_placed": "6.3",
-            "budget_treasury_single_account_contribution": "33",
-            "cash_circulation_liquidity_contribution": "-3",
-            "concentration_borrow_top3": "70",
-            "concentration_lend_top3": "42",
-            "excess_correspondent_liquidity": "2",
-            "government_securities_issuance": "5",
-            "government_securities_net_liquidity_impact": "-2",
-            "hhi_lend": "1426",
-            "interbank_deposit_turnover": "54.3",
-            "interbank_repo_turnover": "129",
-            "interbank_turnover_total": "183.6",
-            "intraday_credit": "1",
-            "net_monetary_policy_position": "30",
-            "overnight_repo_operations": "0.0027",
-            "overnight_share": "86",
-            "reserve_averaging_requirement": "16.6",
-            "structural_liquidity": "32",
-            "uzonia_average": "13.9"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 7,
-            "budget_operations_liquidity_contribution": 7,
-            "budget_organization_term_deposits_placed": 7,
-            "budget_treasury_single_account_contribution": 7,
-            "cash_circulation_liquidity_contribution": 6,
-            "concentration_borrow_top3": 15,
-            "concentration_lend_top3": 15,
-            "excess_correspondent_liquidity": 5,
-            "government_securities_issuance": 8,
-            "government_securities_net_liquidity_impact": 7,
-            "hhi_lend": 16,
-            "interbank_deposit_turnover": 12,
-            "interbank_repo_turnover": 12,
-            "interbank_turnover_total": 3,
-            "intraday_credit": 10,
-            "net_monetary_policy_position": 3,
-            "overnight_repo_operations": 10,
-            "overnight_share": 15,
-            "reserve_averaging_requirement": 3,
-            "structural_liquidity": 5,
-            "uzonia_average": 3
-          }
-        },
-        {
-          "quarter": "2026-Q1",
-          "title": "Money market and liquidity review I quarter of 2026",
-          "url": "https://cbu.uz/upload/medialibrary/ad0/ch2ndsboodgus60j7row6k1ask10rsft/MMLR_2026_Q1.pdf",
-          "sha256": "b4990b5edd5dc7233aef0d404b1bed07b6a69eba1bc9b946b19c4e7119d02383",
-          "pages": 18,
-          "observations": 23,
-          "accepted_current": 23,
-          "quarantined": [],
-          "unavailable": [
-            "correspondent_balances",
-            "excess_correspondent_liquidity",
-            "main_liquidity_operations_outstanding",
-            "government_securities_outstanding",
-            "gold_purchases",
-            "fx_net_interventions_volume"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "unavailable"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "unavailable"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "-0.5",
-            "budget_operations_liquidity_contribution": "12.3",
-            "budget_organization_term_deposits_placed": "8",
-            "budget_treasury_single_account_contribution": "11.5",
-            "budget_ufrd_contribution": "1.3",
-            "cash_circulation_liquidity_contribution": "5.7",
-            "concentration_borrow_top3": "81",
-            "concentration_lend_top3": "50",
-            "government_securities_issuance": "9.3",
-            "government_securities_net_liquidity_impact": "0.687",
-            "hhi_borrow": "2118",
-            "hhi_lend": "1076",
-            "interbank_deposit_turnover": "42",
-            "interbank_repo_turnover": "121",
-            "interbank_turnover_total": "163",
-            "intraday_credit": "1.3",
-            "net_monetary_policy_position": "55.4",
-            "overnight_deposit_operations": "5.1",
-            "overnight_repo_operations": "0.003",
-            "overnight_share": "89",
-            "reserve_averaging_requirement": "17.9",
-            "structural_liquidity": "55.4",
-            "uzonia_average": "13.7"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 6,
-            "budget_operations_liquidity_contribution": 6,
-            "budget_organization_term_deposits_placed": 6,
-            "budget_treasury_single_account_contribution": 6,
-            "budget_ufrd_contribution": 6,
-            "cash_circulation_liquidity_contribution": 5,
-            "concentration_borrow_top3": 15,
-            "concentration_lend_top3": 15,
-            "government_securities_issuance": 7,
-            "government_securities_net_liquidity_impact": 6,
-            "hhi_borrow": 16,
-            "hhi_lend": 16,
-            "interbank_deposit_turnover": 12,
-            "interbank_repo_turnover": 12,
-            "interbank_turnover_total": 3,
-            "intraday_credit": 10,
-            "net_monetary_policy_position": 3,
-            "overnight_deposit_operations": 9,
-            "overnight_repo_operations": 10,
-            "overnight_share": 15,
-            "reserve_averaging_requirement": 3,
-            "structural_liquidity": 5,
-            "uzonia_average": 9
-          }
-        },
-        {
-          "quarter": "2026-Q2",
-          "title": "Money market and liquidity review II quarter of 2026",
-          "url": "https://cbu.uz/upload/medialibrary/d66/zy2yde7u0ptrbw6b9foenbz5waxs3ran/MMLS_Q_II_ENG_2_.pdf",
-          "sha256": "1ef40e78e98cd21c39224ba677f52a25adbc6391d8e8a0eacdb8ba8baccb9367",
-          "pages": 15,
-          "observations": 24,
-          "accepted_current": 24,
-          "quarantined": [],
-          "unavailable": [
-            "main_liquidity_operations_outstanding",
-            "overnight_repo_operations",
-            "government_securities_net_liquidity_impact",
-            "gold_purchases",
-            "fx_net_interventions_volume"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.1",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "passed",
-              "difference_trillion_uzs": "0.2",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.0",
-              "tolerance_trillion_uzs": "0.35"
-            }
-          ],
-          "values": {
-            "budget_agricultural_fund_contribution": "0.6",
-            "budget_operations_liquidity_contribution": "33.4",
-            "budget_organization_term_deposits_placed": "14.8",
-            "budget_treasury_single_account_contribution": "33.4",
-            "budget_ufrd_contribution": "-0.6",
-            "cash_circulation_liquidity_contribution": "5.6",
-            "concentration_borrow_top3": "74",
-            "concentration_lend_top3": "51",
-            "correspondent_balances": "21",
-            "excess_correspondent_liquidity": "1.8",
-            "government_securities_issuance": "9.4",
-            "government_securities_outstanding": "55.2",
-            "hhi_borrow": "2057",
-            "hhi_lend": "1337",
-            "interbank_deposit_turnover": "49.4",
-            "interbank_repo_turnover": "125.5",
-            "interbank_turnover_total": "175",
-            "intraday_credit": "1.4",
-            "net_monetary_policy_position": "72.6",
-            "overnight_deposit_operations": "6.9",
-            "overnight_share": "93",
-            "reserve_averaging_requirement": "19",
-            "structural_liquidity": "74.4",
-            "uzonia_average": "13.4"
-          },
-          "page_refs": {
-            "budget_agricultural_fund_contribution": 5,
-            "budget_operations_liquidity_contribution": 5,
-            "budget_organization_term_deposits_placed": 5,
-            "budget_treasury_single_account_contribution": 5,
-            "budget_ufrd_contribution": 5,
-            "cash_circulation_liquidity_contribution": 4,
-            "concentration_borrow_top3": 13,
-            "concentration_lend_top3": 13,
-            "correspondent_balances": 4,
-            "excess_correspondent_liquidity": 4,
-            "government_securities_issuance": 6,
-            "government_securities_outstanding": 6,
-            "hhi_borrow": 13,
-            "hhi_lend": 13,
-            "interbank_deposit_turnover": 9,
-            "interbank_repo_turnover": 9,
-            "interbank_turnover_total": 9,
-            "intraday_credit": 8,
-            "net_monetary_policy_position": 8,
-            "overnight_deposit_operations": 8,
-            "overnight_share": 12,
-            "reserve_averaging_requirement": 3,
-            "structural_liquidity": 4,
-            "uzonia_average": 3
-          }
-        },
-        {
-          "quarter": "2026-Q3",
-          "title": "Money market and liquidity review III quarter of 2026",
-          "url": "https://cbu.uz/upload/medialibrary/241/4zyp2gx7d134cmttpg265qjmfkgr9xpy/Money_Market_and_Liquidity_Review_2026_Q3_ENG.pdf",
-          "sha256": "2f86a70df6ead1fefa0cbe4d4c30c78830836f1a5e26177cfc58e7b571f976c8",
-          "pages": 15,
-          "observations": 22,
-          "accepted_current": 22,
-          "quarantined": [],
-          "unavailable": [
-            "budget_agricultural_fund_contribution",
-            "budget_ufrd_contribution",
-            "government_securities_net_liquidity_impact",
-            "budget_organization_term_deposits_placed",
-            "gold_purchases",
-            "fx_net_interventions_volume",
-            "hhi_borrow"
-          ],
-          "required_missing": [],
-          "checks": [
-            {
-              "check": "deposit_plus_repo_equals_interbank_total",
-              "status": "passed",
-              "difference_trillion_uzs": "0.2",
-              "tolerance_trillion_uzs": "0.6"
-            },
-            {
-              "check": "excess_plus_net_position_equals_structural_liquidity",
-              "status": "passed",
-              "difference_trillion_uzs": "0.3",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "reserve_plus_excess_equals_correspondent_balances",
-              "status": "passed",
-              "difference_trillion_uzs": "0.2",
-              "tolerance_trillion_uzs": "0.35"
-            },
-            {
-              "check": "budget_components_equal_budget_total",
-              "status": "unavailable"
-            }
-          ],
-          "values": {
-            "budget_operations_liquidity_contribution": "10.8",
-            "budget_treasury_single_account_contribution": "10.4",
-            "cash_circulation_liquidity_contribution": "-0.2",
-            "concentration_borrow_top3": "66",
-            "concentration_lend_top3": "46",
-            "correspondent_balances": "21.8",
-            "excess_correspondent_liquidity": "1",
-            "government_securities_issuance": "5.8",
-            "government_securities_outstanding": "56.6",
-            "hhi_lend": "871",
-            "interbank_deposit_turnover": "43.2",
-            "interbank_repo_turnover": "117",
-            "interbank_turnover_total": "160",
-            "intraday_credit": "1.1",
-            "main_liquidity_operations_outstanding": "67.4",
-            "net_monetary_policy_position": "86",
-            "overnight_deposit_operations": "5.8",
-            "overnight_repo_operations": "0.01",
-            "overnight_share": "91",
-            "reserve_averaging_requirement": "20.6",
-            "structural_liquidity": "87.3",
-            "uzonia_average": "13.6"
-          },
-          "page_refs": {
-            "budget_operations_liquidity_contribution": 5,
-            "budget_treasury_single_account_contribution": 5,
-            "cash_circulation_liquidity_contribution": 5,
-            "concentration_borrow_top3": 12,
-            "concentration_lend_top3": 12,
-            "correspondent_balances": 5,
-            "excess_correspondent_liquidity": 5,
-            "government_securities_issuance": 6,
-            "government_securities_outstanding": 6,
-            "hhi_lend": 13,
-            "interbank_deposit_turnover": 9,
-            "interbank_repo_turnover": 9,
-            "interbank_turnover_total": 9,
-            "intraday_credit": 8,
-            "main_liquidity_operations_outstanding": 3,
-            "net_monetary_policy_position": 3,
-            "overnight_deposit_operations": 8,
-            "overnight_repo_operations": 8,
-            "overnight_share": 12,
-            "reserve_averaging_requirement": 4,
-            "structural_liquidity": 4,
-            "uzonia_average": 3
-          }
-        }
-      ],
-      "latest_quarter": "2026-Q3",
-      "status": "validated"
+      "reason": "URLError: <urlopen error [Errno 111] Connection refused>",
+      "preserved_observations": 154
     },
     "cbuss_compatibility": {
       "status": "unavailable",
@@ -1115,7 +471,7 @@
         "retry_on": "transient network/5xx only",
         "never_bypass": "authentication or robots restrictions"
       },
-      "checked_at": "2026-12-29T21:02:08.126132+00:00",
+      "checked_at": "2026-12-30T20:30:04.831868+00:00",
       "origin": "https://cbuss.uz/",
       "announced_capabilities": {
         "source": "https://cbu.uz/en/press_center/releases/5096992/",
@@ -1180,11 +536,11 @@
       },
       "coverage": {
         "first": "2024-01-03",
-        "last": "2026-12-28",
-        "observations": 742,
-        "numeric": 353,
+        "last": "2026-12-29",
+        "observations": 743,
+        "numeric": 354,
         "missing": 389,
-        "numeric_share": 0.4757412398921833,
+        "numeric_share": 0.47644683714670255,
         "missing_reasons": {
           "p_missing": 380,
           "source_row_quarantined": 9
@@ -1203,10 +559,10 @@
             "numeric_share": 0.4457831325301205
           },
           "2026": {
-            "observations": 245,
-            "numeric": 11,
+            "observations": 246,
+            "numeric": 12,
             "missing": 234,
-            "numeric_share": 0.044897959183673466
+            "numeric_share": 0.04878048780487805
           }
         },
         "by_quarter": {
@@ -1277,17 +633,17 @@
             "numeric_share": 0.015625
           },
           "2026-Q4": {
-            "observations": 62,
-            "numeric": 7,
+            "observations": 63,
+            "numeric": 8,
             "missing": 55,
-            "numeric_share": 0.11290322580645161
+            "numeric_share": 0.12698412698412698
           }
         }
       },
       "latest_available": {
-        "date": "2026-12-28",
-        "value_billion_uzs": 114541.0,
-        "value_trillion_uzs": 114.541
+        "date": "2026-12-29",
+        "value_billion_uzs": 117829.0,
+        "value_trillion_uzs": 117.829
       },
       "conditional_proxy": {
         "status": "experimental_uncertified",
@@ -1620,49 +976,49 @@
           "autonomous_account",
           "certified_daily_endpoints"
         ],
-        "certified_daily_stocks": 353,
+        "certified_daily_stocks": 354,
         "daily_endpoint_pairs": 9,
         "latest_daily_pair": {
           "label": "latest_vs_previous_certified",
-          "start_date": "2026-12-21",
-          "end_date": "2026-12-28",
-          "calendar_days": 7,
+          "start_date": "2026-12-28",
+          "end_date": "2026-12-29",
+          "calendar_days": 1,
           "start_trillion_uzs": {
-            "C": 22.618,
-            "R": 22.324,
-            "A": 109.536,
-            "P": 0.111,
-            "L": 109.719
-          },
-          "end_trillion_uzs": {
             "C": 30.082,
             "R": 22.324,
             "A": 106.988,
             "P": 0.205,
             "L": 114.541
           },
-          "contributions_trillion_uzs": {
-            "C": 7.464000000000002,
-            "R": -0.0,
-            "A": -2.548000000000002,
-            "P": -0.09399999999999999
+          "end_trillion_uzs": {
+            "C": 22.732,
+            "R": 22.325,
+            "A": 118.152,
+            "P": 0.73,
+            "L": 117.829
           },
-          "change_trillion_uzs": 4.822000000000003,
-          "residual_trillion_uzs": 2.6645352591003757e-15,
+          "contributions_trillion_uzs": {
+            "C": -7.350000000000001,
+            "R": -0.0009999999999976694,
+            "A": 11.164000000000001,
+            "P": -0.525
+          },
+          "change_trillion_uzs": 3.2879999999999967,
+          "residual_trillion_uzs": -5.773159728050814e-15,
           "status": "certified_exact",
           "waterfall": {
             "layer": "certified_daily_endpoints",
             "start": {
-              "label": "2026-12-21",
-              "value_trillion_uzs": 109.719
+              "label": "2026-12-28",
+              "value_trillion_uzs": 114.541
             },
             "steps": [
               {
                 "id": "daily_C",
                 "kind": "contribution",
-                "value_trillion_uzs": 7.464000000000002,
-                "cumulative_before_trillion_uzs": 109.719,
-                "cumulative_after_trillion_uzs": 117.18299999999999,
+                "value_trillion_uzs": -7.350000000000001,
+                "cumulative_before_trillion_uzs": 114.541,
+                "cumulative_after_trillion_uzs": 107.191,
                 "status": "certified_exact",
                 "source": null,
                 "page": null,
@@ -1671,9 +1027,9 @@
               {
                 "id": "daily_R",
                 "kind": "contribution",
-                "value_trillion_uzs": -0.0,
-                "cumulative_before_trillion_uzs": 117.18299999999999,
-                "cumulative_after_trillion_uzs": 117.18299999999999,
+                "value_trillion_uzs": -0.0009999999999976694,
+                "cumulative_before_trillion_uzs": 107.191,
+                "cumulative_after_trillion_uzs": 107.19,
                 "status": "certified_exact",
                 "source": null,
                 "page": null,
@@ -1682,9 +1038,9 @@
               {
                 "id": "daily_A",
                 "kind": "contribution",
-                "value_trillion_uzs": -2.548000000000002,
-                "cumulative_before_trillion_uzs": 117.18299999999999,
-                "cumulative_after_trillion_uzs": 114.63499999999999,
+                "value_trillion_uzs": 11.164000000000001,
+                "cumulative_before_trillion_uzs": 107.19,
+                "cumulative_after_trillion_uzs": 118.354,
                 "status": "certified_exact",
                 "source": null,
                 "page": null,
@@ -1693,9 +1049,9 @@
               {
                 "id": "daily_P",
                 "kind": "contribution",
-                "value_trillion_uzs": -0.09399999999999999,
-                "cumulative_before_trillion_uzs": 114.63499999999999,
-                "cumulative_after_trillion_uzs": 114.541,
+                "value_trillion_uzs": -0.525,
+                "cumulative_before_trillion_uzs": 118.354,
+                "cumulative_after_trillion_uzs": 117.829,
                 "status": "certified_exact",
                 "source": null,
                 "page": null,
@@ -1703,11 +1059,11 @@
               }
             ],
             "end": {
-              "label": "2026-12-28",
-              "value_trillion_uzs": 114.541
+              "label": "2026-12-29",
+              "value_trillion_uzs": 117.829
             },
-            "change_trillion_uzs": 4.822000000000003,
-            "explained_end_trillion_uzs": 114.541,
+            "change_trillion_uzs": 3.2879999999999967,
+            "explained_end_trillion_uzs": 117.829,
             "bridge_complete": true,
             "end_difference_trillion_uzs": 0.0,
             "status": "certified_exact",
@@ -1810,10 +1166,10 @@
       "last_effective": "2030"
     },
     "liquidity_regimes": {
-      "certified_days": 353,
+      "certified_days": 354,
       "daily_counts": {
         "near_balanced": 32,
-        "surplus_absorption_led": 260,
+        "surplus_absorption_led": 261,
         "surplus_excess_led": 30,
         "surplus_offsetting": 31
       },
@@ -1850,7 +1206,7 @@
       ],
       "min_correlation_n": 8,
       "default_matched_n": {
-        "daily": 353,
+        "daily": 354,
         "monthly": 79,
         "quarterly": 7
       },
@@ -1876,7 +1232,7 @@
       "no_go": 42,
       "not_a_forecast_target": 6,
       "published_forecast": "unavailable_no_go_until_b25_b26",
-      "asof": "2026-12-29"
+      "asof": "2026-12-30"
     },
     "forecast_benchmarks": {
       "targets_evaluated": 16,
@@ -1951,20 +1307,20 @@
         "30d",
         "7d"
       ],
-      "origin": "2026-12-28",
+      "origin": "2026-12-29",
       "classification": "model_projection_not_official"
     },
     "scenario_simulator": {
       "status": "available",
-      "baseline_date": "2026-12-28",
-      "baseline_L_tn": 114.541,
+      "baseline_date": "2026-12-29",
+      "baseline_L_tn": 117.829,
       "presets": 8,
       "classification": "accounting_simulation_not_prediction"
     },
     "forecast_operations": {
       "state": "published",
-      "vintages": 5,
-      "current_vintage_id": "fc-6f670e3ec03db510",
+      "vintages": 6,
+      "current_vintage_id": "fc-c115df26ab9b6ae4",
       "matured_cells": 0,
       "degraded_cells": 0,
       "published_cells": 4,
@@ -1987,9 +1343,9 @@
         "quarterly": 48
       },
       "by_status": {
-        "awaiting_publication": 44,
-        "current": 33,
-        "source_unavailable": 8,
+        "awaiting_publication": 37,
+        "current": 11,
+        "source_unavailable": 37,
         "under_review": 11
       },
       "names_missing": 0
@@ -2008,10 +1364,10 @@
         "en",
         "ru"
       ],
-      "as_of": "2026-12-28",
+      "as_of": "2026-12-29",
       "latest_quarter": "2026-Q3",
-      "input_snapshot_id": "lw-input-4037cb3b1e78a7dbe3f4",
-      "commentary_hash": "604b983bb08d586fcefdc5e8aa4f70dbc57abe7897f8fee55e96c8baf83ef6b3"
+      "input_snapshot_id": "lw-input-95fd8cbb4b39b54aff9c",
+      "commentary_hash": "b6c507b02d8bdb127b5309d16044526d3e3e69aa2e7b69f66d230aeb0f47628c"
     },
     "downloads": {
       "schema": 1,
@@ -2031,14 +1387,14 @@
         "liquiditywatch-data.zip"
       ],
       "indicators": 96,
-      "observations": 20280,
+      "observations": 20301,
       "observations_by_frequency": {
-        "daily": 19005,
+        "daily": 19026,
         "monthly": 988,
         "quarterly": 237,
         "interval": 50
       },
-      "missing_values": 4372,
+      "missing_values": 4377,
       "generated_client_side": true,
       "missing_value_rule": "blank with quality_flag, never zero"
     },
@@ -2068,17 +1424,17 @@
       "daily_endpoints": "certified_dates_only"
     },
     "previous_release": {
-      "release_id": "lw-1360859cb124401c9fea",
-      "generated_at": "2026-12-27T07:39:53.019447+00:00",
+      "release_id": "lw-1391acda8e04eecaaf7e",
+      "generated_at": "2026-12-29T21:03:34.294310+00:00",
       "schema": 1,
-      "snapshot_sha256": "5493f5d85fe6655c6d060c4c71743ae860e38bbb1464cc0554d7c16ca7c6cf88",
-      "daily_through": "2026-12-24",
+      "snapshot_sha256": "8fed865c8976d353b57c48f6a1217e69b260d982e80035ce264c6350656c84aa",
+      "daily_through": "2026-12-28",
       "monthly_through": "2026-06-01",
       "quarterly_through": "2026-Q3"
     },
     "revision_log": {
       "baseline": "previous_release",
-      "series_observations_added": 36,
+      "series_observations_added": 18,
       "series_observations_removed": 0,
       "values_revised": 0,
       "values_became_missing": 0,
@@ -2092,28 +1448,28 @@
       "examples": [],
       "examples_truncated": false
     },
-    "release_id": "lw-1391acda8e04eecaaf7e",
+    "release_id": "lw-e85801b9973378bb8e54",
     "programme4": {
       "schema": 1,
       "indicators_audited": 96,
       "by_freshness_status": {
-        "awaiting_publication": 44,
-        "current": 33,
-        "under_review": 11,
-        "source_unavailable": 8
+        "awaiting_publication": 37,
+        "current": 11,
+        "source_unavailable": 37,
+        "under_review": 11
       },
       "monthly_last": "2026-06-01",
       "cbuss_source_state": "source_temporarily_unavailable",
       "identical_deposit_repo_days": 8,
-      "vintage_records": 36,
-      "forecast_cells_archived": 30,
+      "vintage_records": 54,
+      "forecast_cells_archived": 36,
       "forecast_matured": 0,
       "unavailable_intelligence_indicators": 1
     },
     "programme5": {
       "schema": 1,
-      "corridor_position": 0.1694,
-      "corridor_date": "2026-12-28",
+      "corridor_position": 0.1944,
+      "corridor_date": "2026-12-29",
       "real_policy_rate_pp": 7.0,
       "cpi_last": "2026-11",
       "claims_to_deposits": 1.8627,
@@ -2124,8 +1480,8 @@
     "programme6": {
       "schema": 1,
       "brief_id": "2026-W53",
-      "brief_date": "2026-12-28",
-      "brief_sha256": "a546e438046fd066b86fc1db38a26716b93836eeb59d2fc715a3f7abc8035fa0",
+      "brief_date": "2026-12-29",
+      "brief_sha256": "e81f083f0b7b8b94170e697f1fa1e4312c7cf05b838de5eb1756d0398b0419fa",
       "archive_briefs": 2,
       "flagged_divergences": 3,
       "indeterminate_divergences": 0,
