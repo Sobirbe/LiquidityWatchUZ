@@ -410,7 +410,7 @@ function renderTransmission(){
  const keys=k===1?["uzonia","policy"]:["spread","zero"];
  draw(chartSeries.filter((x,i)=>!tState.off.has(keys[i])),canvas,null,marks);
  if(k===1){const png=el("a",(dynText[lang]||dynText.uz).png);png.href="#";png.onclick=e=>{e.preventDefault();dynDownload("transmission-"+start+"-"+end+".png",canvas.toDataURL("image/png"))};box.append(png)}
- const legend=el("div");[title,k===1?t("policy"):"0 "+pp].forEach((v,i)=>{const a=el("span","━ "+v+"  ");a.style.color=colors[i];legend.append(a)});box.append(legend)}
+ const legend=el("div");[title,k===1?t("policy"):"0 "+pp].forEach((v,i)=>{const a=el("span","━ "+v+"  ");a.style.color=chartSeries[i].color;legend.append(a)});box.append(legend)}
  const table=el("table"),wrap=el("div",undefined,"heat");
  function add(vals,tag="td"){const tr=el("tr");vals.forEach(v=>tr.append(el(tag,v)));table.append(tr)}
  add([t("period"),w[14],w[13]+" (%)",w[8]+" ("+pp+")"],"th");
@@ -2295,7 +2295,9 @@ conditionalBound:"Shartli yuqori chegara %1%: %2% trln so‘m — bo‘sh berish
 corridorChart:"UZONIA va foiz koridori",
 corridorCaption:"Pastki va yuqori chegaralar — Markaziy bankning tungi depozit hamda tungi REPO va valyuta svopi bo‘yicha doimiy imkoniyatlari (asosiy stavka ±2 foiz bandi, 2021-yil 1-avgustdan). Chegaralar kuzatilgan bitimlar emas; shu sanadan oldingi koridor kengligi tekshirilmagani uchun chizilmaydi. UZONIA — kuzatilgan bozor stavkasi, chegaralar esa grafik masshtabiga kiritilgan.",
 largeMove:"Katta kunlik o‘zgarish",
-forecastWithheld:"%1% bo‘yicha model proyeksiyasi e’lon qilinmadi: so‘nggi kuzatuv keskin sakradi, model markazi ishonchsiz bo‘lib qoldi.",
+uzoniaMove:"UZONIAda keskin o‘zgarish",
+horizonName:"%1% kunlik",
+forecastWithheld:"%1% bo‘yicha %2% model proyeksiyasi e’lon qilinmadi: so‘nggi kuzatuv keskin sakradi, model markazi ishonchsiz bo‘lib qoldi.",
 interpLiquidity:"Rasmiy choraklik o‘rtacha tarkibiy likvidlik oldingi chorakka nisbatan %1% trln so‘mga o‘zgardi; choraklik o‘rtacha kunlik tasdiqlangan qiymat bilan bir xil o‘lchov emas.",
 interpLiquidityGeneric:"Rasmiy choraklik o‘rtacha tarkibiy likvidlik kunlik tasdiqlangan qiymat bilan bir xil o‘lchov emas; ikkalasi alohida ko‘rsatiladi.",
 interpFunding:"UZONIA asosiy stavkadan pastda va foiz koridori ichida turibdi; depozitlar talablarga nisbatan tezroq o‘smoqda, shuning uchun talablarning depozitlarga nisbati pasaymoqda.",
@@ -2308,7 +2310,9 @@ conditionalBound:"Conditional upper bound on %1%: %2% trillion UZS if the blank 
 corridorChart:"UZONIA and the interest-rate corridor",
 corridorCaption:"The floor and ceiling are the Central Bank’s standing facilities — overnight deposits at the floor and overnight REPO / FX swaps at the ceiling (policy rate ±2 percentage points, from 1 August 2021). The bounds are not observed trades; the corridor width before that date is not verified, so it is not drawn. UZONIA is the observed market rate, and the bounds are included in the chart scale.",
 largeMove:"Large daily move",
-forecastWithheld:"The model projection for %1% is withheld: the latest observation jumped abruptly, so the model centre is unreliable.",
+uzoniaMove:"Sharp UZONIA move",
+horizonName:"%1%-day",
+forecastWithheld:"The %2% model projection for %1% is withheld: the latest observation jumped abruptly, so the model centre is unreliable.",
 interpLiquidity:"Official quarterly-average structural liquidity changed by %1% trillion UZS from the previous quarter; a quarterly average is not the same measure as a certified daily value.",
 interpLiquidityGeneric:"Official quarterly-average structural liquidity is not the same measure as a certified daily value; the two are shown separately.",
 interpFunding:"UZONIA sits below the policy rate and inside the corridor; deposits are growing faster than claims, so claims relative to deposits are falling.",
@@ -2321,7 +2325,9 @@ conditionalBound:"Условная верхняя граница на %1%: %2% �
 corridorChart:"UZONIA и процентный коридор",
 corridorCaption:"Нижняя и верхняя границы — постоянные инструменты Центрального банка: овернайт-депозиты у нижней границы и овернайт REPO / валютные свопы у верхней (основная ставка ±2 процентных пункта, с 1 августа 2021 года). Границы — не наблюдаемые сделки; ширина коридора до этой даты не проверена, поэтому не рисуется. UZONIA — наблюдаемая рыночная ставка, а границы включены в масштаб графика.",
 largeMove:"Крупное дневное изменение",
-forecastWithheld:"Модельная проекция для показателя «%1%» не публикуется: последнее наблюдение резко изменилось, поэтому центр модели ненадёжен.",
+uzoniaMove:"Резкое изменение UZONIA",
+horizonName:"%1% дней",
+forecastWithheld:"Модельная проекция на %2% для показателя «%1%» не публикуется: последнее наблюдение резко изменилось, поэтому центр модели ненадёжен.",
 interpLiquidity:"Официальная квартальная средняя структурная ликвидность изменилась на %1% трлн сум к предыдущему кварталу; квартальная средняя — не тот же показатель, что подтверждённое дневное значение.",
 interpLiquidityGeneric:"Официальная квартальная средняя структурная ликвидность — не тот же показатель, что подтверждённое дневное значение; они показаны отдельно.",
 interpFunding:"UZONIA находится ниже основной ставки и внутри коридора; депозиты растут быстрее требований, поэтому требования относительно депозитов снижаются.",
@@ -2367,17 +2373,25 @@ function renderHome(land,lt){
   if(devMap.get(d)!=null&&absMap.get(d)!=null&&provMap.get(d)==null){
    condDate=d;condValue=(devMap.get(d)+absMap.get(d))/1000;break}}
  const nodes=[el("p",lt.landing,"home-intro")];
+ const uzMove=(DATA?.commentary?.items||[]).find(i=>i.id==="uzonia_move");
+ if(uzMove){const box=el("div",undefined,"p6-flag home-alert");
+  box.dataset.uzoniaMove="1";
+  box.append(el("strong",w.uzoniaMove+" · "),el("span",localBackendText(uzMove.text)));
+  nodes.push(box)}
  const largeMove=(DATA?.commentary?.items||[]).find(i=>i.id==="large_move");
  if(largeMove){const box=el("div",undefined,"p6-flag home-alert");
   box.dataset.largeMove="1";
   box.append(el("strong",w.largeMove+" · "),el("span",localBackendText(largeMove.text)));
   nodes.push(box)}
- const suppressed=[...new Set((DATA?.forecast_publication?.forecasts||[])
-  .filter(f=>String(f.status||"").startsWith("suppressed"))
-  .map(f=>compName(f)))];
- if(suppressed.length){const box=el("div",undefined,"p6-flag home-alert");
-  box.dataset.forecastWithheld="1";
-  box.append(el("span",w.forecastWithheld.replace("%1%",suppressed.join(", "))));
+ const withheld=new Map();
+ for(const f of DATA?.forecast_publication?.forecasts||[]){
+  if(!String(f.status||"").startsWith("suppressed"))continue;
+  if(!withheld.has(f.horizon))withheld.set(f.horizon,new Set());
+  withheld.get(f.horizon).add(compName(f))}
+ for(const[horizon,names]of withheld){const box=el("div",undefined,"p6-flag home-alert");
+  box.dataset.forecastWithheld=horizon;
+  box.append(el("span",w.forecastWithheld.replace("%1%",[...names].join(", "))
+   .replace("%2%",w.horizonName.replace("%1%",parseInt(horizon,10)))));
   nodes.push(box)}
 
  /* Six headline numbers; the official quarterly average leads. */
@@ -2547,23 +2561,26 @@ function draw(ss,c=E("plot"),scale=null,marks=[]){
  c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);
  const w=r.width,h=r.height,hasRight=ss.some(x=>x.axis===1)&&ss.some(x=>x.axis!==1);
- const l=62,pr=hasRight?58:18,top=18,b=35;
+ let l=62,pr=hasRight?58:18;const top=18,b=35;
  ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
  const all=ss.flatMap(x=>x.points.filter(p=>p[1]!=null));
  ctx.font="12px system-ui, sans-serif";
  if(!all.length){ctx.fillStyle="#64747b";ctx.fillText(t("nodata"),l,30);c._dynGeom=null;return}
  const _pc=new Map(),P=d=>{let v=_pc.get(d);if(v==null){v=Date.parse(d);_pc.set(d,v)}return v};let x0=Infinity,x1=-Infinity;for(const x of all){const v=P(x[0]);if(v<x0)x0=v;if(v>x1)x1=v}
  if(x0===x1){x0-=86400000;x1+=86400000}
- const rangeOf=vals=>{let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=1;hi+=1}const m=(hi-lo)*.08;return[lo-m,hi+m]};
+ const rangeOf=vals=>{let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=1;hi+=1}const m=(hi-lo)*.08;return[lo>=0?Math.max(0,lo-m):lo-m,hi+m]};
  const leftVals=scale||ss.filter(x=>x.axis!==1||!hasRight).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
  const[lo,hi]=rangeOf(leftVals.length?leftVals:all.map(x=>x[1]));
  const rightVals=ss.filter(x=>x.axis===1).flatMap(x=>x.points.map(p=>p[1]).filter(v=>v!=null));
  const[rlo,rhi]=hasRight&&rightVals.length?rangeOf(rightVals):[lo,hi];
+ const tick=(v,a,z)=>fmt(Math.abs(z-a)>=100?Math.round(v):v);
+ const labelWidth=(a,z)=>Math.ceil(Math.max(...[0,1,2,3,4].map(i=>ctx.measureText(tick(z-(z-a)*i/4,a,z)).width)))+10;
+ l=Math.max(40,labelWidth(lo,hi));if(hasRight)pr=Math.max(40,labelWidth(rlo,rhi));
  const X=d=>l+(P(d)-x0)/(x1-x0)*(w-l-pr);
  const Y=(v,axis)=>top+(((axis===1&&hasRight?rhi:hi)-v)/((axis===1&&hasRight?rhi-rlo:hi-lo)))*(h-top-b);
  for(let i=0;i<=4;i++){const y=top+(h-top-b)*i/4;ctx.strokeStyle="#e3e6e2";ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-pr,y);ctx.stroke();
-  ctx.fillStyle="#64747b";ctx.textAlign="right";ctx.fillText(fmt(hi-(hi-lo)*i/4),l-6,y+4);
-  if(hasRight){ctx.textAlign="left";ctx.fillText(fmt(rhi-(rhi-rlo)*i/4),w-pr+6,y+4)}}
+  ctx.fillStyle="#64747b";ctx.textAlign="right";ctx.fillText(tick(hi-(hi-lo)*i/4,lo,hi),l-6,y+4);
+  if(hasRight){ctx.textAlign="left";ctx.fillText(tick(rhi-(rhi-rlo)*i/4,rlo,rhi),w-pr+6,y+4)}}
  if(lo<0&&hi>0){ctx.strokeStyle="#9aa7ad";ctx.beginPath();ctx.moveTo(l,Y(0,0));ctx.lineTo(w-pr,Y(0,0));ctx.stroke()}
  const ticks=w<420?1:3,allDates=[...new Set(ss.flatMap(x=>x.points.map(p=>p[0])))].sort(),labelOf=new Map(ss.flatMap(x=>x.points.filter(p=>p[2]).map(p=>[p[0],p[2]])));
  for(let i=0;i<=ticks;i++){const xx=l+(w-l-pr)*i/ticks,target=x0+(x1-x0)*i/ticks;ctx.fillStyle="#64747b";ctx.textAlign=i===0?"left":i===ticks?"right":"center";

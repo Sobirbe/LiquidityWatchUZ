@@ -25,6 +25,8 @@ INPUT_KEYS = ("series", "policy", "concentration", "quarterly_reviews",
 VOLATILE_KEYS = {"generated_at", "latest_successful_retrieval"}
 # A one-step move at or above this size in correspondent balances or
 # outstanding absorption is flagged as a large move (billion UZS).
+UZONIA_MOVE_THRESHOLD_PP = 0.5
+UZONIA_MOVE_WINDOW = 5
 LARGE_MOVE_THRESHOLD_BN_UZS = 5000
 
 # Causal verbs are forbidden in association claims; forecast language is
@@ -77,6 +79,11 @@ TEMPLATES = {
         "en": "On {date}, correspondent balances were {correspondent} trillion UZS, the reserve deviation (C−R) {deviation} trillion, outstanding absorption {absorption} trillion and outstanding provision {provision}.",
         "ru": "На {date} корреспондентские остатки составили {correspondent} трлн сум, отклонение от усреднения (C−R) — {deviation} трлн, остаток абсорбирования — {absorption} трлн, остаток предоставления — {provision}.",
     },
+    "uzonia_move": {
+        "uz": "UZONIA {prev_date} kungi {prev}% dan {date} kuni {value}% ga o‘zgardi ({change} foiz bandi); so‘nggi qiymat — {latest}% ({latest_date}). Sabab haqida xulosa chiqarilmaydi.",
+        "en": "UZONIA moved from {prev}% on {prev_date} to {value}% on {date} ({change} percentage points); the latest value is {latest}% on {latest_date}. No causal claim is made.",
+        "ru": "UZONIA изменилась с {prev}% на {prev_date} до {value}% на {date} ({change} п.п.); последнее значение — {latest}% на {latest_date}. Причинный вывод не делается.",
+    },
     "large_move_offset": {
         "uz": "{date} kuni katta bir kunlik o‘zgarish qayd etildi (chegara: 5 trln so‘m): vakillik hisobvaraqlari {corr_prev} trln so‘mdan {corr} trln so‘mga ({corr_change} trln), jalb etish qoldig‘i {abs_prev} trln so‘mdan {abs} trln so‘mga ({abs_change} trln) o‘zgardi. Ikki o‘zgarish yig‘indisi {net} trln so‘m: ular qarama-qarshi yo‘nalishda bo‘lgani uchun harakatning asosiy qismi ikkala qoldiq orasidagi ko‘chish, yangi likvidlik paydo bo‘lgani emas. Sabab haqida xulosa chiqarilmaydi.",
         "en": "Large one-day move on {date} (threshold: 5 trillion UZS): correspondent balances moved from {corr_prev} to {corr} trillion UZS ({corr_change} trillion) and outstanding absorption from {abs_prev} to {abs} trillion ({abs_change} trillion). The two changes sum to {net} trillion: with opposite signs, most of the move is a reshuffle between the two balances, not new liquidity. No causal claim is made.",
@@ -91,6 +98,11 @@ TEMPLATES = {
         "uz": "Tarkibiy likvidlikning so‘nggi tasdiqlangan kunlik qiymati {date} kuni {value} trln so‘m; qamrov {numeric}/{attempted} kun ({share}%). {last_date} kuni qiymat mavjud emas: bo‘sh berish qiymati nol deb olinmaydi.",
         "en": "The latest certified daily structural liquidity value is {value} trillion UZS on {date}; coverage is {numeric} of {attempted} days ({share}%). The value for {last_date} is unavailable: a blank provision cell is not treated as zero.",
         "ru": "Последнее подтверждённое дневное значение структурной ликвидности — {value} трлн сум на {date}; покрытие — {numeric} из {attempted} дней ({share}%). Значение на {last_date} недоступно: пустая ячейка предоставления не считается нулём.",
+    },
+    "structural_latest_current": {
+        "uz": "Tarkibiy likvidlikning so‘nggi tasdiqlangan kunlik qiymati {date} kuni {value} trln so‘m; qamrov {numeric}/{attempted} kun ({share}%).",
+        "en": "The latest certified daily structural liquidity value is {value} trillion UZS on {date}; coverage is {numeric} of {attempted} days ({share}%).",
+        "ru": "Последнее подтверждённое дневное значение структурной ликвидности — {value} трлн сум на {date}; покрытие — {numeric} из {attempted} дней ({share}%).",
     },
     "quarterly_benchmark": {
         "uz": "{quarter}da tarkibiy likvidlikning rasmiy choraklik o‘rtacha qiymati {value} trln so‘m bo‘ldi, oldingi chorakdan {change} trln so‘m farq qildi.",
@@ -327,6 +339,38 @@ def build_commentary(data):
                 else UNAVAILABLE_WORD[lang]}),
             caveat_keys=("blank_not_zero",)))
 
+    # Largest one-day UZONIA move among the latest observations.
+    # Conditional claim: absent when no change reaches the threshold.
+    uz_points = [p for p in uzonia.get("points") or [] if p[1] is not None]
+    recent = list(zip(uz_points, uz_points[1:]))[-UZONIA_MOVE_WINDOW:]
+    if recent:
+        (before_day, before), (move_day, after) = max(
+            recent, key=lambda pair: abs(pair[1][1] - pair[0][1]))
+        change = after - before
+        if abs(change) >= UZONIA_MOVE_THRESHOLD_PP:
+            latest_day, latest_rate = uz_points[-1]
+            items.append(_item(
+                "uzonia_move", "observed", "uzonia_move",
+                {"start": before_day, "end": move_day, "frequency": "daily"},
+                {"previous_percent": before, "percent": after,
+                 "change_pp": change, "latest_percent": latest_rate,
+                 "threshold_pp": UZONIA_MOVE_THRESHOLD_PP,
+                 "window_observations": UZONIA_MOVE_WINDOW},
+                {"previous_percent": "percent", "percent": "percent",
+                 "change_pp": "percentage_points",
+                 "latest_percent": "percent",
+                 "threshold_pp": "percentage_points"},
+                ["uzonia/daily:rate"],
+                [uzonia.get("source")],
+                _per_lang(lambda lang: {
+                    "prev_date": fmt_date(before_day, lang),
+                    "prev": fmt_num(before, lang, 2),
+                    "date": fmt_date(move_day, lang),
+                    "value": fmt_num(after, lang, 2),
+                    "change": fmt_num(change, lang, 2, signed=True),
+                    "latest": fmt_num(latest_rate, lang, 2),
+                    "latest_date": fmt_date(latest_day, lang)})))
+
     # Large one-day move: latest date where both correspondent
     # balances and outstanding absorption are numeric, against the
     # previous such common date.  Conditional claim: absent when
@@ -390,7 +434,9 @@ def build_commentary(data):
     if latest.get("date") and coverage:
         share = 100 * coverage["numeric"] / coverage["observations"]
         items.append(_item(
-            "structural_latest", "accounting", "structural_latest",
+            "structural_latest", "accounting",
+            "structural_latest" if coverage["last"] > latest["date"]
+            else "structural_latest_current",
             {"start": latest["date"], "end": coverage["last"],
              "frequency": "daily"},
             {"value_trillion_uzs": latest["value_trillion_uzs"],
@@ -750,7 +796,7 @@ def validate_commentary(payload, data, previous=None):
         # large_move is conditional on the latest move reaching the
         # threshold; its absence on a quiet day is not a regression.
         old_ids = {i["id"] for i in previous.get("items", [])} \
-            - {"large_move"}
+            - {"large_move", "uzonia_move"}
         if not old_ids <= set(ids):
             raise ValueError("Commentary coverage regressed")
     expected = build_commentary(data)

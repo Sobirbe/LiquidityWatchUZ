@@ -163,6 +163,31 @@ class CommentaryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown indicator"):
             validate_commentary(unknown, data)
 
+    def test_uzonia_move_claim_only_for_sharp_recent_change(self):
+        quiet = build_commentary(snapshot())
+        self.assertNotIn("uzonia_move", {i["id"] for i in quiet["items"]})
+        data = snapshot()
+        points = data["series"]["uzonia/daily:rate"]["points"]
+        for point in points[-3:]:
+            point[1] -= 1.0
+        payload = build_commentary(data)
+        item = next(i for i in payload["items"] if i["id"] == "uzonia_move")
+        self.assertEqual(item["period"]["end"], points[-3][0])
+        self.assertAlmostEqual(item["values"]["change_pp"], -0.99)
+        self.assertIn("percentage points", item["text"]["en"])
+        self.assertTrue(validate_commentary(payload, data))
+        self.assertTrue(validate_commentary(quiet, snapshot(), previous=payload))
+
+    def test_structural_text_does_not_contradict_itself(self):
+        data = snapshot()
+        coverage = data["structural_liquidity"]["coverage"]
+        latest = data["structural_liquidity"]["latest_available"]
+        coverage["last"] = latest["date"]
+        payload = build_commentary(data)
+        item = next(i for i in payload["items"] if i["id"] == "structural_latest")
+        self.assertNotIn("is unavailable", item["text"]["en"])
+        self.assertTrue(validate_commentary(payload, data))
+
     def test_no_large_move_claim_on_quiet_day(self):
         payload = build_commentary(snapshot())
         self.assertNotIn("large_move",
