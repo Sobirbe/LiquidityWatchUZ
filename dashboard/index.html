@@ -174,6 +174,7 @@ nav{justify-content:flex-start;gap:8px}
 .today-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .today-table th,.today-table td{position:static;background:none;text-align:right;padding:8px 0 8px 10px;border:0;border-bottom:1px solid var(--line);white-space:normal}
 .today-table th:first-child,.today-table td:first-child{text-align:left;padding-left:0;white-space:normal}
+footer #licence{flex:1 1 100%}
 #landing p.today-date{font-size:14px;color:var(--muted)}
 #landing .today-mount{display:flex;flex-direction:column}#landing .today-mount .dyn{order:1;margin-top:8px}
 #landing p.today-note{font-size:14px;color:var(--muted);margin-top:10px}
@@ -184,7 +185,7 @@ nav{justify-content:flex-start;gap:8px}
 </style></head><body><a class="skip-link" id="skipLink" href="#main">Skip to content</a>
 <header><div><div class="brand">LiquidityWatch <b>UZ</b></div><div class="subtitle" id="subtitle"></div></div><nav id="nav" role="tablist" aria-label="Sections"></nav><label><span class="sr">Language</span><select id="lang"><option value="uz-Cyrl" lang="uz-Cyrl">Ўзбекча</option><option value="uz-Latn" lang="uz-Latn">Özbekça</option><option value="en">English</option><option value="ru">Русский</option></select></label></header>
 <main id="main" tabindex="-1"><div class="heading"><div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><div class="date" id="coverage"></div></div><label class="period"><span id="periodLabel"></span><select id="range"></select></label></div>
-<p id="freshness" role="status" hidden></p><div id="landing" hidden></div><div id="subnav" hidden></div><div id="research" hidden></div><div id="methods" hidden></div><div id="reports" hidden></div><div id="marketView" hidden></div><div id="flow" hidden></div><div id="transmission" hidden></div><div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div id="dynControls"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span></footer></main>
+<p id="freshness" role="status" hidden></p><div id="landing" hidden></div><div id="subnav" hidden></div><div id="research" hidden></div><div id="methods" hidden></div><div id="reports" hidden></div><div id="marketView" hidden></div><div id="flow" hidden></div><div id="transmission" hidden></div><div id="explore" hidden></div><div id="kpis" class="kpis"></div><div id="standardPanels" class="panels"><section class="panel"><h2 id="chartTitle"></h2><div class="choice" id="choices"></div><div id="dynControls"></div><div class="chart-wrap"><canvas id="plot" role="img" aria-label="Time series chart"></canvas></div><div class="legend" id="legend"></div></section><section class="panel"><h2 id="tableTitle"></h2><div class="tablewrap"><table id="table"></table></div></section></div><div id="ringPanel" class="rings-panel" hidden><section class="panel"><h2 id="ringTitle"></h2><div class="rings" id="rings"></div><div id="ringKey" class="ring-key"></div><p class="ring-note" id="ringExplanation"></p></section><section class="panel"><h2 id="ringHistoryTitle"></h2><div class="tablewrap"><table class="concentration-table" id="ringHistory"></table></div></section></div><footer><span id="note"></span><span><a id="source" target="_blank" rel="noreferrer"></a></span><span id="licence"></span></footer></main>
 <script>
 "use strict";
 const DATA=/*__LIQUIDITY_DATA__*/null;
@@ -214,6 +215,9 @@ function releaseHealth(meta,now=Date.now()){
  return now-stamp>5*86400000||cutoffs.some(x=>day-x>10*86400000)?"stale":"current";
 }
 function releaseFooter(){
+ const lic=licenceText[lang]||licenceText.uz,link=el("a",lic.link);
+ link.href="https://github.com/Sobirbe/LiquidityWatchUZ/blob/main/LICENSING.md";link.target="_blank";link.rel="noopener";
+ E("licence").replaceChildren(lic.text+" ",link);
  const meta=DATA?.release;
  if(!meta)return;
  const w=freshnessText[lang],health=releaseHealth(meta),warning=E("freshness");
@@ -2363,6 +2367,10 @@ interpFundingGeneric:"Спред UZONIA и основной ставки вме�
 interpCaution:"Подтверждённый дневной ряд разреженный: пустая ячейка предоставления не равна нулю, поэтому дневное значение есть не на каждый день и напрямую не сравнивается с квартальной средней.",
 toResearch:"Исследования"});
 
+const licenceText={
+uz:{text:"Mustaqil loyiha, muallif: Sobir Shukurov. Loyihaning o‘z ishlanmalari CC BY 4.0 litsenziyasi asosida tarqatiladi. Markaziy bank ma’lumotlariga manbaning o‘z shartlari qo‘llanadi. Bu Markaziy bankning rasmiy nashri emas.",link:"Litsenziya shartlari"},
+en:{text:"An independent project by Sobir Shukurov. Its own work is licensed CC BY 4.0. Central Bank data keep their source terms. This is not an official Central Bank publication.",link:"Licence terms"},
+ru:{text:"Независимый проект, автор: Собир Шукуров. Собственные материалы проекта распространяются по лицензии CC BY 4.0. На данные Центрального банка действуют условия источника. Это не официальное издание Центрального банка.",link:"Условия лицензии"}};
 const todayText={
 uz:{nav:["Bugun","Ma’lumotlar","Hisobotlar","Metodologiya"],data:["Banklararo bozor","Konsentratsiya","Likvidlik","Transmissiya","Tarixiy tahlil","Tadqiqot"],
  asof:"%1% holatiga ma’lumotlar",fell:"UZONIA %2% kuni %1% f.b. pasaydi",rose:"UZONIA %2% kuni %1% f.b. ko‘tarildi",below:"UZONIA asosiy stavkadan %1% b.p. past",above:"UZONIA asosiy stavkadan %1% b.p. yuqori",at:"UZONIA asosiy stavka darajasida",
@@ -2677,7 +2685,7 @@ function uzScript(value,script){
  return /^[A-Z]/.test(word)?lower[0].toUpperCase()+lower.slice(1):lower
  })
 }
-const I18N={I,todayText,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText,comparisonText,downloadText,forecastText,benchmarkText,modelText,backtestText,publicationText,simulatorText,operationsText};
+const I18N={I,todayText,licenceText,explorerLabels,analysisText,policyLabels,liquidityWords,marketWords,reportText,methodText,researchText,freshnessText,layoutText,dynText,breakText,homeText,regimeText,comparisonText,downloadText,forecastText,benchmarkText,modelText,backtestText,publicationText,simulatorText,operationsText};
 for(const id of ["uz-Cyrl","uz-Latn"]){
  for(const dict of Object.values(I18N))dict[id]=uzScript(dict.uz,id)
 }

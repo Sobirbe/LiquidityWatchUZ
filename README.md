@@ -188,3 +188,7 @@ suppression, and last-known-good recovery that labels stale or
 degraded vintages suppressed rather than republishing them as
 current. Refresh runs through the existing release route; no
 workflow files are edited. See docs/FORECAST_OPERATIONS.md.
+
+## Licence
+
+Own work is released under CC BY 4.0; source data keep their own terms. See [LICENSING.md](LICENSING.md).
