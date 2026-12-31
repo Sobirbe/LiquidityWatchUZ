@@ -28,9 +28,9 @@ with tempfile.TemporaryDirectory() as td:
         page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto(out.as_uri())
         # Home: one working corridor chart, toggles, presets, tooltip, CSV
-        assert page.locator("#landing .dyn-chip").count()>=3
-        assert page.locator('#landing button[data-preset="1Y"]').count()==1
-        page.locator('#landing input[data-series="rate_30"]').check()
+        for sel in (".dyn-chip","[data-csv]","[data-png]"):
+            assert page.locator("#landing "+sel).first.is_hidden(), sel
+        assert page.locator('#landing [data-preset]:visible').count()==4
         page.locator('#landing button[data-preset="all"]').click()
         page.locator("#landing canvas").scroll_into_view_if_needed()
         box=page.locator("#landing canvas").bounding_box()
@@ -39,12 +39,12 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator(".dyn-tip:visible").count()>=1
         assert "2026" in page.locator(".dyn-tip:visible").first.inner_text()
         with page.expect_download() as dl:
-            page.locator("#landing button").filter(has_text="CSV").click()
+            page.evaluate("goTab(9)"); page.locator("#simple [data-csv]").click()
         assert dl.value.suggested_filename.endswith(".csv")
         assert "UZONIA" in open(dl.value.path(),encoding="utf-8").readline()
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang)
-            for i,sub in ((0,None),(1,0),(1,2)):
+            for i,sub in ((0,None),(4,2),(4,4)):
                 page.locator("nav button").nth(i).click()
                 if sub is not None: page.locator("#subnav button").nth(sub).click()
                 for j in range(page.locator("#choices button").count()):
@@ -53,8 +53,8 @@ with tempfile.TemporaryDirectory() as td:
                 if i==0:
                     assert page.locator("#landing canvas").evaluate(
                         "(c)=>c.width>0 && c.height>0")
-        page.locator("nav button").nth(1).click()
-        page.locator("#subnav button").nth(1).click()
+        page.locator("#nav button").nth(4).click()
+        page.locator("#subnav button").nth(3).click()
         assert page.locator("#rings .donut").count()==2
         from playwright.sync_api import expect
         for quarter, borrower in [('2026-Q3', 66), ('2026-Q1', 81)]:
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as td:
             for i, key in enumerate(("borrow_top3", "lend_top3")):
                 expected = page.evaluate("v=>fmt(v)+'%'", record[key])
                 expect(page.locator("#rings .donut strong").nth(i)).to_have_text(expected)
-        page.locator("nav button").nth(0).click()
+        page.locator("#nav button").nth(0).click()
         # Today page: one chart, two tables, own headline; detail lives elsewhere.
         assert page.locator("#landing canvas").count()==1
         assert page.locator("#landing .today-table").count()==2
@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory() as td:
         home_text=page.locator("#landing").inner_text()
         for text in ("UZONIA and the interest-rate corridor",
                      "Liquidity, trillion soum","Overnight deals",
-                     "Data and codebook"):
+                     "Rates data"):
             assert text in home_text, text
         import re as _re
         assert not _re.search(r"\bB\d{2}\b",home_text), home_text
@@ -95,18 +95,19 @@ with tempfile.TemporaryDirectory() as td:
         # Corridor bounds shown by default, inside the chart scale
         assert page.locator('#landing input[data-series="floor"]').is_checked()
         assert page.locator('#landing input[data-series="ceiling"]').is_checked()
-        toggle=page.locator("#landing button").filter(has_text="Institutsional")
+        page.evaluate("goTab(3); choice=2; render()"); page.wait_for_timeout(300)
+        toggle=page.locator("#dynControls button").filter(has_text="Institutsional")
         assert toggle.count()==1
         toggle.first.click(); page.wait_for_timeout(150)
         assert toggle.first.get_attribute("aria-pressed")=="false"
-        page.locator("nav button").last.click(); page.wait_for_timeout(300)
+        page.evaluate("goTab(7)"); page.wait_for_timeout(300)
         method_tabs=page.locator("#methods .reportTools button")
         assert method_tabs.count()>=4, method_tabs.count()
         method_tabs.nth(3).click(); page.wait_for_timeout(300)
         assert page.locator("#methods table tr").count()==20
         assert page.locator("#methods button").filter(has_text="CSV").count()>=1
         # B14: commentary panel in Reports, all languages + download
-        page.locator("nav button").nth(2).click(); page.wait_for_timeout(300)
+        page.evaluate("goTab(6)"); page.wait_for_timeout(300)
         assert page.locator("#commentaryPanel li").count()>=1
         assert page.locator("#commentaryPanel .claim").count()>=1
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
@@ -367,6 +368,21 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator("main#main").count()==1
         assert page.evaluate("document.querySelectorAll('th:not([scope])').length")==0
         assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)')!==null")
+        # Data views: one chart, one table, one download; short brief; methods
+        page.locator("#lang").select_option("en")
+        for tab in (9,10,11):
+            page.evaluate(f"goTab({tab})"); page.wait_for_timeout(300)
+            assert page.locator("#simple canvas").count()==1
+            assert page.locator("#simple table.today-table").count()==1
+            assert page.locator("#simple [data-csv]:visible").count()==1
+        page.evaluate("goTab(12)"); page.wait_for_timeout(300)
+        brief=page.locator("#shortBrief").inner_text()
+        assert len(brief.split())<=350 and "undefined" not in brief and "NaN" not in brief, brief
+        assert page.locator("#briefDay option").count()>=1
+        page.evaluate("goTab(13)"); page.wait_for_timeout(300)
+        with page.expect_download() as dl:
+            page.locator('#simple button[data-file="codebook.csv"]').click()
+        assert dl.value.suggested_filename=="codebook.csv"
         page.evaluate("goTab(0)"); page.wait_for_timeout(300)
         small=page.evaluate("""[...document.querySelectorAll('button,select')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<36).length""")
         assert small==0, small
@@ -379,7 +395,7 @@ with tempfile.TemporaryDirectory() as td:
             page.set_viewport_size({"width":width,"height":844})
             for lang in ("en","ru","uz-Cyrl","uz-Latn"):
                 page.locator("#lang").select_option(lang)
-                for tab in range(9):
+                for tab in range(13):
                     page.evaluate(f"goTab({tab})")
                     page.wait_for_timeout(120)
                     assert page.evaluate(
