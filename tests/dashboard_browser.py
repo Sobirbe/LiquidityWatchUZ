@@ -44,8 +44,9 @@ with tempfile.TemporaryDirectory() as td:
         assert "UZONIA" in open(dl.value.path(),encoding="utf-8").readline()
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang)
-            for i in range(3):
+            for i,sub in ((0,None),(1,0),(1,2)):
                 page.locator("nav button").nth(i).click()
+                if sub is not None: page.locator("#subnav button").nth(sub).click()
                 for j in range(page.locator("#choices button").count()):
                     page.locator("#choices button").nth(j).click()
                     assert page.locator("#plot").evaluate("(c)=>c.width>0 && c.height>0")
@@ -64,26 +65,23 @@ with tempfile.TemporaryDirectory() as td:
                 expected = page.evaluate("v=>fmt(v)+'%'", record[key])
                 expect(page.locator("#rings .donut strong").nth(i)).to_have_text(expected)
         page.locator("nav button").nth(0).click()
-        # Slim home: 6 headline numbers, one chart, 3 interpretation
-        # sentences; detail lives on inner pages, KPI row hidden.
-        assert page.locator("#landing .home-sec").count()==3
-        assert page.locator("#landing .home-card").count()==6
+        # Today page: one chart, two tables, own headline; detail lives elsewhere.
         assert page.locator("#landing canvas").count()==1
-        assert page.locator("#landing .home-interp li").count()==3
+        assert page.locator("#landing .today-table").count()==2
+        assert page.locator(".heading").is_hidden()
         assert page.locator("#kpis").is_hidden()
         assert page.locator("#standardPanels").is_hidden()
         page.locator("#lang").select_option("en"); page.wait_for_timeout(200)
         home_text=page.locator("#landing").inner_text()
-        for text in ("Official quarterly average","UZONIA",
-                     "UZONIA and the interest-rate corridor",
-                     "standing facilities","Economic interpretation",
-                     "Daily structural liquidity (certified, sparse series)"):
+        for text in ("UZONIA and the interest-rate corridor",
+                     "Liquidity, trillion soum","Overnight deals",
+                     "Data and codebook"):
             assert text in home_text, text
         import re as _re
         assert not _re.search(r"\bB\d{2}\b",home_text), home_text
         for lang in ("ru","uz-Cyrl","uz-Latn"):
             page.locator("#lang").select_option(lang); page.wait_for_timeout(200)
-            assert page.locator("#landing .home-sec h2").first.inner_text().strip()
+            assert page.locator("#landing .today-sec h2").first.inner_text().strip()
         # B13: breaks timeline + chart annotation toggle, rendered from the
         # real registry payload injected into the fixture snapshot
         data=load_data(db)
@@ -108,7 +106,7 @@ with tempfile.TemporaryDirectory() as td:
         assert page.locator("#methods table tr").count()==20
         assert page.locator("#methods button").filter(has_text="CSV").count()>=1
         # B14: commentary panel in Reports, all languages + download
-        page.locator("nav button").nth(5).click(); page.wait_for_timeout(300)
+        page.locator("nav button").nth(2).click(); page.wait_for_timeout(300)
         assert page.locator("#commentaryPanel li").count()>=1
         assert page.locator("#commentaryPanel .claim").count()>=1
         for lang in ("en","ru","uz-Cyrl","uz-Latn"):
@@ -381,7 +379,7 @@ with tempfile.TemporaryDirectory() as td:
             page.set_viewport_size({"width":width,"height":844})
             for lang in ("en","ru","uz-Cyrl","uz-Latn"):
                 page.locator("#lang").select_option(lang)
-                for tab in range(page.locator("#nav button").count()):
+                for tab in range(9):
                     page.evaluate(f"goTab({tab})")
                     page.wait_for_timeout(120)
                     assert page.evaluate(
