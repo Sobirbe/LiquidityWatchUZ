@@ -2676,7 +2676,7 @@ function uzScript(value,script){
  if(typeof value!=="string")return Array.isArray(value)?value.map(x=>uzScript(x,script)):Object.fromEntries(Object.entries(value).map(([k,x])=>[k,uzScript(x,script)]));
  const alphabet="abdefghijklmnopqrstuvxyz",letters="абдефгҳижклмн опқрстувхйз".replace(" ","");
  return value.replace(/[A-Za-z‘’]+/g,word=>{
- if(/^(?:UZONIA|REPO|CSV|JSON|PDF|Excel|UTC|RemitWatch|LiquidityWatch|Pearson|HHI|UZS|USD|cbu|uz|X|Y|L|C|R|A|B|P|Q|UZ)$/.test(word))return word;
+ if(/^(?:UZONIA|REPO|CSV|JSON|PDF|Excel|UTC|RemitWatch|LiquidityWatch|CC|BY|Pearson|HHI|UZS|USD|cbu|uz|X|Y|L|C|R|A|B|P|Q|UZ)$/.test(word))return word;
  if(script==="uz-Latn"){const out=word.replace(/O‘/g,"Ö").replace(/o‘/g,"ö").replace(/G‘/g,"Ğ").replace(/g‘/g,"ğ").replace(/SH|Sh/g,"Ş").replace(/sh/g,"ş").replace(/CH|Ch/g,"Ç").replace(/ch/g,"ç");return word.length>1&&word===word.toUpperCase()?out.toUpperCase():out}
  if(word==="AQSH")return "АҚШ";
  if(/^MB[a-z]/.test(word))return "МБ"+uzScript(word.slice(2),script);
